@@ -1,0 +1,1083 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"link.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "application/Src/link.c"
+  18              		.section	.text.xor_range,"ax",%progbits
+  19              		.align	1
+  20              		.syntax unified
+  21              		.thumb
+  22              		.thumb_func
+  24              	xor_range:
+  25              	.LVL0:
+  26              	.LFB65:
+   1:application/Src/link.c **** #include "link.h"
+   2:application/Src/link.c **** #include "app_config.h"
+   3:application/Src/link.c **** #include "app.h"
+   4:application/Src/link.c **** 
+   5:application/Src/link.c **** extern UART_HandleTypeDef huart1;
+   6:application/Src/link.c **** 
+   7:application/Src/link.c **** #define FRAME_STATE         0x01u
+   8:application/Src/link.c **** #define FRAME_ACK           0x02u
+   9:application/Src/link.c **** #define FRAME_BOOT          0x03u   /* B 板上电后主动通知 A：一起回初始态 */
+  10:application/Src/link.c **** #define FRAME_STATE_LEN     15u     /* AA 55 type + 11 payload + XOR */
+  11:application/Src/link.c **** #define FRAME_ACK_LEN       4u      /* AA 55 type + XOR */
+  12:application/Src/link.c **** 
+  13:application/Src/link.c **** static uint8_t rx_byte;
+  14:application/Src/link.c **** static uint8_t rx_buf[16];
+  15:application/Src/link.c **** static uint8_t rx_len = 0;
+  16:application/Src/link.c **** static uint32_t last_tx = 0;
+  17:application/Src/link.c **** static uint32_t last_rx = 0;
+  18:application/Src/link.c **** static uint32_t boot_until = 0;
+  19:application/Src/link.c **** static uint32_t last_boot = 0;
+  20:application/Src/link.c **** 
+  21:application/Src/link.c **** static uint8_t xor_range(const uint8_t *buf, uint8_t from, uint8_t to)
+  22:application/Src/link.c **** {
+  27              		.loc 1 22 1 view -0
+  28              		.cfi_startproc
+  29              		@ args = 0, pretend = 0, frame = 0
+  30              		@ frame_needed = 0, uses_anonymous_args = 0
+  31              		@ link register save eliminated.
+  32              		.loc 1 22 1 is_stmt 0 view .LVU1
+  33 0000 8446     		mov	ip, r0
+  23:application/Src/link.c ****     uint8_t x = 0;
+  34              		.loc 1 23 5 is_stmt 1 view .LVU2
+  35              	.LVL1:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 2
+
+
+  24:application/Src/link.c ****     uint8_t i;
+  36              		.loc 1 24 5 view .LVU3
+  25:application/Src/link.c **** 
+  26:application/Src/link.c ****     for (i = from; i <= to; i++) x ^= buf[i];
+  37              		.loc 1 26 5 view .LVU4
+  23:application/Src/link.c ****     uint8_t i;
+  38              		.loc 1 23 13 is_stmt 0 view .LVU5
+  39 0002 0020     		movs	r0, #0
+  40              	.LVL2:
+  41              		.loc 1 26 5 view .LVU6
+  42 0004 04E0     		b	.L2
+  43              	.LVL3:
+  44              	.L3:
+  45              		.loc 1 26 34 is_stmt 1 discriminator 3 view .LVU7
+  46              		.loc 1 26 42 is_stmt 0 discriminator 3 view .LVU8
+  47 0006 1CF80130 		ldrb	r3, [ip, r1]	@ zero_extendqisi2
+  48              		.loc 1 26 36 discriminator 3 view .LVU9
+  49 000a 5840     		eors	r0, r0, r3
+  50              	.LVL4:
+  51              		.loc 1 26 30 is_stmt 1 discriminator 3 view .LVU10
+  52 000c 0131     		adds	r1, r1, #1
+  53              	.LVL5:
+  54              		.loc 1 26 30 is_stmt 0 discriminator 3 view .LVU11
+  55 000e C9B2     		uxtb	r1, r1
+  56              	.LVL6:
+  57              	.L2:
+  58              		.loc 1 26 22 is_stmt 1 discriminator 1 view .LVU12
+  59 0010 9142     		cmp	r1, r2
+  60 0012 F8D9     		bls	.L3
+  27:application/Src/link.c ****     return x;
+  61              		.loc 1 27 5 view .LVU13
+  28:application/Src/link.c **** }
+  62              		.loc 1 28 1 is_stmt 0 view .LVU14
+  63 0014 7047     		bx	lr
+  64              		.cfi_endproc
+  65              	.LFE65:
+  67              		.section	.text.link_handle_frame,"ax",%progbits
+  68              		.align	1
+  69              		.syntax unified
+  70              		.thumb
+  71              		.thumb_func
+  73              	link_handle_frame:
+  74              	.LVL7:
+  75              	.LFB67:
+  29:application/Src/link.c **** 
+  30:application/Src/link.c **** #if (BOARD_ROLE == 0)
+  31:application/Src/link.c **** static void send_state_frame(void)
+  32:application/Src/link.c **** {
+  33:application/Src/link.c ****     const AppState *s = app_state();
+  34:application/Src/link.c ****     uint8_t f[FRAME_STATE_LEN];
+  35:application/Src/link.c **** 
+  36:application/Src/link.c ****     f[0] = 0xAA;
+  37:application/Src/link.c ****     f[1] = 0x55;
+  38:application/Src/link.c ****     f[2] = FRAME_STATE;
+  39:application/Src/link.c ****     f[3] = s->level;
+  40:application/Src/link.c ****     f[4] = s->dir;
+  41:application/Src/link.c ****     f[5] = s->count;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 3
+
+
+  42:application/Src/link.c ****     f[6] = s->controller;
+  43:application/Src/link.c ****     f[7] = s->actuator;
+  44:application/Src/link.c ****     f[8] = s->servo;
+  45:application/Src/link.c ****     f[9] = s->mode;
+  46:application/Src/link.c ****     f[10] = s->duty[0];
+  47:application/Src/link.c ****     f[11] = s->duty[1];
+  48:application/Src/link.c ****     f[12] = s->duty[2];
+  49:application/Src/link.c ****     f[13] = s->duty[3];
+  50:application/Src/link.c ****     f[14] = xor_range(f, 2, 13);
+  51:application/Src/link.c **** 
+  52:application/Src/link.c ****     HAL_UART_Transmit(&huart1, f, FRAME_STATE_LEN, 20);
+  53:application/Src/link.c **** }
+  54:application/Src/link.c **** #endif /* BOARD_ROLE == 0 */
+  55:application/Src/link.c **** 
+  56:application/Src/link.c **** #if (BOARD_ROLE != 0)
+  57:application/Src/link.c **** static void send_ack_frame(void)
+  58:application/Src/link.c **** {
+  59:application/Src/link.c ****     uint8_t f[FRAME_ACK_LEN];
+  60:application/Src/link.c **** 
+  61:application/Src/link.c ****     f[0] = 0xAA;
+  62:application/Src/link.c ****     f[1] = 0x55;
+  63:application/Src/link.c ****     f[2] = FRAME_ACK;
+  64:application/Src/link.c ****     f[3] = xor_range(f, 2, 2);
+  65:application/Src/link.c **** 
+  66:application/Src/link.c ****     HAL_UART_Transmit(&huart1, f, FRAME_ACK_LEN, 20);
+  67:application/Src/link.c **** }
+  68:application/Src/link.c **** 
+  69:application/Src/link.c **** static void send_boot_frame(void)
+  70:application/Src/link.c **** {
+  71:application/Src/link.c ****     uint8_t f[FRAME_ACK_LEN];
+  72:application/Src/link.c **** 
+  73:application/Src/link.c ****     f[0] = 0xAA;
+  74:application/Src/link.c ****     f[1] = 0x55;
+  75:application/Src/link.c ****     f[2] = FRAME_BOOT;
+  76:application/Src/link.c ****     f[3] = xor_range(f, 2, 2);
+  77:application/Src/link.c **** 
+  78:application/Src/link.c ****     HAL_UART_Transmit(&huart1, f, FRAME_ACK_LEN, 20);
+  79:application/Src/link.c **** }
+  80:application/Src/link.c **** #endif /* BOARD_ROLE != 0 */
+  81:application/Src/link.c **** 
+  82:application/Src/link.c **** static void link_handle_frame(uint8_t type, const uint8_t *payload)
+  83:application/Src/link.c **** {
+  76              		.loc 1 83 1 is_stmt 1 view -0
+  77              		.cfi_startproc
+  78              		@ args = 0, pretend = 0, frame = 0
+  79              		@ frame_needed = 0, uses_anonymous_args = 0
+  80              		.loc 1 83 1 is_stmt 0 view .LVU16
+  81 0000 10B5     		push	{r4, lr}
+  82              	.LCFI0:
+  83              		.cfi_def_cfa_offset 8
+  84              		.cfi_offset 4, -8
+  85              		.cfi_offset 14, -4
+  86 0002 0446     		mov	r4, r0
+  84:application/Src/link.c ****     last_rx = HAL_GetTick();
+  87              		.loc 1 84 5 is_stmt 1 view .LVU17
+  88              		.loc 1 84 15 is_stmt 0 view .LVU18
+  89 0004 FFF7FEFF 		bl	HAL_GetTick
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 4
+
+
+  90              	.LVL8:
+  91              		.loc 1 84 13 discriminator 1 view .LVU19
+  92 0008 084B     		ldr	r3, .L10
+  93 000a 1860     		str	r0, [r3]
+  85:application/Src/link.c **** 
+  86:application/Src/link.c **** #if (BOARD_ROLE == 0)
+  87:application/Src/link.c ****     if (type == FRAME_ACK)
+  94              		.loc 1 87 5 is_stmt 1 view .LVU20
+  95              		.loc 1 87 8 is_stmt 0 view .LVU21
+  96 000c 022C     		cmp	r4, #2
+  97 000e 02D0     		beq	.L8
+  88:application/Src/link.c ****     {
+  89:application/Src/link.c ****         app_set_comm_ok(1);
+  90:application/Src/link.c ****     }
+  91:application/Src/link.c ****     else if (type == FRAME_BOOT)
+  98              		.loc 1 91 10 is_stmt 1 view .LVU22
+  99              		.loc 1 91 13 is_stmt 0 view .LVU23
+ 100 0010 032C     		cmp	r4, #3
+ 101 0012 04D0     		beq	.L9
+ 102              	.L4:
+  92:application/Src/link.c ****     {
+  93:application/Src/link.c ****         app_reset();            /* B 板刚上电：两板都回初始态 */
+  94:application/Src/link.c ****         app_set_comm_ok(1);
+  95:application/Src/link.c ****     }
+  96:application/Src/link.c ****     (void)payload;
+  97:application/Src/link.c **** #else
+  98:application/Src/link.c ****     if (type == FRAME_STATE)
+  99:application/Src/link.c ****     {
+ 100:application/Src/link.c ****         if (!app_comm_ok()) app_set_comm_ok(1);   /* 恢复通信先回初始态 */
+ 101:application/Src/link.c ****         app_remote_frame(payload);
+ 102:application/Src/link.c ****     }
+ 103:application/Src/link.c **** #endif
+ 104:application/Src/link.c **** }
+ 103              		.loc 1 104 1 view .LVU24
+ 104 0014 10BD     		pop	{r4, pc}
+ 105              	.LVL9:
+ 106              	.L8:
+  89:application/Src/link.c ****     }
+ 107              		.loc 1 89 9 is_stmt 1 view .LVU25
+ 108 0016 0120     		movs	r0, #1
+ 109 0018 FFF7FEFF 		bl	app_set_comm_ok
+ 110              	.LVL10:
+ 111 001c FAE7     		b	.L4
+ 112              	.L9:
+  93:application/Src/link.c ****         app_set_comm_ok(1);
+ 113              		.loc 1 93 9 view .LVU26
+ 114 001e FFF7FEFF 		bl	app_reset
+ 115              	.LVL11:
+  94:application/Src/link.c ****     }
+ 116              		.loc 1 94 9 view .LVU27
+ 117 0022 0120     		movs	r0, #1
+ 118 0024 FFF7FEFF 		bl	app_set_comm_ok
+ 119              	.LVL12:
+  96:application/Src/link.c **** #else
+ 120              		.loc 1 96 5 view .LVU28
+ 121              		.loc 1 104 1 is_stmt 0 view .LVU29
+ 122 0028 F4E7     		b	.L4
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 5
+
+
+ 123              	.L11:
+ 124 002a 00BF     		.align	2
+ 125              	.L10:
+ 126 002c 00000000 		.word	last_rx
+ 127              		.cfi_endproc
+ 128              	.LFE67:
+ 130              		.section	.text.link_rx_byte,"ax",%progbits
+ 131              		.align	1
+ 132              		.syntax unified
+ 133              		.thumb
+ 134              		.thumb_func
+ 136              	link_rx_byte:
+ 137              	.LVL13:
+ 138              	.LFB68:
+ 105:application/Src/link.c **** 
+ 106:application/Src/link.c **** static void link_rx_byte(uint8_t b)
+ 107:application/Src/link.c **** {
+ 139              		.loc 1 107 1 is_stmt 1 view -0
+ 140              		.cfi_startproc
+ 141              		@ args = 0, pretend = 0, frame = 0
+ 142              		@ frame_needed = 0, uses_anonymous_args = 0
+ 143              		.loc 1 107 1 is_stmt 0 view .LVU31
+ 144 0000 08B5     		push	{r3, lr}
+ 145              	.LCFI1:
+ 146              		.cfi_def_cfa_offset 8
+ 147              		.cfi_offset 3, -8
+ 148              		.cfi_offset 14, -4
+ 108:application/Src/link.c ****     uint8_t type, need, x, i;
+ 149              		.loc 1 108 5 is_stmt 1 view .LVU32
+ 109:application/Src/link.c **** 
+ 110:application/Src/link.c ****     if (rx_len == 0)
+ 150              		.loc 1 110 5 view .LVU33
+ 151              		.loc 1 110 16 is_stmt 0 view .LVU34
+ 152 0002 2A4B     		ldr	r3, .L32
+ 153 0004 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 154              		.loc 1 110 8 view .LVU35
+ 155 0006 A3B1     		cbz	r3, .L27
+ 111:application/Src/link.c ****     {
+ 112:application/Src/link.c ****         if (b == 0xAA) rx_buf[rx_len++] = b;
+ 113:application/Src/link.c ****         return;
+ 114:application/Src/link.c ****     }
+ 115:application/Src/link.c **** 
+ 116:application/Src/link.c ****     if (rx_len == 1)
+ 156              		.loc 1 116 5 is_stmt 1 view .LVU36
+ 157              		.loc 1 116 8 is_stmt 0 view .LVU37
+ 158 0008 012B     		cmp	r3, #1
+ 159 000a 1BD0     		beq	.L28
+ 117:application/Src/link.c ****     {
+ 118:application/Src/link.c ****         if (b == 0x55) rx_buf[rx_len++] = b;
+ 119:application/Src/link.c ****         else if (b != 0xAA) rx_len = 0;
+ 120:application/Src/link.c ****         return;
+ 121:application/Src/link.c ****     }
+ 122:application/Src/link.c **** 
+ 123:application/Src/link.c ****     rx_buf[rx_len++] = b;
+ 160              		.loc 1 123 5 is_stmt 1 view .LVU38
+ 161              		.loc 1 123 18 is_stmt 0 view .LVU39
+ 162 000c 5A1C     		adds	r2, r3, #1
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 6
+
+
+ 163 000e D2B2     		uxtb	r2, r2
+ 164 0010 2649     		ldr	r1, .L32
+ 165 0012 0A70     		strb	r2, [r1]
+ 166              		.loc 1 123 22 view .LVU40
+ 167 0014 2649     		ldr	r1, .L32+4
+ 168 0016 C854     		strb	r0, [r1, r3]
+ 124:application/Src/link.c ****     if (rx_len < 3) return;
+ 169              		.loc 1 124 5 is_stmt 1 view .LVU41
+ 170              		.loc 1 124 8 is_stmt 0 view .LVU42
+ 171 0018 022A     		cmp	r2, #2
+ 172 001a 0CD9     		bls	.L12
+ 125:application/Src/link.c **** 
+ 126:application/Src/link.c ****     type = rx_buf[2];
+ 173              		.loc 1 126 5 is_stmt 1 view .LVU43
+ 174              		.loc 1 126 10 is_stmt 0 view .LVU44
+ 175 001c 8878     		ldrb	r0, [r1, #2]	@ zero_extendqisi2
+ 176              	.LVL14:
+ 127:application/Src/link.c ****     if (type == FRAME_STATE)      need = FRAME_STATE_LEN;
+ 177              		.loc 1 127 5 is_stmt 1 view .LVU45
+ 178 001e 0228     		cmp	r0, #2
+ 179 0020 1ED0     		beq	.L23
+ 180 0022 0328     		cmp	r0, #3
+ 181 0024 23D0     		beq	.L24
+ 182 0026 0128     		cmp	r0, #1
+ 183 0028 24D0     		beq	.L25
+ 128:application/Src/link.c ****     else if (type == FRAME_ACK)   need = FRAME_ACK_LEN;
+ 129:application/Src/link.c ****     else if (type == FRAME_BOOT)  need = FRAME_ACK_LEN;
+ 130:application/Src/link.c ****     else                          need = 0;
+ 184              		.loc 1 130 35 view .LVU46
+ 185              	.LVL15:
+ 131:application/Src/link.c **** 
+ 132:application/Src/link.c ****     if (need == 0)
+ 186              		.loc 1 132 5 view .LVU47
+ 133:application/Src/link.c ****     {
+ 134:application/Src/link.c ****         rx_len = 0;
+ 187              		.loc 1 134 9 view .LVU48
+ 188              		.loc 1 134 16 is_stmt 0 view .LVU49
+ 189 002a 204B     		ldr	r3, .L32
+ 190              	.LVL16:
+ 191              		.loc 1 134 16 view .LVU50
+ 192 002c 0022     		movs	r2, #0
+ 193 002e 1A70     		strb	r2, [r3]
+ 135:application/Src/link.c ****         return;
+ 194              		.loc 1 135 9 is_stmt 1 view .LVU51
+ 195 0030 01E0     		b	.L12
+ 196              	.LVL17:
+ 197              	.L27:
+ 112:application/Src/link.c ****         return;
+ 198              		.loc 1 112 9 view .LVU52
+ 112:application/Src/link.c ****         return;
+ 199              		.loc 1 112 12 is_stmt 0 view .LVU53
+ 200 0032 AA28     		cmp	r0, #170
+ 201 0034 00D0     		beq	.L29
+ 202              	.LVL18:
+ 203              	.L12:
+ 136:application/Src/link.c ****     }
+ 137:application/Src/link.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 7
+
+
+ 138:application/Src/link.c ****     if (rx_len < need) return;
+ 139:application/Src/link.c **** 
+ 140:application/Src/link.c ****     x = 0;
+ 141:application/Src/link.c ****     for (i = 2; i < (uint8_t)(need - 1u); i++) x ^= rx_buf[i];
+ 142:application/Src/link.c **** 
+ 143:application/Src/link.c ****     if (x == rx_buf[need - 1u])
+ 144:application/Src/link.c ****     {
+ 145:application/Src/link.c ****         link_handle_frame(type, &rx_buf[3]);
+ 146:application/Src/link.c ****     }
+ 147:application/Src/link.c ****     rx_len = 0;
+ 148:application/Src/link.c **** }
+ 204              		.loc 1 148 1 view .LVU54
+ 205 0036 08BD     		pop	{r3, pc}
+ 206              	.LVL19:
+ 207              	.L29:
+ 112:application/Src/link.c ****         return;
+ 208              		.loc 1 112 24 is_stmt 1 discriminator 1 view .LVU55
+ 112:application/Src/link.c ****         return;
+ 209              		.loc 1 112 37 is_stmt 0 discriminator 1 view .LVU56
+ 210 0038 591C     		adds	r1, r3, #1
+ 211 003a 1C4A     		ldr	r2, .L32
+ 212 003c 1170     		strb	r1, [r2]
+ 112:application/Src/link.c ****         return;
+ 213              		.loc 1 112 41 discriminator 1 view .LVU57
+ 214 003e 1C4A     		ldr	r2, .L32+4
+ 215 0040 D054     		strb	r0, [r2, r3]
+ 113:application/Src/link.c ****     }
+ 216              		.loc 1 113 9 is_stmt 1 view .LVU58
+ 217 0042 F8E7     		b	.L12
+ 218              	.L28:
+ 118:application/Src/link.c ****         else if (b != 0xAA) rx_len = 0;
+ 219              		.loc 1 118 9 view .LVU59
+ 118:application/Src/link.c ****         else if (b != 0xAA) rx_len = 0;
+ 220              		.loc 1 118 12 is_stmt 0 view .LVU60
+ 221 0044 5528     		cmp	r0, #85
+ 222 0046 05D0     		beq	.L30
+ 119:application/Src/link.c ****         return;
+ 223              		.loc 1 119 14 is_stmt 1 view .LVU61
+ 119:application/Src/link.c ****         return;
+ 224              		.loc 1 119 17 is_stmt 0 view .LVU62
+ 225 0048 AA28     		cmp	r0, #170
+ 226 004a F4D0     		beq	.L12
+ 119:application/Src/link.c ****         return;
+ 227              		.loc 1 119 29 is_stmt 1 discriminator 1 view .LVU63
+ 119:application/Src/link.c ****         return;
+ 228              		.loc 1 119 36 is_stmt 0 discriminator 1 view .LVU64
+ 229 004c 174B     		ldr	r3, .L32
+ 230 004e 0022     		movs	r2, #0
+ 231 0050 1A70     		strb	r2, [r3]
+ 120:application/Src/link.c ****     }
+ 232              		.loc 1 120 9 is_stmt 1 view .LVU65
+ 233 0052 F0E7     		b	.L12
+ 234              	.L30:
+ 118:application/Src/link.c ****         else if (b != 0xAA) rx_len = 0;
+ 235              		.loc 1 118 24 discriminator 1 view .LVU66
+ 118:application/Src/link.c ****         else if (b != 0xAA) rx_len = 0;
+ 236              		.loc 1 118 37 is_stmt 0 discriminator 1 view .LVU67
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 8
+
+
+ 237 0054 591C     		adds	r1, r3, #1
+ 238 0056 154A     		ldr	r2, .L32
+ 239 0058 1170     		strb	r1, [r2]
+ 118:application/Src/link.c ****         else if (b != 0xAA) rx_len = 0;
+ 240              		.loc 1 118 41 discriminator 1 view .LVU68
+ 241 005a 154A     		ldr	r2, .L32+4
+ 242 005c D054     		strb	r0, [r2, r3]
+ 243 005e EAE7     		b	.L12
+ 244              	.LVL20:
+ 245              	.L23:
+ 126:application/Src/link.c ****     if (type == FRAME_STATE)      need = FRAME_STATE_LEN;
+ 246              		.loc 1 126 10 view .LVU69
+ 247 0060 4FF0040C 		mov	ip, #4
+ 248              	.L19:
+ 138:application/Src/link.c **** 
+ 249              		.loc 1 138 5 is_stmt 1 view .LVU70
+ 138:application/Src/link.c **** 
+ 250              		.loc 1 138 8 is_stmt 0 view .LVU71
+ 251 0064 6245     		cmp	r2, ip
+ 252 0066 E6D3     		bcc	.L12
+ 141:application/Src/link.c **** 
+ 253              		.loc 1 141 12 view .LVU72
+ 254 0068 0223     		movs	r3, #2
+ 255              	.LVL21:
+ 140:application/Src/link.c ****     for (i = 2; i < (uint8_t)(need - 1u); i++) x ^= rx_buf[i];
+ 256              		.loc 1 140 7 view .LVU73
+ 257 006a 0021     		movs	r1, #0
+ 258 006c 0AE0     		b	.L20
+ 259              	.L24:
+ 126:application/Src/link.c ****     if (type == FRAME_STATE)      need = FRAME_STATE_LEN;
+ 260              		.loc 1 126 10 view .LVU74
+ 261 006e 4FF0040C 		mov	ip, #4
+ 262 0072 F7E7     		b	.L19
+ 263              	.L25:
+ 264 0074 4FF00F0C 		mov	ip, #15
+ 265 0078 F4E7     		b	.L19
+ 266              	.LVL22:
+ 267              	.L21:
+ 141:application/Src/link.c **** 
+ 268              		.loc 1 141 48 is_stmt 1 discriminator 3 view .LVU75
+ 141:application/Src/link.c **** 
+ 269              		.loc 1 141 59 is_stmt 0 discriminator 3 view .LVU76
+ 270 007a 0D4A     		ldr	r2, .L32+4
+ 271 007c D25C     		ldrb	r2, [r2, r3]	@ zero_extendqisi2
+ 141:application/Src/link.c **** 
+ 272              		.loc 1 141 50 discriminator 3 view .LVU77
+ 273 007e 5140     		eors	r1, r1, r2
+ 274              	.LVL23:
+ 141:application/Src/link.c **** 
+ 275              		.loc 1 141 44 is_stmt 1 discriminator 3 view .LVU78
+ 276 0080 0133     		adds	r3, r3, #1
+ 277              	.LVL24:
+ 141:application/Src/link.c **** 
+ 278              		.loc 1 141 44 is_stmt 0 discriminator 3 view .LVU79
+ 279 0082 DBB2     		uxtb	r3, r3
+ 280              	.LVL25:
+ 281              	.L20:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 9
+
+
+ 141:application/Src/link.c **** 
+ 282              		.loc 1 141 19 is_stmt 1 discriminator 1 view .LVU80
+ 141:application/Src/link.c **** 
+ 283              		.loc 1 141 21 is_stmt 0 discriminator 1 view .LVU81
+ 284 0084 0CF1FF32 		add	r2, ip, #-1
+ 285 0088 D2B2     		uxtb	r2, r2
+ 141:application/Src/link.c **** 
+ 286              		.loc 1 141 19 discriminator 1 view .LVU82
+ 287 008a 9A42     		cmp	r2, r3
+ 288 008c F5D8     		bhi	.L21
+ 143:application/Src/link.c ****     {
+ 289              		.loc 1 143 5 is_stmt 1 view .LVU83
+ 143:application/Src/link.c ****     {
+ 290              		.loc 1 143 26 is_stmt 0 view .LVU84
+ 291 008e 0CF1FF3C 		add	ip, ip, #-1
+ 143:application/Src/link.c ****     {
+ 292              		.loc 1 143 20 view .LVU85
+ 293 0092 074B     		ldr	r3, .L32+4
+ 294              	.LVL26:
+ 143:application/Src/link.c ****     {
+ 295              		.loc 1 143 20 view .LVU86
+ 296 0094 13F80C30 		ldrb	r3, [r3, ip]	@ zero_extendqisi2
+ 143:application/Src/link.c ****     {
+ 297              		.loc 1 143 8 view .LVU87
+ 298 0098 8B42     		cmp	r3, r1
+ 299 009a 03D0     		beq	.L31
+ 300              	.LVL27:
+ 301              	.L22:
+ 147:application/Src/link.c **** }
+ 302              		.loc 1 147 5 is_stmt 1 view .LVU88
+ 147:application/Src/link.c **** }
+ 303              		.loc 1 147 12 is_stmt 0 view .LVU89
+ 304 009c 034B     		ldr	r3, .L32
+ 305 009e 0022     		movs	r2, #0
+ 306 00a0 1A70     		strb	r2, [r3]
+ 307 00a2 C8E7     		b	.L12
+ 308              	.LVL28:
+ 309              	.L31:
+ 145:application/Src/link.c ****     }
+ 310              		.loc 1 145 9 is_stmt 1 view .LVU90
+ 311 00a4 0349     		ldr	r1, .L32+8
+ 312              	.LVL29:
+ 145:application/Src/link.c ****     }
+ 313              		.loc 1 145 9 is_stmt 0 view .LVU91
+ 314 00a6 FFF7FEFF 		bl	link_handle_frame
+ 315              	.LVL30:
+ 145:application/Src/link.c ****     }
+ 316              		.loc 1 145 9 view .LVU92
+ 317 00aa F7E7     		b	.L22
+ 318              	.L33:
+ 319              		.align	2
+ 320              	.L32:
+ 321 00ac 00000000 		.word	rx_len
+ 322 00b0 00000000 		.word	rx_buf
+ 323 00b4 03000000 		.word	rx_buf+3
+ 324              		.cfi_endproc
+ 325              	.LFE68:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 10
+
+
+ 327              		.section	.text.send_state_frame,"ax",%progbits
+ 328              		.align	1
+ 329              		.syntax unified
+ 330              		.thumb
+ 331              		.thumb_func
+ 333              	send_state_frame:
+ 334              	.LFB66:
+  32:application/Src/link.c ****     const AppState *s = app_state();
+ 335              		.loc 1 32 1 is_stmt 1 view -0
+ 336              		.cfi_startproc
+ 337              		@ args = 0, pretend = 0, frame = 16
+ 338              		@ frame_needed = 0, uses_anonymous_args = 0
+ 339 0000 10B5     		push	{r4, lr}
+ 340              	.LCFI2:
+ 341              		.cfi_def_cfa_offset 8
+ 342              		.cfi_offset 4, -8
+ 343              		.cfi_offset 14, -4
+ 344 0002 84B0     		sub	sp, sp, #16
+ 345              	.LCFI3:
+ 346              		.cfi_def_cfa_offset 24
+  33:application/Src/link.c ****     uint8_t f[FRAME_STATE_LEN];
+ 347              		.loc 1 33 5 view .LVU94
+  33:application/Src/link.c ****     uint8_t f[FRAME_STATE_LEN];
+ 348              		.loc 1 33 25 is_stmt 0 view .LVU95
+ 349 0004 FFF7FEFF 		bl	app_state
+ 350              	.LVL31:
+  34:application/Src/link.c **** 
+ 351              		.loc 1 34 5 is_stmt 1 view .LVU96
+  36:application/Src/link.c ****     f[1] = 0x55;
+ 352              		.loc 1 36 5 view .LVU97
+  36:application/Src/link.c ****     f[1] = 0x55;
+ 353              		.loc 1 36 10 is_stmt 0 view .LVU98
+ 354 0008 AA23     		movs	r3, #170
+ 355 000a 8DF80030 		strb	r3, [sp]
+  37:application/Src/link.c ****     f[2] = FRAME_STATE;
+ 356              		.loc 1 37 5 is_stmt 1 view .LVU99
+  37:application/Src/link.c ****     f[2] = FRAME_STATE;
+ 357              		.loc 1 37 10 is_stmt 0 view .LVU100
+ 358 000e 5523     		movs	r3, #85
+ 359 0010 8DF80130 		strb	r3, [sp, #1]
+  38:application/Src/link.c ****     f[3] = s->level;
+ 360              		.loc 1 38 5 is_stmt 1 view .LVU101
+  38:application/Src/link.c ****     f[3] = s->level;
+ 361              		.loc 1 38 10 is_stmt 0 view .LVU102
+ 362 0014 0123     		movs	r3, #1
+ 363 0016 8DF80230 		strb	r3, [sp, #2]
+  39:application/Src/link.c ****     f[4] = s->dir;
+ 364              		.loc 1 39 5 is_stmt 1 view .LVU103
+  39:application/Src/link.c ****     f[4] = s->dir;
+ 365              		.loc 1 39 13 is_stmt 0 view .LVU104
+ 366 001a 0378     		ldrb	r3, [r0]	@ zero_extendqisi2
+  39:application/Src/link.c ****     f[4] = s->dir;
+ 367              		.loc 1 39 10 view .LVU105
+ 368 001c 8DF80330 		strb	r3, [sp, #3]
+  40:application/Src/link.c ****     f[5] = s->count;
+ 369              		.loc 1 40 5 is_stmt 1 view .LVU106
+  40:application/Src/link.c ****     f[5] = s->count;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 11
+
+
+ 370              		.loc 1 40 13 is_stmt 0 view .LVU107
+ 371 0020 4378     		ldrb	r3, [r0, #1]	@ zero_extendqisi2
+  40:application/Src/link.c ****     f[5] = s->count;
+ 372              		.loc 1 40 10 view .LVU108
+ 373 0022 8DF80430 		strb	r3, [sp, #4]
+  41:application/Src/link.c ****     f[6] = s->controller;
+ 374              		.loc 1 41 5 is_stmt 1 view .LVU109
+  41:application/Src/link.c ****     f[6] = s->controller;
+ 375              		.loc 1 41 13 is_stmt 0 view .LVU110
+ 376 0026 8378     		ldrb	r3, [r0, #2]	@ zero_extendqisi2
+  41:application/Src/link.c ****     f[6] = s->controller;
+ 377              		.loc 1 41 10 view .LVU111
+ 378 0028 8DF80530 		strb	r3, [sp, #5]
+  42:application/Src/link.c ****     f[7] = s->actuator;
+ 379              		.loc 1 42 5 is_stmt 1 view .LVU112
+  42:application/Src/link.c ****     f[7] = s->actuator;
+ 380              		.loc 1 42 13 is_stmt 0 view .LVU113
+ 381 002c C378     		ldrb	r3, [r0, #3]	@ zero_extendqisi2
+  42:application/Src/link.c ****     f[7] = s->actuator;
+ 382              		.loc 1 42 10 view .LVU114
+ 383 002e 8DF80630 		strb	r3, [sp, #6]
+  43:application/Src/link.c ****     f[8] = s->servo;
+ 384              		.loc 1 43 5 is_stmt 1 view .LVU115
+  43:application/Src/link.c ****     f[8] = s->servo;
+ 385              		.loc 1 43 13 is_stmt 0 view .LVU116
+ 386 0032 0379     		ldrb	r3, [r0, #4]	@ zero_extendqisi2
+  43:application/Src/link.c ****     f[8] = s->servo;
+ 387              		.loc 1 43 10 view .LVU117
+ 388 0034 8DF80730 		strb	r3, [sp, #7]
+  44:application/Src/link.c ****     f[9] = s->mode;
+ 389              		.loc 1 44 5 is_stmt 1 view .LVU118
+  44:application/Src/link.c ****     f[9] = s->mode;
+ 390              		.loc 1 44 13 is_stmt 0 view .LVU119
+ 391 0038 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
+  44:application/Src/link.c ****     f[9] = s->mode;
+ 392              		.loc 1 44 10 view .LVU120
+ 393 003a 8DF80830 		strb	r3, [sp, #8]
+  45:application/Src/link.c ****     f[10] = s->duty[0];
+ 394              		.loc 1 45 5 is_stmt 1 view .LVU121
+  45:application/Src/link.c ****     f[10] = s->duty[0];
+ 395              		.loc 1 45 13 is_stmt 0 view .LVU122
+ 396 003e 8379     		ldrb	r3, [r0, #6]	@ zero_extendqisi2
+  45:application/Src/link.c ****     f[10] = s->duty[0];
+ 397              		.loc 1 45 10 view .LVU123
+ 398 0040 8DF80930 		strb	r3, [sp, #9]
+  46:application/Src/link.c ****     f[11] = s->duty[1];
+ 399              		.loc 1 46 5 is_stmt 1 view .LVU124
+  46:application/Src/link.c ****     f[11] = s->duty[1];
+ 400              		.loc 1 46 20 is_stmt 0 view .LVU125
+ 401 0044 C379     		ldrb	r3, [r0, #7]	@ zero_extendqisi2
+  46:application/Src/link.c ****     f[11] = s->duty[1];
+ 402              		.loc 1 46 11 view .LVU126
+ 403 0046 8DF80A30 		strb	r3, [sp, #10]
+  47:application/Src/link.c ****     f[12] = s->duty[2];
+ 404              		.loc 1 47 5 is_stmt 1 view .LVU127
+  47:application/Src/link.c ****     f[12] = s->duty[2];
+ 405              		.loc 1 47 20 is_stmt 0 view .LVU128
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 12
+
+
+ 406 004a 037A     		ldrb	r3, [r0, #8]	@ zero_extendqisi2
+  47:application/Src/link.c ****     f[12] = s->duty[2];
+ 407              		.loc 1 47 11 view .LVU129
+ 408 004c 8DF80B30 		strb	r3, [sp, #11]
+  48:application/Src/link.c ****     f[13] = s->duty[3];
+ 409              		.loc 1 48 5 is_stmt 1 view .LVU130
+  48:application/Src/link.c ****     f[13] = s->duty[3];
+ 410              		.loc 1 48 20 is_stmt 0 view .LVU131
+ 411 0050 437A     		ldrb	r3, [r0, #9]	@ zero_extendqisi2
+  48:application/Src/link.c ****     f[13] = s->duty[3];
+ 412              		.loc 1 48 11 view .LVU132
+ 413 0052 8DF80C30 		strb	r3, [sp, #12]
+  49:application/Src/link.c ****     f[14] = xor_range(f, 2, 13);
+ 414              		.loc 1 49 5 is_stmt 1 view .LVU133
+  49:application/Src/link.c ****     f[14] = xor_range(f, 2, 13);
+ 415              		.loc 1 49 20 is_stmt 0 view .LVU134
+ 416 0056 837A     		ldrb	r3, [r0, #10]	@ zero_extendqisi2
+  49:application/Src/link.c ****     f[14] = xor_range(f, 2, 13);
+ 417              		.loc 1 49 11 view .LVU135
+ 418 0058 8DF80D30 		strb	r3, [sp, #13]
+  50:application/Src/link.c **** 
+ 419              		.loc 1 50 5 is_stmt 1 view .LVU136
+  50:application/Src/link.c **** 
+ 420              		.loc 1 50 13 is_stmt 0 view .LVU137
+ 421 005c 0D22     		movs	r2, #13
+ 422 005e 0221     		movs	r1, #2
+ 423 0060 6846     		mov	r0, sp
+ 424              	.LVL32:
+  50:application/Src/link.c **** 
+ 425              		.loc 1 50 13 view .LVU138
+ 426 0062 FFF7FEFF 		bl	xor_range
+ 427              	.LVL33:
+  50:application/Src/link.c **** 
+ 428              		.loc 1 50 11 discriminator 1 view .LVU139
+ 429 0066 8DF80E00 		strb	r0, [sp, #14]
+  52:application/Src/link.c **** }
+ 430              		.loc 1 52 5 is_stmt 1 view .LVU140
+ 431 006a 1423     		movs	r3, #20
+ 432 006c 0F22     		movs	r2, #15
+ 433 006e 6946     		mov	r1, sp
+ 434 0070 0248     		ldr	r0, .L36
+ 435 0072 FFF7FEFF 		bl	HAL_UART_Transmit
+ 436              	.LVL34:
+  53:application/Src/link.c **** #endif /* BOARD_ROLE == 0 */
+ 437              		.loc 1 53 1 is_stmt 0 view .LVU141
+ 438 0076 04B0     		add	sp, sp, #16
+ 439              	.LCFI4:
+ 440              		.cfi_def_cfa_offset 8
+ 441              		@ sp needed
+ 442 0078 10BD     		pop	{r4, pc}
+ 443              	.L37:
+ 444 007a 00BF     		.align	2
+ 445              	.L36:
+ 446 007c 00000000 		.word	huart1
+ 447              		.cfi_endproc
+ 448              	.LFE66:
+ 450              		.section	.text.HAL_UART_RxCpltCallback,"ax",%progbits
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 13
+
+
+ 451              		.align	1
+ 452              		.global	HAL_UART_RxCpltCallback
+ 453              		.syntax unified
+ 454              		.thumb
+ 455              		.thumb_func
+ 457              	HAL_UART_RxCpltCallback:
+ 458              	.LVL35:
+ 459              	.LFB69:
+ 149:application/Src/link.c **** 
+ 150:application/Src/link.c **** void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+ 151:application/Src/link.c **** {
+ 460              		.loc 1 151 1 is_stmt 1 view -0
+ 461              		.cfi_startproc
+ 462              		@ args = 0, pretend = 0, frame = 0
+ 463              		@ frame_needed = 0, uses_anonymous_args = 0
+ 152:application/Src/link.c ****     if (huart->Instance == USART1)
+ 464              		.loc 1 152 5 view .LVU143
+ 465              		.loc 1 152 14 is_stmt 0 view .LVU144
+ 466 0000 0268     		ldr	r2, [r0]
+ 467              		.loc 1 152 8 view .LVU145
+ 468 0002 074B     		ldr	r3, .L45
+ 469 0004 9A42     		cmp	r2, r3
+ 470 0006 00D0     		beq	.L44
+ 471 0008 7047     		bx	lr
+ 472              	.L44:
+ 151:application/Src/link.c ****     if (huart->Instance == USART1)
+ 473              		.loc 1 151 1 view .LVU146
+ 474 000a 10B5     		push	{r4, lr}
+ 475              	.LCFI5:
+ 476              		.cfi_def_cfa_offset 8
+ 477              		.cfi_offset 4, -8
+ 478              		.cfi_offset 14, -4
+ 153:application/Src/link.c ****     {
+ 154:application/Src/link.c ****         link_rx_byte(rx_byte);
+ 479              		.loc 1 154 9 is_stmt 1 view .LVU147
+ 480 000c 054C     		ldr	r4, .L45+4
+ 481 000e 2078     		ldrb	r0, [r4]	@ zero_extendqisi2
+ 482              	.LVL36:
+ 483              		.loc 1 154 9 is_stmt 0 view .LVU148
+ 484 0010 FFF7FEFF 		bl	link_rx_byte
+ 485              	.LVL37:
+ 155:application/Src/link.c ****         HAL_UART_Receive_IT(&huart1, &rx_byte, 1);
+ 486              		.loc 1 155 9 is_stmt 1 view .LVU149
+ 487 0014 0122     		movs	r2, #1
+ 488 0016 2146     		mov	r1, r4
+ 489 0018 0348     		ldr	r0, .L45+8
+ 490 001a FFF7FEFF 		bl	HAL_UART_Receive_IT
+ 491              	.LVL38:
+ 156:application/Src/link.c ****     }
+ 157:application/Src/link.c **** }
+ 492              		.loc 1 157 1 is_stmt 0 view .LVU150
+ 493 001e 10BD     		pop	{r4, pc}
+ 494              	.L46:
+ 495              		.align	2
+ 496              	.L45:
+ 497 0020 00380140 		.word	1073821696
+ 498 0024 00000000 		.word	rx_byte
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 14
+
+
+ 499 0028 00000000 		.word	huart1
+ 500              		.cfi_endproc
+ 501              	.LFE69:
+ 503              		.section	.text.link_init,"ax",%progbits
+ 504              		.align	1
+ 505              		.global	link_init
+ 506              		.syntax unified
+ 507              		.thumb
+ 508              		.thumb_func
+ 510              	link_init:
+ 511              	.LFB70:
+ 158:application/Src/link.c **** 
+ 159:application/Src/link.c **** void link_init(void)
+ 160:application/Src/link.c **** {
+ 512              		.loc 1 160 1 is_stmt 1 view -0
+ 513              		.cfi_startproc
+ 514              		@ args = 0, pretend = 0, frame = 0
+ 515              		@ frame_needed = 0, uses_anonymous_args = 0
+ 516 0000 08B5     		push	{r3, lr}
+ 517              	.LCFI6:
+ 518              		.cfi_def_cfa_offset 8
+ 519              		.cfi_offset 3, -8
+ 520              		.cfi_offset 14, -4
+ 161:application/Src/link.c ****     uint32_t now = HAL_GetTick();
+ 521              		.loc 1 161 5 view .LVU152
+ 522              		.loc 1 161 20 is_stmt 0 view .LVU153
+ 523 0002 FFF7FEFF 		bl	HAL_GetTick
+ 524              	.LVL39:
+ 162:application/Src/link.c **** 
+ 163:application/Src/link.c ****     rx_len = 0;
+ 525              		.loc 1 163 5 is_stmt 1 view .LVU154
+ 526              		.loc 1 163 12 is_stmt 0 view .LVU155
+ 527 0006 0023     		movs	r3, #0
+ 528 0008 074A     		ldr	r2, .L49
+ 529 000a 1370     		strb	r3, [r2]
+ 164:application/Src/link.c ****     last_tx = now;
+ 530              		.loc 1 164 5 is_stmt 1 view .LVU156
+ 531              		.loc 1 164 13 is_stmt 0 view .LVU157
+ 532 000c 074A     		ldr	r2, .L49+4
+ 533 000e 1060     		str	r0, [r2]
+ 165:application/Src/link.c ****     last_rx = now;
+ 534              		.loc 1 165 5 is_stmt 1 view .LVU158
+ 535              		.loc 1 165 13 is_stmt 0 view .LVU159
+ 536 0010 074A     		ldr	r2, .L49+8
+ 537 0012 1060     		str	r0, [r2]
+ 166:application/Src/link.c ****     boot_until = 0;
+ 538              		.loc 1 166 5 is_stmt 1 view .LVU160
+ 539              		.loc 1 166 16 is_stmt 0 view .LVU161
+ 540 0014 074A     		ldr	r2, .L49+12
+ 541 0016 1360     		str	r3, [r2]
+ 167:application/Src/link.c ****     last_boot = 0;
+ 542              		.loc 1 167 5 is_stmt 1 view .LVU162
+ 543              		.loc 1 167 15 is_stmt 0 view .LVU163
+ 544 0018 074A     		ldr	r2, .L49+16
+ 545 001a 1360     		str	r3, [r2]
+ 168:application/Src/link.c **** 
+ 169:application/Src/link.c **** #if (BOARD_ROLE != 0)
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 15
+
+
+ 170:application/Src/link.c ****     boot_until = now + 600u;        /* 上电后 600ms 内重复发送 BOOT */
+ 171:application/Src/link.c ****     last_boot = now - 1000u;
+ 172:application/Src/link.c **** #endif
+ 173:application/Src/link.c **** 
+ 174:application/Src/link.c ****     HAL_UART_Receive_IT(&huart1, &rx_byte, 1);
+ 546              		.loc 1 174 5 is_stmt 1 view .LVU164
+ 547 001c 0122     		movs	r2, #1
+ 548 001e 0749     		ldr	r1, .L49+20
+ 549 0020 0748     		ldr	r0, .L49+24
+ 550              	.LVL40:
+ 551              		.loc 1 174 5 is_stmt 0 view .LVU165
+ 552 0022 FFF7FEFF 		bl	HAL_UART_Receive_IT
+ 553              	.LVL41:
+ 175:application/Src/link.c **** }
+ 554              		.loc 1 175 1 view .LVU166
+ 555 0026 08BD     		pop	{r3, pc}
+ 556              	.L50:
+ 557              		.align	2
+ 558              	.L49:
+ 559 0028 00000000 		.word	rx_len
+ 560 002c 00000000 		.word	last_tx
+ 561 0030 00000000 		.word	last_rx
+ 562 0034 00000000 		.word	boot_until
+ 563 0038 00000000 		.word	last_boot
+ 564 003c 00000000 		.word	rx_byte
+ 565 0040 00000000 		.word	huart1
+ 566              		.cfi_endproc
+ 567              	.LFE70:
+ 569              		.section	.text.link_tick,"ax",%progbits
+ 570              		.align	1
+ 571              		.global	link_tick
+ 572              		.syntax unified
+ 573              		.thumb
+ 574              		.thumb_func
+ 576              	link_tick:
+ 577              	.LFB71:
+ 176:application/Src/link.c **** 
+ 177:application/Src/link.c **** void link_tick(void)
+ 178:application/Src/link.c **** {
+ 578              		.loc 1 178 1 is_stmt 1 view -0
+ 579              		.cfi_startproc
+ 580              		@ args = 0, pretend = 0, frame = 0
+ 581              		@ frame_needed = 0, uses_anonymous_args = 0
+ 582 0000 10B5     		push	{r4, lr}
+ 583              	.LCFI7:
+ 584              		.cfi_def_cfa_offset 8
+ 585              		.cfi_offset 4, -8
+ 586              		.cfi_offset 14, -4
+ 179:application/Src/link.c ****     uint32_t now = HAL_GetTick();
+ 587              		.loc 1 179 5 view .LVU168
+ 588              		.loc 1 179 20 is_stmt 0 view .LVU169
+ 589 0002 FFF7FEFF 		bl	HAL_GetTick
+ 590              	.LVL42:
+ 591 0006 0446     		mov	r4, r0
+ 592              	.LVL43:
+ 180:application/Src/link.c **** 
+ 181:application/Src/link.c ****     if ((uint32_t)(now - last_tx) >= LINK_TX_PERIOD_MS)
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 16
+
+
+ 593              		.loc 1 181 5 is_stmt 1 view .LVU170
+ 594              		.loc 1 181 24 is_stmt 0 view .LVU171
+ 595 0008 0C4B     		ldr	r3, .L57
+ 596 000a 1B68     		ldr	r3, [r3]
+ 597 000c C31A     		subs	r3, r0, r3
+ 598              		.loc 1 181 8 view .LVU172
+ 599 000e 312B     		cmp	r3, #49
+ 600 0010 06D8     		bhi	.L55
+ 601              	.LVL44:
+ 602              	.L52:
+ 182:application/Src/link.c ****     {
+ 183:application/Src/link.c ****         last_tx = now;
+ 184:application/Src/link.c **** #if (BOARD_ROLE == 0)
+ 185:application/Src/link.c ****         send_state_frame();
+ 186:application/Src/link.c **** #else
+ 187:application/Src/link.c ****         send_ack_frame();
+ 188:application/Src/link.c **** #endif
+ 189:application/Src/link.c ****     }
+ 190:application/Src/link.c **** 
+ 191:application/Src/link.c **** #if (BOARD_ROLE != 0)
+ 192:application/Src/link.c ****     if ((int32_t)(now - boot_until) < 0 &&
+ 193:application/Src/link.c ****         (uint32_t)(now - last_boot) >= 100u)
+ 194:application/Src/link.c ****     {
+ 195:application/Src/link.c ****         last_boot = now;
+ 196:application/Src/link.c ****         send_boot_frame();
+ 197:application/Src/link.c ****     }
+ 198:application/Src/link.c **** #endif
+ 199:application/Src/link.c **** 
+ 200:application/Src/link.c ****     if ((uint32_t)(now - last_rx) > LINK_TIMEOUT_MS)
+ 603              		.loc 1 200 5 is_stmt 1 view .LVU173
+ 604              		.loc 1 200 24 is_stmt 0 view .LVU174
+ 605 0012 0B4B     		ldr	r3, .L57+4
+ 606 0014 1B68     		ldr	r3, [r3]
+ 607 0016 E41A     		subs	r4, r4, r3
+ 608              	.LVL45:
+ 609              		.loc 1 200 8 view .LVU175
+ 610 0018 B4F5487F 		cmp	r4, #800
+ 611 001c 05D8     		bhi	.L56
+ 612              	.L51:
+ 201:application/Src/link.c ****     {
+ 202:application/Src/link.c ****         if (app_comm_ok()) app_set_comm_ok(0);
+ 203:application/Src/link.c ****     }
+ 204:application/Src/link.c **** }...
+ 613              		.loc 1 204 1 view .LVU176
+ 614 001e 10BD     		pop	{r4, pc}
+ 615              	.LVL46:
+ 616              	.L55:
+ 183:application/Src/link.c ****         last_tx = now;
+ 617              		.loc 1 183 9 is_stmt 1 view .LVU177
+ 183:application/Src/link.c ****         last_tx = now;
+ 618              		.loc 1 183 17 is_stmt 0 view .LVU178
+ 619 0020 064B     		ldr	r3, .L57
+ 620 0022 1860     		str	r0, [r3]
+ 185:application/Src/link.c ****         send_state_frame();
+ 621              		.loc 1 185 9 is_stmt 1 view .LVU179
+ 622 0024 FFF7FEFF 		bl	send_state_frame
+ 623              	.LVL47:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 17
+
+
+ 185:application/Src/link.c ****         send_state_frame();
+ 624              		.loc 1 185 9 is_stmt 0 view .LVU180
+ 625 0028 F3E7     		b	.L52
+ 626              	.LVL48:
+ 627              	.L56:
+ 202:application/Src/link.c ****         if (app_comm_ok()) app_set_comm_ok(0);
+ 628              		.loc 1 202 9 is_stmt 1 view .LVU181
+ 202:application/Src/link.c ****         if (app_comm_ok()) app_set_comm_ok(0);
+ 629              		.loc 1 202 13 is_stmt 0 view .LVU182
+ 630 002a FFF7FEFF 		bl	app_comm_ok
+ 631              	.LVL49:
+ 202:application/Src/link.c ****         if (app_comm_ok()) app_set_comm_ok(0);
+ 632              		.loc 1 202 12 discriminator 1 view .LVU183
+ 633 002e 0028     		cmp	r0, #0
+ 634 0030 F5D0     		beq	.L51
+ 202:application/Src/link.c ****         if (app_comm_ok()) app_set_comm_ok(0);
+ 635              		.loc 1 202 28 is_stmt 1 discriminator 1 view .LVU184
+ 636 0032 0020     		movs	r0, #0
+ 637 0034 FFF7FEFF 		bl	app_set_comm_ok
+ 638              	.LVL50:
+ 639              		.loc 1 204 1 is_stmt 0 view .LVU185
+ 640 0038 F1E7     		b	.L51
+ 641              	.L58:
+ 642 003a 00BF     		.align	2
+ 643              	.L57:
+ 644 003c 00000000 		.word	last_tx
+ 645 0040 00000000 		.word	last_rx
+ 646              		.cfi_endproc
+ 647              	.LFE71:
+ 649              		.section	.bss.last_boot,"aw",%nobits
+ 650              		.align	2
+ 653              	last_boot:
+ 654 0000 00000000 		.space	4
+ 655              		.section	.bss.boot_until,"aw",%nobits
+ 656              		.align	2
+ 659              	boot_until:
+ 660 0000 00000000 		.space	4
+ 661              		.section	.bss.last_rx,"aw",%nobits
+ 662              		.align	2
+ 665              	last_rx:
+ 666 0000 00000000 		.space	4
+ 667              		.section	.bss.last_tx,"aw",%nobits
+ 668              		.align	2
+ 671              	last_tx:
+ 672 0000 00000000 		.space	4
+ 673              		.section	.bss.rx_len,"aw",%nobits
+ 676              	rx_len:
+ 677 0000 00       		.space	1
+ 678              		.section	.bss.rx_buf,"aw",%nobits
+ 679              		.align	2
+ 682              	rx_buf:
+ 683 0000 00000000 		.space	16
+ 683      00000000 
+ 683      00000000 
+ 683      00000000 
+ 684              		.section	.bss.rx_byte,"aw",%nobits
+ 687              	rx_byte:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 18
+
+
+ 688 0000 00       		.space	1
+ 689              		.text
+ 690              	.Letext0:
+ 691              		.file 2 "D:/tool/HJPZ/14.3 rel1/arm-none-eabi/include/machine/_default_types.h"
+ 692              		.file 3 "D:/tool/HJPZ/14.3 rel1/arm-none-eabi/include/sys/_stdint.h"
+ 693              		.file 4 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h"
+ 694              		.file 5 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_def.h"
+ 695              		.file 6 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma.h"
+ 696              		.file 7 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h"
+ 697              		.file 8 "application/Inc/app.h"
+ 698              		.file 9 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s 			page 19
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 link.c
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:19     .text.xor_range:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:24     .text.xor_range:00000000 xor_range
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:68     .text.link_handle_frame:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:73     .text.link_handle_frame:00000000 link_handle_frame
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:126    .text.link_handle_frame:0000002c $d
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:665    .bss.last_rx:00000000 last_rx
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:131    .text.link_rx_byte:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:136    .text.link_rx_byte:00000000 link_rx_byte
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:321    .text.link_rx_byte:000000ac $d
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:676    .bss.rx_len:00000000 rx_len
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:682    .bss.rx_buf:00000000 rx_buf
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:328    .text.send_state_frame:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:333    .text.send_state_frame:00000000 send_state_frame
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:446    .text.send_state_frame:0000007c $d
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:451    .text.HAL_UART_RxCpltCallback:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:457    .text.HAL_UART_RxCpltCallback:00000000 HAL_UART_RxCpltCallback
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:497    .text.HAL_UART_RxCpltCallback:00000020 $d
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:687    .bss.rx_byte:00000000 rx_byte
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:504    .text.link_init:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:510    .text.link_init:00000000 link_init
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:559    .text.link_init:00000028 $d
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:671    .bss.last_tx:00000000 last_tx
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:659    .bss.boot_until:00000000 boot_until
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:653    .bss.last_boot:00000000 last_boot
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:570    .text.link_tick:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:576    .text.link_tick:00000000 link_tick
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:644    .text.link_tick:0000003c $d
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:650    .bss.last_boot:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:656    .bss.boot_until:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:662    .bss.last_rx:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:668    .bss.last_tx:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:677    .bss.rx_len:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:679    .bss.rx_buf:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc4MYiAV.s:688    .bss.rx_byte:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_GetTick
+app_set_comm_ok
+app_reset
+app_state
+HAL_UART_Transmit
+huart1
+HAL_UART_Receive_IT
+app_comm_ok

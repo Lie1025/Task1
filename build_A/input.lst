@@ -1,0 +1,1205 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"input.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "application/Src/input.c"
+  18              		.section	.text.key_init,"ax",%progbits
+  19              		.align	1
+  20              		.syntax unified
+  21              		.thumb
+  22              		.thumb_func
+  24              	key_init:
+  25              	.LVL0:
+  26              	.LFB66:
+   1:application/Src/input.c **** #include "input.h"
+   2:application/Src/input.c **** #include "app_config.h"
+   3:application/Src/input.c **** 
+   4:application/Src/input.c **** #include <string.h>
+   5:application/Src/input.c **** 
+   6:application/Src/input.c **** extern ADC_HandleTypeDef hadc1;
+   7:application/Src/input.c **** 
+   8:application/Src/input.c **** typedef struct
+   9:application/Src/input.c **** {
+  10:application/Src/input.c ****     GPIO_TypeDef *port;
+  11:application/Src/input.c ****     uint16_t pin;
+  12:application/Src/input.c ****     uint8_t stable;         /* 去抖后的电平：1 松开，0 按下 */
+  13:application/Src/input.c ****     uint8_t last_raw;
+  14:application/Src/input.c ****     uint8_t cnt;
+  15:application/Src/input.c ****     uint8_t long_enable;    /* 是否检测长按 */
+  16:application/Src/input.c ****     uint8_t long_fired;
+  17:application/Src/input.c ****     uint32_t press_ms;
+  18:application/Src/input.c ****     uint8_t event;          /* EV_SHORT / EV_LONG */
+  19:application/Src/input.c **** } Key;
+  20:application/Src/input.c **** 
+  21:application/Src/input.c **** static Key keys[KEY_COUNT];
+  22:application/Src/input.c **** static uint16_t joy_x = JOY_ADC_CENTER;
+  23:application/Src/input.c **** static uint16_t joy_y = JOY_ADC_CENTER;
+  24:application/Src/input.c **** static uint16_t joy_cx = JOY_ADC_CENTER;   /* 上电自动校准的中位 */
+  25:application/Src/input.c **** static uint16_t joy_cy = JOY_ADC_CENTER;
+  26:application/Src/input.c **** 
+  27:application/Src/input.c **** static uint16_t adc_read(uint32_t channel)
+  28:application/Src/input.c **** {
+  29:application/Src/input.c ****     ADC_ChannelConfTypeDef cfg = {0};
+  30:application/Src/input.c ****     uint16_t value = 0;
+  31:application/Src/input.c **** 
+  32:application/Src/input.c ****     cfg.Channel = channel;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 2
+
+
+  33:application/Src/input.c ****     cfg.Rank = ADC_REGULAR_RANK_1;
+  34:application/Src/input.c ****     cfg.SamplingTime = ADC_SAMPLETIME_55CYCLES_5;
+  35:application/Src/input.c **** 
+  36:application/Src/input.c ****     HAL_ADC_ConfigChannel(&hadc1, &cfg);
+  37:application/Src/input.c ****     HAL_ADC_Start(&hadc1);
+  38:application/Src/input.c ****     if (HAL_ADC_PollForConversion(&hadc1, 2) == HAL_OK)
+  39:application/Src/input.c ****     {
+  40:application/Src/input.c ****         value = (uint16_t)HAL_ADC_GetValue(&hadc1);
+  41:application/Src/input.c ****     }
+  42:application/Src/input.c ****     HAL_ADC_Stop(&hadc1);
+  43:application/Src/input.c **** 
+  44:application/Src/input.c ****     return value;
+  45:application/Src/input.c **** }
+  46:application/Src/input.c **** 
+  47:application/Src/input.c **** static void key_init(Key *k, GPIO_TypeDef *port, uint16_t pin, uint8_t long_enable)
+  48:application/Src/input.c **** {
+  27              		.loc 1 48 1 view -0
+  28              		.cfi_startproc
+  29              		@ args = 0, pretend = 0, frame = 0
+  30              		@ frame_needed = 0, uses_anonymous_args = 0
+  31              		@ link register save eliminated.
+  49:application/Src/input.c ****     k->port = port;
+  32              		.loc 1 49 5 view .LVU1
+  33              		.loc 1 49 13 is_stmt 0 view .LVU2
+  34 0000 0160     		str	r1, [r0]
+  50:application/Src/input.c ****     k->pin = pin;
+  35              		.loc 1 50 5 is_stmt 1 view .LVU3
+  36              		.loc 1 50 12 is_stmt 0 view .LVU4
+  37 0002 8280     		strh	r2, [r0, #4]	@ movhi
+  51:application/Src/input.c ****     k->stable = 1;
+  38              		.loc 1 51 5 is_stmt 1 view .LVU5
+  39              		.loc 1 51 15 is_stmt 0 view .LVU6
+  40 0004 0122     		movs	r2, #1
+  41              	.LVL1:
+  42              		.loc 1 51 15 view .LVU7
+  43 0006 8271     		strb	r2, [r0, #6]
+  52:application/Src/input.c ****     k->last_raw = 1;
+  44              		.loc 1 52 5 is_stmt 1 view .LVU8
+  45              		.loc 1 52 17 is_stmt 0 view .LVU9
+  46 0008 C271     		strb	r2, [r0, #7]
+  53:application/Src/input.c ****     k->cnt = 0;
+  47              		.loc 1 53 5 is_stmt 1 view .LVU10
+  48              		.loc 1 53 12 is_stmt 0 view .LVU11
+  49 000a 0022     		movs	r2, #0
+  50 000c 0272     		strb	r2, [r0, #8]
+  54:application/Src/input.c ****     k->long_enable = long_enable;
+  51              		.loc 1 54 5 is_stmt 1 view .LVU12
+  52              		.loc 1 54 20 is_stmt 0 view .LVU13
+  53 000e 4372     		strb	r3, [r0, #9]
+  55:application/Src/input.c ****     k->long_fired = 0;
+  54              		.loc 1 55 5 is_stmt 1 view .LVU14
+  55              		.loc 1 55 19 is_stmt 0 view .LVU15
+  56 0010 8272     		strb	r2, [r0, #10]
+  56:application/Src/input.c ****     k->press_ms = 0;
+  57              		.loc 1 56 5 is_stmt 1 view .LVU16
+  58              		.loc 1 56 17 is_stmt 0 view .LVU17
+  59 0012 C260     		str	r2, [r0, #12]
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 3
+
+
+  57:application/Src/input.c ****     k->event = 0;
+  60              		.loc 1 57 5 is_stmt 1 view .LVU18
+  61              		.loc 1 57 14 is_stmt 0 view .LVU19
+  62 0014 0274     		strb	r2, [r0, #16]
+  58:application/Src/input.c **** }
+  63              		.loc 1 58 1 view .LVU20
+  64 0016 7047     		bx	lr
+  65              		.cfi_endproc
+  66              	.LFE66:
+  68              		.section	.text.adc_read,"ax",%progbits
+  69              		.align	1
+  70              		.syntax unified
+  71              		.thumb
+  72              		.thumb_func
+  74              	adc_read:
+  75              	.LVL2:
+  76              	.LFB65:
+  28:application/Src/input.c ****     ADC_ChannelConfTypeDef cfg = {0};
+  77              		.loc 1 28 1 is_stmt 1 view -0
+  78              		.cfi_startproc
+  79              		@ args = 0, pretend = 0, frame = 16
+  80              		@ frame_needed = 0, uses_anonymous_args = 0
+  28:application/Src/input.c ****     ADC_ChannelConfTypeDef cfg = {0};
+  81              		.loc 1 28 1 is_stmt 0 view .LVU22
+  82 0000 10B5     		push	{r4, lr}
+  83              	.LCFI0:
+  84              		.cfi_def_cfa_offset 8
+  85              		.cfi_offset 4, -8
+  86              		.cfi_offset 14, -4
+  87 0002 84B0     		sub	sp, sp, #16
+  88              	.LCFI1:
+  89              		.cfi_def_cfa_offset 24
+  29:application/Src/input.c ****     uint16_t value = 0;
+  90              		.loc 1 29 5 is_stmt 1 view .LVU23
+  29:application/Src/input.c ****     uint16_t value = 0;
+  91              		.loc 1 29 28 is_stmt 0 view .LVU24
+  92 0004 01A9     		add	r1, sp, #4
+  93 0006 0023     		movs	r3, #0
+  94 0008 0193     		str	r3, [sp, #4]
+  95 000a 4B60     		str	r3, [r1, #4]
+  96 000c 8B60     		str	r3, [r1, #8]
+  30:application/Src/input.c **** 
+  97              		.loc 1 30 5 is_stmt 1 view .LVU25
+  98              	.LVL3:
+  32:application/Src/input.c ****     cfg.Rank = ADC_REGULAR_RANK_1;
+  99              		.loc 1 32 5 view .LVU26
+  32:application/Src/input.c ****     cfg.Rank = ADC_REGULAR_RANK_1;
+ 100              		.loc 1 32 17 is_stmt 0 view .LVU27
+ 101 000e 0190     		str	r0, [sp, #4]
+  33:application/Src/input.c ****     cfg.SamplingTime = ADC_SAMPLETIME_55CYCLES_5;
+ 102              		.loc 1 33 5 is_stmt 1 view .LVU28
+  33:application/Src/input.c ****     cfg.SamplingTime = ADC_SAMPLETIME_55CYCLES_5;
+ 103              		.loc 1 33 14 is_stmt 0 view .LVU29
+ 104 0010 0123     		movs	r3, #1
+ 105 0012 0293     		str	r3, [sp, #8]
+  34:application/Src/input.c **** 
+ 106              		.loc 1 34 5 is_stmt 1 view .LVU30
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 4
+
+
+  34:application/Src/input.c **** 
+ 107              		.loc 1 34 22 is_stmt 0 view .LVU31
+ 108 0014 0523     		movs	r3, #5
+ 109 0016 0393     		str	r3, [sp, #12]
+  36:application/Src/input.c ****     HAL_ADC_Start(&hadc1);
+ 110              		.loc 1 36 5 is_stmt 1 view .LVU32
+ 111 0018 0B4C     		ldr	r4, .L7
+ 112 001a 2046     		mov	r0, r4
+ 113              	.LVL4:
+  36:application/Src/input.c ****     HAL_ADC_Start(&hadc1);
+ 114              		.loc 1 36 5 is_stmt 0 view .LVU33
+ 115 001c FFF7FEFF 		bl	HAL_ADC_ConfigChannel
+ 116              	.LVL5:
+  37:application/Src/input.c ****     if (HAL_ADC_PollForConversion(&hadc1, 2) == HAL_OK)
+ 117              		.loc 1 37 5 is_stmt 1 view .LVU34
+ 118 0020 2046     		mov	r0, r4
+ 119 0022 FFF7FEFF 		bl	HAL_ADC_Start
+ 120              	.LVL6:
+  38:application/Src/input.c ****     {
+ 121              		.loc 1 38 5 view .LVU35
+  38:application/Src/input.c ****     {
+ 122              		.loc 1 38 9 is_stmt 0 view .LVU36
+ 123 0026 0221     		movs	r1, #2
+ 124 0028 2046     		mov	r0, r4
+ 125 002a FFF7FEFF 		bl	HAL_ADC_PollForConversion
+ 126              	.LVL7:
+  38:application/Src/input.c ****     {
+ 127              		.loc 1 38 8 discriminator 1 view .LVU37
+ 128 002e 30B1     		cbz	r0, .L6
+  30:application/Src/input.c **** 
+ 129              		.loc 1 30 14 view .LVU38
+ 130 0030 0024     		movs	r4, #0
+ 131              	.LVL8:
+ 132              	.L3:
+  42:application/Src/input.c **** 
+ 133              		.loc 1 42 5 is_stmt 1 view .LVU39
+ 134 0032 0548     		ldr	r0, .L7
+ 135 0034 FFF7FEFF 		bl	HAL_ADC_Stop
+ 136              	.LVL9:
+  44:application/Src/input.c **** }
+ 137              		.loc 1 44 5 view .LVU40
+  45:application/Src/input.c **** 
+ 138              		.loc 1 45 1 is_stmt 0 view .LVU41
+ 139 0038 2046     		mov	r0, r4
+ 140 003a 04B0     		add	sp, sp, #16
+ 141              	.LCFI2:
+ 142              		.cfi_remember_state
+ 143              		.cfi_def_cfa_offset 8
+ 144              		@ sp needed
+ 145 003c 10BD     		pop	{r4, pc}
+ 146              	.LVL10:
+ 147              	.L6:
+ 148              	.LCFI3:
+ 149              		.cfi_restore_state
+  40:application/Src/input.c ****     }
+ 150              		.loc 1 40 9 is_stmt 1 view .LVU42
+  40:application/Src/input.c ****     }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 5
+
+
+ 151              		.loc 1 40 27 is_stmt 0 view .LVU43
+ 152 003e 2046     		mov	r0, r4
+ 153 0040 FFF7FEFF 		bl	HAL_ADC_GetValue
+ 154              	.LVL11:
+  40:application/Src/input.c ****     }
+ 155              		.loc 1 40 15 discriminator 1 view .LVU44
+ 156 0044 84B2     		uxth	r4, r0
+ 157              	.LVL12:
+  40:application/Src/input.c ****     }
+ 158              		.loc 1 40 15 discriminator 1 view .LVU45
+ 159 0046 F4E7     		b	.L3
+ 160              	.L8:
+ 161              		.align	2
+ 162              	.L7:
+ 163 0048 00000000 		.word	hadc1
+ 164              		.cfi_endproc
+ 165              	.LFE65:
+ 167              		.section	.text.input_init,"ax",%progbits
+ 168              		.align	1
+ 169              		.global	input_init
+ 170              		.syntax unified
+ 171              		.thumb
+ 172              		.thumb_func
+ 174              	input_init:
+ 175              	.LFB67:
+  59:application/Src/input.c **** 
+  60:application/Src/input.c **** void input_init(void)
+  61:application/Src/input.c **** {
+ 176              		.loc 1 61 1 is_stmt 1 view -0
+ 177              		.cfi_startproc
+ 178              		@ args = 0, pretend = 0, frame = 0
+ 179              		@ frame_needed = 0, uses_anonymous_args = 0
+ 180 0000 70B5     		push	{r4, r5, r6, lr}
+ 181              	.LCFI4:
+ 182              		.cfi_def_cfa_offset 16
+ 183              		.cfi_offset 4, -16
+ 184              		.cfi_offset 5, -12
+ 185              		.cfi_offset 6, -8
+ 186              		.cfi_offset 14, -4
+  62:application/Src/input.c ****     uint32_t sum_x = 0;
+ 187              		.loc 1 62 5 view .LVU47
+ 188              	.LVL13:
+  63:application/Src/input.c ****     uint32_t sum_y = 0;
+ 189              		.loc 1 63 5 view .LVU48
+  64:application/Src/input.c ****     uint8_t i;
+ 190              		.loc 1 64 5 view .LVU49
+  65:application/Src/input.c **** 
+  66:application/Src/input.c ****     key_init(&keys[KEY_K1], KEY1_PORT, KEY1_PIN, 1);
+ 191              		.loc 1 66 5 view .LVU50
+ 192 0002 1B4D     		ldr	r5, .L13
+ 193 0004 1B4C     		ldr	r4, .L13+4
+ 194 0006 0123     		movs	r3, #1
+ 195 0008 4FF48052 		mov	r2, #4096
+ 196 000c 2946     		mov	r1, r5
+ 197 000e 2046     		mov	r0, r4
+ 198 0010 FFF7FEFF 		bl	key_init
+ 199              	.LVL14:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 6
+
+
+  67:application/Src/input.c ****     key_init(&keys[KEY_K2], KEY2_PORT, KEY2_PIN, 0);
+ 200              		.loc 1 67 5 view .LVU51
+ 201 0014 0023     		movs	r3, #0
+ 202 0016 4FF40052 		mov	r2, #8192
+ 203 001a 2946     		mov	r1, r5
+ 204 001c 04F11400 		add	r0, r4, #20
+ 205 0020 FFF7FEFF 		bl	key_init
+ 206              	.LVL15:
+  68:application/Src/input.c ****     key_init(&keys[KEY_K3], KEY3_PORT, KEY3_PIN, 0);
+ 207              		.loc 1 68 5 view .LVU52
+ 208 0024 0023     		movs	r3, #0
+ 209 0026 4FF48042 		mov	r2, #16384
+ 210 002a 2946     		mov	r1, r5
+ 211 002c 04F12800 		add	r0, r4, #40
+ 212 0030 FFF7FEFF 		bl	key_init
+ 213              	.LVL16:
+  69:application/Src/input.c **** 
+  70:application/Src/input.c ****     /* 上电时摇杆应处于中位，采样 16 次求平均作为中位 */
+  71:application/Src/input.c ****     for (i = 0; i < 16u; i++)
+ 214              		.loc 1 71 5 view .LVU53
+ 215              		.loc 1 71 12 is_stmt 0 view .LVU54
+ 216 0034 0024     		movs	r4, #0
+  63:application/Src/input.c ****     uint8_t i;
+ 217              		.loc 1 63 14 view .LVU55
+ 218 0036 2546     		mov	r5, r4
+  62:application/Src/input.c ****     uint32_t sum_y = 0;
+ 219              		.loc 1 62 14 view .LVU56
+ 220 0038 2646     		mov	r6, r4
+ 221              		.loc 1 71 5 view .LVU57
+ 222 003a 09E0     		b	.L10
+ 223              	.LVL17:
+ 224              	.L11:
+  72:application/Src/input.c ****     {
+  73:application/Src/input.c ****         sum_x += adc_read(JOY_X_CHANNEL);
+ 225              		.loc 1 73 9 is_stmt 1 view .LVU58
+ 226              		.loc 1 73 18 is_stmt 0 view .LVU59
+ 227 003c 0420     		movs	r0, #4
+ 228 003e FFF7FEFF 		bl	adc_read
+ 229              	.LVL18:
+ 230              		.loc 1 73 15 discriminator 1 view .LVU60
+ 231 0042 0644     		add	r6, r6, r0
+ 232              	.LVL19:
+  74:application/Src/input.c ****         sum_y += adc_read(JOY_Y_CHANNEL);
+ 233              		.loc 1 74 9 is_stmt 1 view .LVU61
+ 234              		.loc 1 74 18 is_stmt 0 view .LVU62
+ 235 0044 0520     		movs	r0, #5
+ 236 0046 FFF7FEFF 		bl	adc_read
+ 237              	.LVL20:
+ 238              		.loc 1 74 15 discriminator 1 view .LVU63
+ 239 004a 0544     		add	r5, r5, r0
+ 240              	.LVL21:
+  71:application/Src/input.c ****     {
+ 241              		.loc 1 71 27 is_stmt 1 discriminator 3 view .LVU64
+ 242 004c 0134     		adds	r4, r4, #1
+ 243              	.LVL22:
+  71:application/Src/input.c ****     {
+ 244              		.loc 1 71 27 is_stmt 0 discriminator 3 view .LVU65
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 7
+
+
+ 245 004e E4B2     		uxtb	r4, r4
+ 246              	.LVL23:
+ 247              	.L10:
+  71:application/Src/input.c ****     {
+ 248              		.loc 1 71 19 is_stmt 1 discriminator 1 view .LVU66
+ 249 0050 0F2C     		cmp	r4, #15
+ 250 0052 F3D9     		bls	.L11
+  75:application/Src/input.c ****     }
+  76:application/Src/input.c ****     joy_cx = (uint16_t)(sum_x / 16u);
+ 251              		.loc 1 76 5 view .LVU67
+ 252              		.loc 1 76 14 is_stmt 0 view .LVU68
+ 253 0054 C6F30F16 		ubfx	r6, r6, #4, #16
+ 254              	.LVL24:
+ 255              		.loc 1 76 12 view .LVU69
+ 256 0058 074B     		ldr	r3, .L13+8
+ 257 005a 1E80     		strh	r6, [r3]	@ movhi
+  77:application/Src/input.c ****     joy_cy = (uint16_t)(sum_y / 16u);
+ 258              		.loc 1 77 5 is_stmt 1 view .LVU70
+ 259              		.loc 1 77 14 is_stmt 0 view .LVU71
+ 260 005c C5F30F15 		ubfx	r5, r5, #4, #16
+ 261              	.LVL25:
+ 262              		.loc 1 77 12 view .LVU72
+ 263 0060 064B     		ldr	r3, .L13+12
+ 264 0062 1D80     		strh	r5, [r3]	@ movhi
+  78:application/Src/input.c ****     joy_x = joy_cx;
+ 265              		.loc 1 78 5 is_stmt 1 view .LVU73
+ 266              		.loc 1 78 11 is_stmt 0 view .LVU74
+ 267 0064 064B     		ldr	r3, .L13+16
+ 268 0066 1E80     		strh	r6, [r3]	@ movhi
+  79:application/Src/input.c ****     joy_y = joy_cy;
+ 269              		.loc 1 79 5 is_stmt 1 view .LVU75
+ 270              		.loc 1 79 11 is_stmt 0 view .LVU76
+ 271 0068 064B     		ldr	r3, .L13+20
+ 272 006a 1D80     		strh	r5, [r3]	@ movhi
+  80:application/Src/input.c **** }
+ 273              		.loc 1 80 1 view .LVU77
+ 274 006c 70BD     		pop	{r4, r5, r6, pc}
+ 275              	.LVL26:
+ 276              	.L14:
+ 277              		.loc 1 80 1 view .LVU78
+ 278 006e 00BF     		.align	2
+ 279              	.L13:
+ 280 0070 000C0140 		.word	1073810432
+ 281 0074 00000000 		.word	keys
+ 282 0078 00000000 		.word	joy_cx
+ 283 007c 00000000 		.word	joy_cy
+ 284 0080 00000000 		.word	joy_x
+ 285 0084 00000000 		.word	joy_y
+ 286              		.cfi_endproc
+ 287              	.LFE67:
+ 289              		.section	.text.input_poll,"ax",%progbits
+ 290              		.align	1
+ 291              		.global	input_poll
+ 292              		.syntax unified
+ 293              		.thumb
+ 294              		.thumb_func
+ 296              	input_poll:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 8
+
+
+ 297              	.LFB68:
+  81:application/Src/input.c **** 
+  82:application/Src/input.c **** void input_poll(void)
+  83:application/Src/input.c **** {
+ 298              		.loc 1 83 1 is_stmt 1 view -0
+ 299              		.cfi_startproc
+ 300              		@ args = 0, pretend = 0, frame = 0
+ 301              		@ frame_needed = 0, uses_anonymous_args = 0
+ 302 0000 70B5     		push	{r4, r5, r6, lr}
+ 303              	.LCFI5:
+ 304              		.cfi_def_cfa_offset 16
+ 305              		.cfi_offset 4, -16
+ 306              		.cfi_offset 5, -12
+ 307              		.cfi_offset 6, -8
+ 308              		.cfi_offset 14, -4
+  84:application/Src/input.c ****     uint32_t now = HAL_GetTick();
+ 309              		.loc 1 84 5 view .LVU80
+ 310              		.loc 1 84 20 is_stmt 0 view .LVU81
+ 311 0002 FFF7FEFF 		bl	HAL_GetTick
+ 312              	.LVL27:
+ 313 0006 0646     		mov	r6, r0
+ 314              	.LVL28:
+  85:application/Src/input.c ****     uint8_t i;
+ 315              		.loc 1 85 5 is_stmt 1 view .LVU82
+  86:application/Src/input.c **** 
+  87:application/Src/input.c ****     for (i = 0; i < KEY_COUNT; i++)
+ 316              		.loc 1 87 5 view .LVU83
+ 317              		.loc 1 87 12 is_stmt 0 view .LVU84
+ 318 0008 0025     		movs	r5, #0
+ 319              		.loc 1 87 5 view .LVU85
+ 320 000a 30E0     		b	.L16
+ 321              	.LVL29:
+ 322              	.L18:
+ 323              	.LBB2:
+  88:application/Src/input.c ****     {
+  89:application/Src/input.c ****         Key *k = &keys[i];
+  90:application/Src/input.c ****         uint8_t raw = (HAL_GPIO_ReadPin(k->port, k->pin) == GPIO_PIN_SET) ? 1u : 0u;
+  91:application/Src/input.c **** 
+  92:application/Src/input.c ****         if (raw != k->last_raw)
+  93:application/Src/input.c ****         {
+  94:application/Src/input.c ****             k->last_raw = raw;
+  95:application/Src/input.c ****             k->cnt = 0;
+  96:application/Src/input.c ****         }
+  97:application/Src/input.c ****         else if (k->cnt < KEY_DEBOUNCE_TICKS)
+ 324              		.loc 1 97 14 is_stmt 1 view .LVU86
+ 325              		.loc 1 97 19 is_stmt 0 view .LVU87
+ 326 000c 04EB8402 		add	r2, r4, r4, lsl #2
+ 327 0010 524B     		ldr	r3, .L30
+ 328 0012 03EB8203 		add	r3, r3, r2, lsl #2
+ 329 0016 1B7A     		ldrb	r3, [r3, #8]	@ zero_extendqisi2
+ 330              		.loc 1 97 17 view .LVU88
+ 331 0018 012B     		cmp	r3, #1
+ 332 001a 46D8     		bhi	.L19
+  98:application/Src/input.c ****         {
+  99:application/Src/input.c ****             k->cnt++;
+ 333              		.loc 1 99 13 is_stmt 1 view .LVU89
+ 334              		.loc 1 99 19 is_stmt 0 view .LVU90
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 9
+
+
+ 335 001c 1146     		mov	r1, r2
+ 336 001e 4F4A     		ldr	r2, .L30
+ 337 0020 02EB8102 		add	r2, r2, r1, lsl #2
+ 338 0024 0133     		adds	r3, r3, #1
+ 339 0026 1372     		strb	r3, [r2, #8]
+ 340 0028 3FE0     		b	.L19
+ 341              	.LVL30:
+ 342              	.L28:
+ 343              	.LBB3:
+ 100:application/Src/input.c ****         }
+ 101:application/Src/input.c **** 
+ 102:application/Src/input.c ****         if (k->cnt >= KEY_DEBOUNCE_TICKS && k->stable != raw)
+ 103:application/Src/input.c ****         {
+ 104:application/Src/input.c ****             uint8_t prev = k->stable;
+ 105:application/Src/input.c ****             k->stable = raw;
+ 106:application/Src/input.c **** 
+ 107:application/Src/input.c ****             if (prev == 1u && raw == 0u)                 /* 按下 */
+ 344              		.loc 1 107 28 discriminator 1 view .LVU91
+ 345 002a 0028     		cmp	r0, #0
+ 346 002c 52D1     		bne	.L21
+ 108:application/Src/input.c ****             {
+ 109:application/Src/input.c ****                 k->press_ms = now;
+ 347              		.loc 1 109 17 is_stmt 1 view .LVU92
+ 348              		.loc 1 109 29 is_stmt 0 view .LVU93
+ 349 002e 4B4B     		ldr	r3, .L30
+ 350              	.LVL31:
+ 351              		.loc 1 109 29 view .LVU94
+ 352 0030 03EB8103 		add	r3, r3, r1, lsl #2
+ 353 0034 DE60     		str	r6, [r3, #12]
+ 110:application/Src/input.c ****                 k->long_fired = 0;
+ 354              		.loc 1 110 17 is_stmt 1 view .LVU95
+ 355              		.loc 1 110 31 is_stmt 0 view .LVU96
+ 356 0036 0022     		movs	r2, #0
+ 357 0038 9A72     		strb	r2, [r3, #10]
+ 358 003a 4EE0     		b	.L20
+ 359              	.LVL32:
+ 360              	.L29:
+ 111:application/Src/input.c ****             }
+ 112:application/Src/input.c ****             else if (prev == 0u && raw == 1u)            /* 松开 */
+ 113:application/Src/input.c ****             {
+ 114:application/Src/input.c ****                 if (!(k->long_enable && k->long_fired))
+ 361              		.loc 1 114 17 is_stmt 1 view .LVU97
+ 362              		.loc 1 114 24 is_stmt 0 view .LVU98
+ 363 003c 04EB8402 		add	r2, r4, r4, lsl #2
+ 364 0040 464B     		ldr	r3, .L30
+ 365              	.LVL33:
+ 366              		.loc 1 114 24 view .LVU99
+ 367 0042 03EB8203 		add	r3, r3, r2, lsl #2
+ 368 0046 5B7A     		ldrb	r3, [r3, #9]	@ zero_extendqisi2
+ 369              		.loc 1 114 20 view .LVU100
+ 370 0048 2BB1     		cbz	r3, .L22
+ 371              		.loc 1 114 42 discriminator 1 view .LVU101
+ 372 004a 444B     		ldr	r3, .L30
+ 373 004c 03EB8203 		add	r3, r3, r2, lsl #2
+ 374 0050 9B7A     		ldrb	r3, [r3, #10]	@ zero_extendqisi2
+ 375              		.loc 1 114 21 discriminator 1 view .LVU102
+ 376 0052 002B     		cmp	r3, #0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 10
+
+
+ 377 0054 41D1     		bne	.L20
+ 378              	.L22:
+ 115:application/Src/input.c ****                 {
+ 116:application/Src/input.c ****                     k->event |= EV_SHORT;
+ 379              		.loc 1 116 21 is_stmt 1 view .LVU103
+ 380              		.loc 1 116 22 is_stmt 0 view .LVU104
+ 381 0056 04EB8402 		add	r2, r4, r4, lsl #2
+ 382 005a 404B     		ldr	r3, .L30
+ 383 005c 03EB8203 		add	r3, r3, r2, lsl #2
+ 384 0060 1A7C     		ldrb	r2, [r3, #16]	@ zero_extendqisi2
+ 385              		.loc 1 116 30 view .LVU105
+ 386 0062 42F00102 		orr	r2, r2, #1
+ 387 0066 1A74     		strb	r2, [r3, #16]
+ 388 0068 37E0     		b	.L20
+ 389              	.LVL34:
+ 390              	.L23:
+ 391              		.loc 1 116 30 view .LVU106
+ 392              	.LBE3:
+ 393              	.LBE2:
+  87:application/Src/input.c ****     {
+ 394              		.loc 1 87 33 is_stmt 1 discriminator 2 view .LVU107
+ 395 006a 0135     		adds	r5, r5, #1
+ 396              	.LVL35:
+  87:application/Src/input.c ****     {
+ 397              		.loc 1 87 33 is_stmt 0 discriminator 2 view .LVU108
+ 398 006c EDB2     		uxtb	r5, r5
+ 399              	.LVL36:
+ 400              	.L16:
+  87:application/Src/input.c ****     {
+ 401              		.loc 1 87 19 is_stmt 1 discriminator 1 view .LVU109
+ 402 006e 022D     		cmp	r5, #2
+ 403 0070 5DD8     		bhi	.L27
+ 404              	.LBB5:
+  89:application/Src/input.c ****         uint8_t raw = (HAL_GPIO_ReadPin(k->port, k->pin) == GPIO_PIN_SET) ? 1u : 0u;
+ 405              		.loc 1 89 9 view .LVU110
+  89:application/Src/input.c ****         uint8_t raw = (HAL_GPIO_ReadPin(k->port, k->pin) == GPIO_PIN_SET) ? 1u : 0u;
+ 406              		.loc 1 89 23 is_stmt 0 view .LVU111
+ 407 0072 2C46     		mov	r4, r5
+ 408              	.LVL37:
+  90:application/Src/input.c **** 
+ 409              		.loc 1 90 9 is_stmt 1 view .LVU112
+  90:application/Src/input.c **** 
+ 410              		.loc 1 90 24 is_stmt 0 view .LVU113
+ 411 0074 394B     		ldr	r3, .L30
+ 412 0076 05EB8502 		add	r2, r5, r5, lsl #2
+ 413 007a 03EB8201 		add	r1, r3, r2, lsl #2
+ 414 007e 8988     		ldrh	r1, [r1, #4]
+ 415 0080 53F82200 		ldr	r0, [r3, r2, lsl #2]
+ 416 0084 FFF7FEFF 		bl	HAL_GPIO_ReadPin
+ 417              	.LVL38:
+  90:application/Src/input.c **** 
+ 418              		.loc 1 90 17 discriminator 1 view .LVU114
+ 419 0088 0128     		cmp	r0, #1
+ 420 008a 00D0     		beq	.L17
+  90:application/Src/input.c **** 
+ 421              		.loc 1 90 17 discriminator 2 view .LVU115
+ 422 008c 0020     		movs	r0, #0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 11
+
+
+ 423              	.L17:
+ 424              	.LVL39:
+  92:application/Src/input.c ****         {
+ 425              		.loc 1 92 9 is_stmt 1 view .LVU116
+  92:application/Src/input.c ****         {
+ 426              		.loc 1 92 21 is_stmt 0 view .LVU117
+ 427 008e 04EB8402 		add	r2, r4, r4, lsl #2
+ 428 0092 324B     		ldr	r3, .L30
+ 429 0094 03EB8203 		add	r3, r3, r2, lsl #2
+ 430 0098 DB79     		ldrb	r3, [r3, #7]	@ zero_extendqisi2
+  92:application/Src/input.c ****         {
+ 431              		.loc 1 92 12 view .LVU118
+ 432 009a 8342     		cmp	r3, r0
+ 433 009c B6D0     		beq	.L18
+  94:application/Src/input.c ****             k->cnt = 0;
+ 434              		.loc 1 94 13 is_stmt 1 view .LVU119
+  94:application/Src/input.c ****             k->cnt = 0;
+ 435              		.loc 1 94 25 is_stmt 0 view .LVU120
+ 436 009e 2F4B     		ldr	r3, .L30
+ 437 00a0 03EB8203 		add	r3, r3, r2, lsl #2
+ 438 00a4 D871     		strb	r0, [r3, #7]
+  95:application/Src/input.c ****         }
+ 439              		.loc 1 95 13 is_stmt 1 view .LVU121
+  95:application/Src/input.c ****         }
+ 440              		.loc 1 95 20 is_stmt 0 view .LVU122
+ 441 00a6 0022     		movs	r2, #0
+ 442 00a8 1A72     		strb	r2, [r3, #8]
+ 443              	.L19:
+ 102:application/Src/input.c ****         {
+ 444              		.loc 1 102 9 is_stmt 1 view .LVU123
+ 102:application/Src/input.c ****         {
+ 445              		.loc 1 102 14 is_stmt 0 view .LVU124
+ 446 00aa 04EB8402 		add	r2, r4, r4, lsl #2
+ 447 00ae 2B4B     		ldr	r3, .L30
+ 448 00b0 03EB8203 		add	r3, r3, r2, lsl #2
+ 449 00b4 1B7A     		ldrb	r3, [r3, #8]	@ zero_extendqisi2
+ 102:application/Src/input.c ****         {
+ 450              		.loc 1 102 12 view .LVU125
+ 451 00b6 012B     		cmp	r3, #1
+ 452 00b8 0FD9     		bls	.L20
+ 102:application/Src/input.c ****         {
+ 453              		.loc 1 102 46 discriminator 1 view .LVU126
+ 454 00ba 284B     		ldr	r3, .L30
+ 455 00bc 03EB8203 		add	r3, r3, r2, lsl #2
+ 456 00c0 9B79     		ldrb	r3, [r3, #6]	@ zero_extendqisi2
+ 102:application/Src/input.c ****         {
+ 457              		.loc 1 102 42 discriminator 1 view .LVU127
+ 458 00c2 8342     		cmp	r3, r0
+ 459 00c4 09D0     		beq	.L20
+ 460              	.LBB4:
+ 104:application/Src/input.c ****             k->stable = raw;
+ 461              		.loc 1 104 13 is_stmt 1 view .LVU128
+ 462              	.LVL40:
+ 105:application/Src/input.c **** 
+ 463              		.loc 1 105 13 view .LVU129
+ 105:application/Src/input.c **** 
+ 464              		.loc 1 105 23 is_stmt 0 view .LVU130
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 12
+
+
+ 465 00c6 1146     		mov	r1, r2
+ 466 00c8 244A     		ldr	r2, .L30
+ 467 00ca 02EB8102 		add	r2, r2, r1, lsl #2
+ 468 00ce 9071     		strb	r0, [r2, #6]
+ 107:application/Src/input.c ****             {
+ 469              		.loc 1 107 13 is_stmt 1 view .LVU131
+ 107:application/Src/input.c ****             {
+ 470              		.loc 1 107 16 is_stmt 0 view .LVU132
+ 471 00d0 012B     		cmp	r3, #1
+ 472 00d2 AAD0     		beq	.L28
+ 473              	.L21:
+ 112:application/Src/input.c ****             {
+ 474              		.loc 1 112 18 is_stmt 1 view .LVU133
+ 112:application/Src/input.c ****             {
+ 475              		.loc 1 112 21 is_stmt 0 view .LVU134
+ 476 00d4 0BB9     		cbnz	r3, .L20
+ 112:application/Src/input.c ****             {
+ 477              		.loc 1 112 33 discriminator 1 view .LVU135
+ 478 00d6 0128     		cmp	r0, #1
+ 479 00d8 B0D0     		beq	.L29
+ 480              	.LVL41:
+ 481              	.L20:
+ 112:application/Src/input.c ****             {
+ 482              		.loc 1 112 33 discriminator 1 view .LVU136
+ 483              	.LBE4:
+ 117:application/Src/input.c ****                 }
+ 118:application/Src/input.c ****             }
+ 119:application/Src/input.c ****         }
+ 120:application/Src/input.c **** 
+ 121:application/Src/input.c ****         if (k->long_enable && k->stable == 0u && !k->long_fired &&
+ 484              		.loc 1 121 9 is_stmt 1 view .LVU137
+ 485              		.loc 1 121 14 is_stmt 0 view .LVU138
+ 486 00da 04EB8402 		add	r2, r4, r4, lsl #2
+ 487 00de 1F4B     		ldr	r3, .L30
+ 488 00e0 03EB8203 		add	r3, r3, r2, lsl #2
+ 489 00e4 5B7A     		ldrb	r3, [r3, #9]	@ zero_extendqisi2
+ 490              		.loc 1 121 12 view .LVU139
+ 491 00e6 002B     		cmp	r3, #0
+ 492 00e8 BFD0     		beq	.L23
+ 493              		.loc 1 121 32 discriminator 1 view .LVU140
+ 494 00ea 1C4B     		ldr	r3, .L30
+ 495 00ec 03EB8203 		add	r3, r3, r2, lsl #2
+ 496 00f0 9B79     		ldrb	r3, [r3, #6]	@ zero_extendqisi2
+ 497              		.loc 1 121 28 discriminator 1 view .LVU141
+ 498 00f2 002B     		cmp	r3, #0
+ 499 00f4 B9D1     		bne	.L23
+ 500              		.loc 1 121 52 discriminator 2 view .LVU142
+ 501 00f6 194B     		ldr	r3, .L30
+ 502 00f8 03EB8203 		add	r3, r3, r2, lsl #2
+ 503 00fc 9B7A     		ldrb	r3, [r3, #10]	@ zero_extendqisi2
+ 504              		.loc 1 121 47 discriminator 2 view .LVU143
+ 505 00fe 002B     		cmp	r3, #0
+ 506 0100 B3D1     		bne	.L23
+ 122:application/Src/input.c ****             (now - k->press_ms) >= KEY_LONG_MS)
+ 507              		.loc 1 122 21 view .LVU144
+ 508 0102 164B     		ldr	r3, .L30
+ 509 0104 03EB8203 		add	r3, r3, r2, lsl #2
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 13
+
+
+ 510 0108 DB68     		ldr	r3, [r3, #12]
+ 511              		.loc 1 122 18 view .LVU145
+ 512 010a F31A     		subs	r3, r6, r3
+ 121:application/Src/input.c ****             (now - k->press_ms) >= KEY_LONG_MS)
+ 513              		.loc 1 121 65 discriminator 3 view .LVU146
+ 514 010c B3F57A7F 		cmp	r3, #1000
+ 515 0110 ABD3     		bcc	.L23
+ 123:application/Src/input.c ****         {
+ 124:application/Src/input.c ****             k->long_fired = 1;
+ 516              		.loc 1 124 13 is_stmt 1 view .LVU147
+ 517              		.loc 1 124 27 is_stmt 0 view .LVU148
+ 518 0112 124B     		ldr	r3, .L30
+ 519 0114 03EB8202 		add	r2, r3, r2, lsl #2
+ 520 0118 0121     		movs	r1, #1
+ 521 011a 9172     		strb	r1, [r2, #10]
+ 125:application/Src/input.c ****             k->event |= EV_LONG;
+ 522              		.loc 1 125 13 is_stmt 1 view .LVU149
+ 523              		.loc 1 125 14 is_stmt 0 view .LVU150
+ 524 011c 127C     		ldrb	r2, [r2, #16]	@ zero_extendqisi2
+ 525              		.loc 1 125 22 view .LVU151
+ 526 011e 04EB8404 		add	r4, r4, r4, lsl #2
+ 527              	.LVL42:
+ 528              		.loc 1 125 22 view .LVU152
+ 529 0122 03EB8403 		add	r3, r3, r4, lsl #2
+ 530 0126 42F00202 		orr	r2, r2, #2
+ 531 012a 1A74     		strb	r2, [r3, #16]
+ 532 012c 9DE7     		b	.L23
+ 533              	.LVL43:
+ 534              	.L27:
+ 535              		.loc 1 125 22 view .LVU153
+ 536              	.LBE5:
+ 126:application/Src/input.c ****         }
+ 127:application/Src/input.c ****     }
+ 128:application/Src/input.c **** 
+ 129:application/Src/input.c ****     /* 摇杆 ADC：一阶低通，抑制抖动 */
+ 130:application/Src/input.c ****     joy_x = (uint16_t)(((uint32_t)joy_x * 3u + adc_read(JOY_X_CHANNEL)) / 4u);
+ 537              		.loc 1 130 5 is_stmt 1 view .LVU154
+ 538              		.loc 1 130 25 is_stmt 0 view .LVU155
+ 539 012e 0C4D     		ldr	r5, .L30+4
+ 540              	.LVL44:
+ 541              		.loc 1 130 25 view .LVU156
+ 542 0130 2B88     		ldrh	r3, [r5]
+ 543              		.loc 1 130 41 view .LVU157
+ 544 0132 03EB4304 		add	r4, r3, r3, lsl #1
+ 545              		.loc 1 130 48 view .LVU158
+ 546 0136 0420     		movs	r0, #4
+ 547 0138 FFF7FEFF 		bl	adc_read
+ 548              	.LVL45:
+ 549              		.loc 1 130 46 discriminator 1 view .LVU159
+ 550 013c 2318     		adds	r3, r4, r0
+ 551              		.loc 1 130 13 discriminator 1 view .LVU160
+ 552 013e C3F38F03 		ubfx	r3, r3, #2, #16
+ 553              		.loc 1 130 11 discriminator 1 view .LVU161
+ 554 0142 2B80     		strh	r3, [r5]	@ movhi
+ 131:application/Src/input.c ****     joy_y = (uint16_t)(((uint32_t)joy_y * 3u + adc_read(JOY_Y_CHANNEL)) / 4u);
+ 555              		.loc 1 131 5 is_stmt 1 view .LVU162
+ 556              		.loc 1 131 25 is_stmt 0 view .LVU163
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 14
+
+
+ 557 0144 074D     		ldr	r5, .L30+8
+ 558 0146 2B88     		ldrh	r3, [r5]
+ 559              		.loc 1 131 41 view .LVU164
+ 560 0148 03EB4304 		add	r4, r3, r3, lsl #1
+ 561              		.loc 1 131 48 view .LVU165
+ 562 014c 0520     		movs	r0, #5
+ 563 014e FFF7FEFF 		bl	adc_read
+ 564              	.LVL46:
+ 565              		.loc 1 131 46 discriminator 1 view .LVU166
+ 566 0152 2318     		adds	r3, r4, r0
+ 567              		.loc 1 131 13 discriminator 1 view .LVU167
+ 568 0154 C3F38F03 		ubfx	r3, r3, #2, #16
+ 569              		.loc 1 131 11 discriminator 1 view .LVU168
+ 570 0158 2B80     		strh	r3, [r5]	@ movhi
+ 132:application/Src/input.c **** }
+ 571              		.loc 1 132 1 view .LVU169
+ 572 015a 70BD     		pop	{r4, r5, r6, pc}
+ 573              	.LVL47:
+ 574              	.L31:
+ 575              		.loc 1 132 1 view .LVU170
+ 576              		.align	2
+ 577              	.L30:
+ 578 015c 00000000 		.word	keys
+ 579 0160 00000000 		.word	joy_x
+ 580 0164 00000000 		.word	joy_y
+ 581              		.cfi_endproc
+ 582              	.LFE68:
+ 584              		.section	.text.input_take_event,"ax",%progbits
+ 585              		.align	1
+ 586              		.global	input_take_event
+ 587              		.syntax unified
+ 588              		.thumb
+ 589              		.thumb_func
+ 591              	input_take_event:
+ 592              	.LVL48:
+ 593              	.LFB69:
+ 133:application/Src/input.c **** 
+ 134:application/Src/input.c **** uint8_t input_take_event(KeyId key)
+ 135:application/Src/input.c **** {
+ 594              		.loc 1 135 1 is_stmt 1 view -0
+ 595              		.cfi_startproc
+ 596              		@ args = 0, pretend = 0, frame = 0
+ 597              		@ frame_needed = 0, uses_anonymous_args = 0
+ 598              		@ link register save eliminated.
+ 136:application/Src/input.c ****     uint8_t e = keys[key].event;
+ 599              		.loc 1 136 5 view .LVU172
+ 600              		.loc 1 136 13 is_stmt 0 view .LVU173
+ 601 0000 044A     		ldr	r2, .L33
+ 602 0002 00EB8001 		add	r1, r0, r0, lsl #2
+ 603 0006 02EB8101 		add	r1, r2, r1, lsl #2
+ 604 000a 087C     		ldrb	r0, [r1, #16]	@ zero_extendqisi2
+ 605              	.LVL49:
+ 137:application/Src/input.c ****     keys[key].event = 0;
+ 606              		.loc 1 137 5 is_stmt 1 view .LVU174
+ 607              		.loc 1 137 21 is_stmt 0 view .LVU175
+ 608 000c 0023     		movs	r3, #0
+ 609 000e 0B74     		strb	r3, [r1, #16]
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 15
+
+
+ 610              	.LVL50:
+ 138:application/Src/input.c ****     return e;
+ 611              		.loc 1 138 5 is_stmt 1 view .LVU176
+ 139:application/Src/input.c **** }
+ 612              		.loc 1 139 1 is_stmt 0 view .LVU177
+ 613 0010 7047     		bx	lr
+ 614              	.L34:
+ 615 0012 00BF     		.align	2
+ 616              	.L33:
+ 617 0014 00000000 		.word	keys
+ 618              		.cfi_endproc
+ 619              	.LFE69:
+ 621              		.section	.text.input_clear,"ax",%progbits
+ 622              		.align	1
+ 623              		.global	input_clear
+ 624              		.syntax unified
+ 625              		.thumb
+ 626              		.thumb_func
+ 628              	input_clear:
+ 629              	.LFB70:
+ 140:application/Src/input.c **** 
+ 141:application/Src/input.c **** void input_clear(void)
+ 142:application/Src/input.c **** {
+ 630              		.loc 1 142 1 is_stmt 1 view -0
+ 631              		.cfi_startproc
+ 632              		@ args = 0, pretend = 0, frame = 0
+ 633              		@ frame_needed = 0, uses_anonymous_args = 0
+ 634 0000 08B5     		push	{r3, lr}
+ 635              	.LCFI6:
+ 636              		.cfi_def_cfa_offset 8
+ 637              		.cfi_offset 3, -8
+ 638              		.cfi_offset 14, -4
+ 143:application/Src/input.c ****     uint8_t i;
+ 639              		.loc 1 143 5 view .LVU179
+ 144:application/Src/input.c ****     uint32_t now = HAL_GetTick();
+ 640              		.loc 1 144 5 view .LVU180
+ 641              		.loc 1 144 20 is_stmt 0 view .LVU181
+ 642 0002 FFF7FEFF 		bl	HAL_GetTick
+ 643              	.LVL51:
+ 145:application/Src/input.c **** 
+ 146:application/Src/input.c ****     for (i = 0; i < KEY_COUNT; i++)
+ 644              		.loc 1 146 5 is_stmt 1 view .LVU182
+ 645              		.loc 1 146 12 is_stmt 0 view .LVU183
+ 646 0006 0023     		movs	r3, #0
+ 647              		.loc 1 146 5 view .LVU184
+ 648 0008 11E0     		b	.L36
+ 649              	.LVL52:
+ 650              	.L37:
+ 147:application/Src/input.c ****     {
+ 148:application/Src/input.c ****         keys[i].event = 0;
+ 651              		.loc 1 148 9 is_stmt 1 view .LVU185
+ 652              		.loc 1 148 23 is_stmt 0 view .LVU186
+ 653 000a 0A4A     		ldr	r2, .L39
+ 654 000c 03EB8301 		add	r1, r3, r3, lsl #2
+ 655 0010 02EB8101 		add	r1, r2, r1, lsl #2
+ 656 0014 4FF0000C 		mov	ip, #0
+ 657 0018 81F810C0 		strb	ip, [r1, #16]
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 16
+
+
+ 149:application/Src/input.c ****         keys[i].long_fired = 0;
+ 658              		.loc 1 149 9 is_stmt 1 view .LVU187
+ 659              		.loc 1 149 28 is_stmt 0 view .LVU188
+ 660 001c 81F80AC0 		strb	ip, [r1, #10]
+ 150:application/Src/input.c ****         keys[i].press_ms = now;
+ 661              		.loc 1 150 9 is_stmt 1 view .LVU189
+ 662              		.loc 1 150 26 is_stmt 0 view .LVU190
+ 663 0020 03EB8301 		add	r1, r3, r3, lsl #2
+ 664 0024 02EB8102 		add	r2, r2, r1, lsl #2
+ 665 0028 D060     		str	r0, [r2, #12]
+ 146:application/Src/input.c ****     {
+ 666              		.loc 1 146 33 is_stmt 1 discriminator 3 view .LVU191
+ 667 002a 0133     		adds	r3, r3, #1
+ 668              	.LVL53:
+ 146:application/Src/input.c ****     {
+ 669              		.loc 1 146 33 is_stmt 0 discriminator 3 view .LVU192
+ 670 002c DBB2     		uxtb	r3, r3
+ 671              	.LVL54:
+ 672              	.L36:
+ 146:application/Src/input.c ****     {
+ 673              		.loc 1 146 19 is_stmt 1 discriminator 1 view .LVU193
+ 674 002e 022B     		cmp	r3, #2
+ 675 0030 EBD9     		bls	.L37
+ 151:application/Src/input.c ****     }
+ 152:application/Src/input.c **** }
+ 676              		.loc 1 152 1 is_stmt 0 view .LVU194
+ 677 0032 08BD     		pop	{r3, pc}
+ 678              	.LVL55:
+ 679              	.L40:
+ 680              		.loc 1 152 1 view .LVU195
+ 681              		.align	2
+ 682              	.L39:
+ 683 0034 00000000 		.word	keys
+ 684              		.cfi_endproc
+ 685              	.LFE70:
+ 687              		.section	.text.input_joy_dir,"ax",%progbits
+ 688              		.align	1
+ 689              		.global	input_joy_dir
+ 690              		.syntax unified
+ 691              		.thumb
+ 692              		.thumb_func
+ 694              	input_joy_dir:
+ 695              	.LFB71:
+ 153:application/Src/input.c **** 
+ 154:application/Src/input.c **** JoyDir input_joy_dir(void)
+ 155:application/Src/input.c **** {
+ 696              		.loc 1 155 1 is_stmt 1 view -0
+ 697              		.cfi_startproc
+ 698              		@ args = 0, pretend = 0, frame = 0
+ 699              		@ frame_needed = 0, uses_anonymous_args = 0
+ 700              		@ link register save eliminated.
+ 156:application/Src/input.c ****     int32_t dx = (int32_t)joy_x - (int32_t)joy_cx;
+ 701              		.loc 1 156 5 view .LVU197
+ 702              		.loc 1 156 18 is_stmt 0 view .LVU198
+ 703 0000 184B     		ldr	r3, .L52
+ 704 0002 1A88     		ldrh	r2, [r3]
+ 705              		.loc 1 156 35 view .LVU199
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 17
+
+
+ 706 0004 184B     		ldr	r3, .L52+4
+ 707 0006 1B88     		ldrh	r3, [r3]
+ 708              		.loc 1 156 13 view .LVU200
+ 709 0008 D21A     		subs	r2, r2, r3
+ 710              	.LVL56:
+ 157:application/Src/input.c ****     int32_t dy = (int32_t)joy_y - (int32_t)joy_cy;
+ 711              		.loc 1 157 5 is_stmt 1 view .LVU201
+ 712              		.loc 1 157 18 is_stmt 0 view .LVU202
+ 713 000a 184B     		ldr	r3, .L52+8
+ 714 000c 1B88     		ldrh	r3, [r3]
+ 715              		.loc 1 157 35 view .LVU203
+ 716 000e 1849     		ldr	r1, .L52+12
+ 717 0010 0988     		ldrh	r1, [r1]
+ 718              		.loc 1 157 13 view .LVU204
+ 719 0012 5B1A     		subs	r3, r3, r1
+ 720              	.LVL57:
+ 158:application/Src/input.c ****     uint8_t x_fwd, x_back, y_fwd, y_back;
+ 721              		.loc 1 158 5 is_stmt 1 view .LVU205
+ 159:application/Src/input.c **** 
+ 160:application/Src/input.c **** #if JOY_X_INVERT
+ 161:application/Src/input.c ****     x_fwd  = (dx >  JOY_ADC_DEADZONE) ? 1u : 0u;
+ 162:application/Src/input.c ****     x_back = (dx < -JOY_ADC_DEADZONE) ? 1u : 0u;
+ 163:application/Src/input.c **** #else
+ 164:application/Src/input.c ****     x_fwd  = (dx < -JOY_ADC_DEADZONE) ? 1u : 0u;
+ 722              		.loc 1 164 5 view .LVU206
+ 723              		.loc 1 164 12 is_stmt 0 view .LVU207
+ 724 0014 12F5FA7F 		cmn	r2, #500
+ 725 0018 05DB     		blt	.L45
+ 726              	.LVL58:
+ 165:application/Src/input.c ****     x_back = (dx >  JOY_ADC_DEADZONE) ? 1u : 0u;
+ 727              		.loc 1 165 5 is_stmt 1 view .LVU208
+ 728              		.loc 1 165 12 is_stmt 0 view .LVU209
+ 729 001a B2F5FA7F 		cmp	r2, #500
+ 730 001e 0DDD     		ble	.L46
+ 731 0020 0020     		movs	r0, #0
+ 732              		.loc 1 165 12 discriminator 1 view .LVU210
+ 733 0022 0121     		movs	r1, #1
+ 734 0024 01E0     		b	.L42
+ 735              	.LVL59:
+ 736              	.L45:
+ 164:application/Src/input.c ****     x_back = (dx >  JOY_ADC_DEADZONE) ? 1u : 0u;
+ 737              		.loc 1 164 12 discriminator 1 view .LVU211
+ 738 0026 0120     		movs	r0, #1
+ 739              		.loc 1 165 12 discriminator 2 view .LVU212
+ 740 0028 0021     		movs	r1, #0
+ 741              	.L42:
+ 742              	.LVL60:
+ 166:application/Src/input.c **** #endif
+ 167:application/Src/input.c **** 
+ 168:application/Src/input.c **** #if JOY_Y_INVERT
+ 169:application/Src/input.c ****     y_fwd  = (dy >  JOY_ADC_DEADZONE) ? 1u : 0u;
+ 170:application/Src/input.c ****     y_back = (dy < -JOY_ADC_DEADZONE) ? 1u : 0u;
+ 171:application/Src/input.c **** #else
+ 172:application/Src/input.c ****     y_fwd  = (dy < -JOY_ADC_DEADZONE) ? 1u : 0u;
+ 743              		.loc 1 172 5 is_stmt 1 view .LVU213
+ 744              		.loc 1 172 12 is_stmt 0 view .LVU214
+ 745 002a 13F5FA7F 		cmn	r3, #500
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 18
+
+
+ 746 002e 08DB     		blt	.L47
+ 747              	.LVL61:
+ 173:application/Src/input.c ****     y_back = (dy >  JOY_ADC_DEADZONE) ? 1u : 0u;
+ 748              		.loc 1 173 5 is_stmt 1 view .LVU215
+ 749              		.loc 1 173 12 is_stmt 0 view .LVU216
+ 750 0030 B3F5FA7F 		cmp	r3, #500
+ 751 0034 0DDD     		ble	.L48
+ 752 0036 0023     		movs	r3, #0
+ 753              	.LVL62:
+ 754              		.loc 1 173 12 discriminator 1 view .LVU217
+ 755 0038 0122     		movs	r2, #1
+ 756              	.LVL63:
+ 757              		.loc 1 173 12 discriminator 1 view .LVU218
+ 758 003a 04E0     		b	.L43
+ 759              	.LVL64:
+ 760              	.L46:
+ 761              		.loc 1 173 12 discriminator 1 view .LVU219
+ 762 003c 0020     		movs	r0, #0
+ 165:application/Src/input.c **** #endif
+ 763              		.loc 1 165 12 discriminator 2 view .LVU220
+ 764 003e 0146     		mov	r1, r0
+ 765 0040 F3E7     		b	.L42
+ 766              	.LVL65:
+ 767              	.L47:
+ 172:application/Src/input.c ****     y_back = (dy >  JOY_ADC_DEADZONE) ? 1u : 0u;
+ 768              		.loc 1 172 12 discriminator 1 view .LVU221
+ 769 0042 0123     		movs	r3, #1
+ 770              	.LVL66:
+ 771              		.loc 1 173 12 discriminator 2 view .LVU222
+ 772 0044 0022     		movs	r2, #0
+ 773              	.LVL67:
+ 774              	.L43:
+ 174:application/Src/input.c **** #endif
+ 175:application/Src/input.c **** 
+ 176:application/Src/input.c ****     if (x_fwd)  return JOY_X_FWD;      /* X 轴优先 */
+ 775              		.loc 1 176 5 is_stmt 1 view .LVU223
+ 776              		.loc 1 176 8 is_stmt 0 view .LVU224
+ 777 0046 60B9     		cbnz	r0, .L44
+ 177:application/Src/input.c ****     if (x_back) return JOY_X_BACK;
+ 778              		.loc 1 177 5 is_stmt 1 view .LVU225
+ 779              		.loc 1 177 8 is_stmt 0 view .LVU226
+ 780 0048 31B9     		cbnz	r1, .L49
+ 178:application/Src/input.c ****     if (y_fwd)  return JOY_Y_FWD;
+ 781              		.loc 1 178 5 is_stmt 1 view .LVU227
+ 782              		.loc 1 178 8 is_stmt 0 view .LVU228
+ 783 004a 3BB9     		cbnz	r3, .L50
+ 179:application/Src/input.c ****     if (y_back) return JOY_Y_BACK;
+ 784              		.loc 1 179 5 is_stmt 1 view .LVU229
+ 785              		.loc 1 179 8 is_stmt 0 view .LVU230
+ 786 004c 42B9     		cbnz	r2, .L51
+ 180:application/Src/input.c **** 
+ 181:application/Src/input.c ****     return JOY_NONE;
+ 787              		.loc 1 181 12 view .LVU231
+ 788 004e 1046     		mov	r0, r2
+ 789 0050 7047     		bx	lr
+ 790              	.LVL68:
+ 791              	.L48:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 19
+
+
+ 792              		.loc 1 181 12 view .LVU232
+ 793 0052 0023     		movs	r3, #0
+ 794              	.LVL69:
+ 173:application/Src/input.c **** #endif
+ 795              		.loc 1 173 12 discriminator 2 view .LVU233
+ 796 0054 1A46     		mov	r2, r3
+ 797              	.LVL70:
+ 173:application/Src/input.c **** #endif
+ 798              		.loc 1 173 12 discriminator 2 view .LVU234
+ 799 0056 F6E7     		b	.L43
+ 800              	.LVL71:
+ 801              	.L49:
+ 177:application/Src/input.c ****     if (y_fwd)  return JOY_Y_FWD;
+ 802              		.loc 1 177 24 discriminator 1 view .LVU235
+ 803 0058 0220     		movs	r0, #2
+ 804 005a 7047     		bx	lr
+ 805              	.L50:
+ 178:application/Src/input.c ****     if (y_back) return JOY_Y_BACK;
+ 806              		.loc 1 178 24 discriminator 1 view .LVU236
+ 807 005c 0320     		movs	r0, #3
+ 808 005e 7047     		bx	lr
+ 809              	.L51:
+ 179:application/Src/input.c **** 
+ 810              		.loc 1 179 24 discriminator 1 view .LVU237
+ 811 0060 0420     		movs	r0, #4
+ 812              	.L44:
+ 182:application/Src/input.c **** }...
+ 813              		.loc 1 182 1 view .LVU238
+ 814 0062 7047     		bx	lr
+ 815              	.L53:
+ 816              		.align	2
+ 817              	.L52:
+ 818 0064 00000000 		.word	joy_x
+ 819 0068 00000000 		.word	joy_cx
+ 820 006c 00000000 		.word	joy_y
+ 821 0070 00000000 		.word	joy_cy
+ 822              		.cfi_endproc
+ 823              	.LFE71:
+ 825              		.section	.data.joy_cy,"aw"
+ 826              		.align	1
+ 829              	joy_cy:
+ 830 0000 0008     		.short	2048
+ 831              		.section	.data.joy_cx,"aw"
+ 832              		.align	1
+ 835              	joy_cx:
+ 836 0000 0008     		.short	2048
+ 837              		.section	.data.joy_y,"aw"
+ 838              		.align	1
+ 841              	joy_y:
+ 842 0000 0008     		.short	2048
+ 843              		.section	.data.joy_x,"aw"
+ 844              		.align	1
+ 847              	joy_x:
+ 848 0000 0008     		.short	2048
+ 849              		.section	.bss.keys,"aw",%nobits
+ 850              		.align	2
+ 853              	keys:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 20
+
+
+ 854 0000 00000000 		.space	60
+ 854      00000000 
+ 854      00000000 
+ 854      00000000 
+ 854      00000000 
+ 855              		.text
+ 856              	.Letext0:
+ 857              		.file 2 "D:/tool/HJPZ/14.3 rel1/arm-none-eabi/include/machine/_default_types.h"
+ 858              		.file 3 "D:/tool/HJPZ/14.3 rel1/arm-none-eabi/include/sys/_stdint.h"
+ 859              		.file 4 "application/Inc/input.h"
+ 860              		.file 5 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h"
+ 861              		.file 6 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f1xx.h"
+ 862              		.file 7 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_def.h"
+ 863              		.file 8 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h"
+ 864              		.file 9 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma.h"
+ 865              		.file 10 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_adc.h"
+ 866              		.file 11 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s 			page 21
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 input.c
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:19     .text.key_init:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:24     .text.key_init:00000000 key_init
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:69     .text.adc_read:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:74     .text.adc_read:00000000 adc_read
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:163    .text.adc_read:00000048 $d
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:168    .text.input_init:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:174    .text.input_init:00000000 input_init
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:280    .text.input_init:00000070 $d
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:853    .bss.keys:00000000 keys
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:835    .data.joy_cx:00000000 joy_cx
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:829    .data.joy_cy:00000000 joy_cy
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:847    .data.joy_x:00000000 joy_x
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:841    .data.joy_y:00000000 joy_y
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:290    .text.input_poll:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:296    .text.input_poll:00000000 input_poll
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:578    .text.input_poll:0000015c $d
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:585    .text.input_take_event:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:591    .text.input_take_event:00000000 input_take_event
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:617    .text.input_take_event:00000014 $d
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:622    .text.input_clear:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:628    .text.input_clear:00000000 input_clear
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:683    .text.input_clear:00000034 $d
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:688    .text.input_joy_dir:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:694    .text.input_joy_dir:00000000 input_joy_dir
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:818    .text.input_joy_dir:00000064 $d
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:826    .data.joy_cy:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:832    .data.joy_cx:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:838    .data.joy_y:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:844    .data.joy_x:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccWKTZNW.s:850    .bss.keys:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_ADC_ConfigChannel
+HAL_ADC_Start
+HAL_ADC_PollForConversion
+HAL_ADC_Stop
+HAL_ADC_GetValue
+hadc1
+HAL_GetTick
+HAL_GPIO_ReadPin

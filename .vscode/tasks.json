@@ -1,0 +1,39 @@
+{
+    // VS Code 构建任务。
+    // Cortex-Debug 的 launch 配置都会在 F5 调试前调用对应的 build 任务。
+    //
+    // 固件分两套，必须分别编译、分别烧录，两块板不能烧同一套固件：
+    //   - "build task"：编 A 板固件（摇杆/按键/D1D2 决策端），对应 launch 的 "A 板 D1D2+摇杆"
+    //   - "build B board"：编 B 板固件（舵机/D3D4 执行端），对应 launch 的 "B 板 舵机+D3D4"
+    //
+    // 注意：两个任务都先 clean 再编译。切换 BOARD_ROLE 属于命令行宏变化，
+    // make 的头文件依赖感知不到，不 clean 会残留另一块板的 .o，导致烧错角色。
+
+    "version": "2.0.0",
+
+    "tasks": [
+        {
+            "label": "build task",
+            "detail": "编译 A 板固件（摇杆/按键/D1D2 板）",
+            "type": "shell",
+            // cmd /c 包裹：先 clean 再编 A 板(BOARD 默认 0)，兼容 PowerShell 5.1
+            "command": "cmd",
+            "args": ["/c", "mingw32-make clean && mingw32-make -j12"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "build B board",
+            "detail": "编译 B 板固件（舵机/D3D4 板）",
+            "type": "shell",
+            "command": "cmd",
+            "args": ["/c", "mingw32-make clean && mingw32-make BOARD=1 -j12"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": []
+        }
+    ]
+}

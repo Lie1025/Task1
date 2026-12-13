@@ -1,0 +1,2932 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"app.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "application/Src/app.c"
+  18              		.section	.text.breath_reset,"ax",%progbits
+  19              		.align	1
+  20              		.syntax unified
+  21              		.thumb
+  22              		.thumb_func
+  24              	breath_reset:
+  25              	.LFB68:
+   1:application/Src/app.c **** #include "app.h"
+   2:application/Src/app.c **** #include "app_config.h"
+   3:application/Src/app.c **** #include "input.h"
+   4:application/Src/app.c **** #include "output.h"
+   5:application/Src/app.c **** #include "OLED.h"
+   6:application/Src/app.c **** 
+   7:application/Src/app.c **** #include <stdio.h>
+   8:application/Src/app.c **** #include <string.h>
+   9:application/Src/app.c **** 
+  10:application/Src/app.c **** static AppState st;
+  11:application/Src/app.c **** static uint8_t comm_ok = 0;
+  12:application/Src/app.c **** 
+  13:application/Src/app.c **** /* 呼吸灯引擎状态（A 板使用；B 板直接使用 A 发来的 duty） */
+  14:application/Src/app.c **** static uint32_t br_elapsed = 0;
+  15:application/Src/app.c **** static uint8_t br_slot = 0;
+  16:application/Src/app.c **** static uint8_t br_started = 0;
+  17:application/Src/app.c **** #if (BOARD_ROLE == 0)
+  18:application/Src/app.c **** static uint8_t br_last_dir = 0;
+  19:application/Src/app.c **** static uint8_t br_last_level = 0;
+  20:application/Src/app.c **** #endif
+  21:application/Src/app.c **** 
+  22:application/Src/app.c **** /* 舵机状态 */
+  23:application/Src/app.c **** static int8_t servo_step_dir = 1;
+  24:application/Src/app.c **** static uint8_t scan_active = 0;
+  25:application/Src/app.c **** static uint8_t scan_forward = 1;
+  26:application/Src/app.c **** #if (BOARD_ROLE == 0)
+  27:application/Src/app.c **** static uint32_t scan_t0 = 0;
+  28:application/Src/app.c **** #endif
+  29:application/Src/app.c **** 
+  30:application/Src/app.c **** static void breath_reset(void)
+  31:application/Src/app.c **** {
+  26              		.loc 1 31 1 view -0
+  27              		.cfi_startproc
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 2
+
+
+  28              		@ args = 0, pretend = 0, frame = 0
+  29              		@ frame_needed = 0, uses_anonymous_args = 0
+  30              		@ link register save eliminated.
+  32:application/Src/app.c ****     br_started = 0;
+  31              		.loc 1 32 5 view .LVU1
+  32              		.loc 1 32 16 is_stmt 0 view .LVU2
+  33 0000 0023     		movs	r3, #0
+  34 0002 034A     		ldr	r2, .L2
+  35 0004 1370     		strb	r3, [r2]
+  33:application/Src/app.c ****     br_elapsed = 0;
+  36              		.loc 1 33 5 is_stmt 1 view .LVU3
+  37              		.loc 1 33 16 is_stmt 0 view .LVU4
+  38 0006 034A     		ldr	r2, .L2+4
+  39 0008 1360     		str	r3, [r2]
+  34:application/Src/app.c ****     br_slot = 0;
+  40              		.loc 1 34 5 is_stmt 1 view .LVU5
+  41              		.loc 1 34 13 is_stmt 0 view .LVU6
+  42 000a 034A     		ldr	r2, .L2+8
+  43 000c 1370     		strb	r3, [r2]
+  35:application/Src/app.c **** }
+  44              		.loc 1 35 1 view .LVU7
+  45 000e 7047     		bx	lr
+  46              	.L3:
+  47              		.align	2
+  48              	.L2:
+  49 0010 00000000 		.word	br_started
+  50 0014 00000000 		.word	br_elapsed
+  51 0018 00000000 		.word	br_slot
+  52              		.cfi_endproc
+  53              	.LFE68:
+  55              		.section	.text.servo_step,"ax",%progbits
+  56              		.align	1
+  57              		.syntax unified
+  58              		.thumb
+  59              		.thumb_func
+  61              	servo_step:
+  62              	.LFB70:
+  36:application/Src/app.c **** 
+  37:application/Src/app.c **** #if (BOARD_ROLE == 0)
+  38:application/Src/app.c **** 
+  39:application/Src/app.c **** /* ---------------- 呼吸灯 / 闪烁 ---------------- */
+  40:application/Src/app.c **** static void breath_update(uint16_t dt)
+  41:application/Src/app.c **** {
+  42:application/Src/app.c ****     uint8_t i;
+  43:application/Src/app.c **** 
+  44:application/Src/app.c ****     if (st.mode == MODE_BREATHE && st.level >= 1 && st.level <= 3)
+  45:application/Src/app.c ****     {
+  46:application/Src/app.c ****         uint32_t period = 500u << (st.level - 1);   /* 1档0.5s 2档1s 3档2s */
+  47:application/Src/app.c **** 
+  48:application/Src/app.c ****         if (!br_started || br_last_dir != st.dir || br_last_level != st.level)
+  49:application/Src/app.c ****         {
+  50:application/Src/app.c ****             br_started = 1;
+  51:application/Src/app.c ****             br_elapsed = 0;
+  52:application/Src/app.c ****             br_slot = 0;
+  53:application/Src/app.c ****             br_last_dir = st.dir;
+  54:application/Src/app.c ****             br_last_level = st.level;
+  55:application/Src/app.c ****         }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 3
+
+
+  56:application/Src/app.c **** 
+  57:application/Src/app.c ****         br_elapsed += dt;
+  58:application/Src/app.c ****         while (br_elapsed >= period)
+  59:application/Src/app.c ****         {
+  60:application/Src/app.c ****             br_elapsed -= period;
+  61:application/Src/app.c ****             br_slot++;
+  62:application/Src/app.c ****             if (br_slot >= 4)                 /* 4 只灯各呼吸一次 = 1 个循环 */
+  63:application/Src/app.c ****             {
+  64:application/Src/app.c ****                 br_slot = 0;
+  65:application/Src/app.c ****                 if (st.dir == 0)
+  66:application/Src/app.c ****                     st.count = (uint8_t)((st.count + 1u) % 10u);
+  67:application/Src/app.c ****                 else
+  68:application/Src/app.c ****                     st.count = (uint8_t)((st.count + 9u) % 10u);
+  69:application/Src/app.c ****             }
+  70:application/Src/app.c ****         }
+  71:application/Src/app.c **** 
+  72:application/Src/app.c ****         for (i = 0; i < 4; i++) st.duty[i] = 0;
+  73:application/Src/app.c ****         {
+  74:application/Src/app.c ****             uint8_t g = (st.dir == 0) ? br_slot : (uint8_t)(3u - br_slot);
+  75:application/Src/app.c ****             uint32_t half = period / 2u;
+  76:application/Src/app.c ****             uint32_t d = (br_elapsed < half)
+  77:application/Src/app.c ****                        ? (br_elapsed * 255u / half)
+  78:application/Src/app.c ****                        : ((period - br_elapsed) * 255u / half);
+  79:application/Src/app.c ****             if (d > 255u) d = 255u;
+  80:application/Src/app.c ****             st.duty[g] = (uint8_t)d;
+  81:application/Src/app.c ****         }
+  82:application/Src/app.c ****     }
+  83:application/Src/app.c ****     else if (st.mode == MODE_FLASH_D1D2)
+  84:application/Src/app.c ****     {
+  85:application/Src/app.c ****         uint8_t on = ((HAL_GetTick() % 1000u) < 500u) ? 1u : 0u;
+  86:application/Src/app.c ****         st.duty[0] = on ? 255u : 0u;
+  87:application/Src/app.c ****         st.duty[1] = on ? 255u : 0u;
+  88:application/Src/app.c ****         st.duty[2] = 0;
+  89:application/Src/app.c ****         st.duty[3] = 0;
+  90:application/Src/app.c ****         br_started = 0;
+  91:application/Src/app.c ****     }
+  92:application/Src/app.c ****     else if (st.mode == MODE_FLASH_D3D4)
+  93:application/Src/app.c ****     {
+  94:application/Src/app.c ****         uint8_t on = ((HAL_GetTick() % 1000u) < 500u) ? 1u : 0u;
+  95:application/Src/app.c ****         st.duty[0] = 0;
+  96:application/Src/app.c ****         st.duty[1] = 0;
+  97:application/Src/app.c ****         st.duty[2] = on ? 255u : 0u;
+  98:application/Src/app.c ****         st.duty[3] = on ? 255u : 0u;
+  99:application/Src/app.c ****         br_started = 0;
+ 100:application/Src/app.c ****     }
+ 101:application/Src/app.c ****     else
+ 102:application/Src/app.c ****     {
+ 103:application/Src/app.c ****         for (i = 0; i < 4; i++) st.duty[i] = 0;
+ 104:application/Src/app.c ****         br_started = 0;
+ 105:application/Src/app.c ****     }
+ 106:application/Src/app.c **** }
+ 107:application/Src/app.c **** 
+ 108:application/Src/app.c **** /* ---------------- 舵机 ---------------- */
+ 109:application/Src/app.c **** static void servo_step(void)
+ 110:application/Src/app.c **** {
+  63              		.loc 1 110 1 is_stmt 1 view -0
+  64              		.cfi_startproc
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 4
+
+
+  65              		@ args = 0, pretend = 0, frame = 0
+  66              		@ frame_needed = 0, uses_anonymous_args = 0
+  67              		@ link register save eliminated.
+ 111:application/Src/app.c ****     int a;
+  68              		.loc 1 111 5 view .LVU9
+ 112:application/Src/app.c **** 
+ 113:application/Src/app.c ****     if (st.servo >= 180) servo_step_dir = -1;
+  69              		.loc 1 113 5 view .LVU10
+  70              		.loc 1 113 11 is_stmt 0 view .LVU11
+  71 0000 144B     		ldr	r3, .L12
+  72 0002 5B79     		ldrb	r3, [r3, #5]	@ zero_extendqisi2
+  73              		.loc 1 113 8 view .LVU12
+  74 0004 B32B     		cmp	r3, #179
+  75 0006 0FD9     		bls	.L5
+  76              		.loc 1 113 26 is_stmt 1 discriminator 1 view .LVU13
+  77              		.loc 1 113 41 is_stmt 0 discriminator 1 view .LVU14
+  78 0008 134A     		ldr	r2, .L12+4
+  79 000a FF21     		movs	r1, #255
+  80 000c 1170     		strb	r1, [r2]
+  81              	.L6:
+ 114:application/Src/app.c ****     else if (st.servo <= 0) servo_step_dir = 1;
+ 115:application/Src/app.c **** 
+ 116:application/Src/app.c ****     a = (int)st.servo + (int)servo_step_dir * 10;
+  82              		.loc 1 116 5 is_stmt 1 view .LVU15
+  83              		.loc 1 116 25 is_stmt 0 view .LVU16
+  84 000e 124A     		ldr	r2, .L12+4
+  85 0010 92F90020 		ldrsb	r2, [r2]
+  86              		.loc 1 116 45 view .LVU17
+  87 0014 02EB8202 		add	r2, r2, r2, lsl #2
+  88 0018 5100     		lsls	r1, r2, #1
+  89              		.loc 1 116 7 view .LVU18
+  90 001a 0B44     		add	r3, r3, r1
+  91              	.LVL0:
+ 117:application/Src/app.c ****     if (a > 180) a = 180;
+  92              		.loc 1 117 5 is_stmt 1 view .LVU19
+  93              		.loc 1 117 8 is_stmt 0 view .LVU20
+  94 001c B42B     		cmp	r3, #180
+  95 001e 09DC     		bgt	.L10
+ 118:application/Src/app.c ****     if (a < 0) a = 0;
+  96              		.loc 1 118 5 is_stmt 1 view .LVU21
+  97              		.loc 1 118 8 is_stmt 0 view .LVU22
+  98 0020 002B     		cmp	r3, #0
+  99 0022 08DA     		bge	.L7
+ 100              		.loc 1 118 18 discriminator 1 view .LVU23
+ 101 0024 0023     		movs	r3, #0
+ 102              	.LVL1:
+ 103              		.loc 1 118 18 discriminator 1 view .LVU24
+ 104 0026 06E0     		b	.L7
+ 105              	.LVL2:
+ 106              	.L5:
+ 114:application/Src/app.c ****     else if (st.servo <= 0) servo_step_dir = 1;
+ 107              		.loc 1 114 10 is_stmt 1 view .LVU25
+ 114:application/Src/app.c ****     else if (st.servo <= 0) servo_step_dir = 1;
+ 108              		.loc 1 114 13 is_stmt 0 view .LVU26
+ 109 0028 002B     		cmp	r3, #0
+ 110 002a F0D1     		bne	.L6
+ 114:application/Src/app.c ****     else if (st.servo <= 0) servo_step_dir = 1;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 5
+
+
+ 111              		.loc 1 114 29 is_stmt 1 discriminator 1 view .LVU27
+ 114:application/Src/app.c ****     else if (st.servo <= 0) servo_step_dir = 1;
+ 112              		.loc 1 114 44 is_stmt 0 discriminator 1 view .LVU28
+ 113 002c 0A4A     		ldr	r2, .L12+4
+ 114 002e 0121     		movs	r1, #1
+ 115 0030 1170     		strb	r1, [r2]
+ 116 0032 ECE7     		b	.L6
+ 117              	.LVL3:
+ 118              	.L10:
+ 117:application/Src/app.c ****     if (a > 180) a = 180;
+ 119              		.loc 1 117 20 discriminator 1 view .LVU29
+ 120 0034 B423     		movs	r3, #180
+ 121              	.LVL4:
+ 122              	.L7:
+ 119:application/Src/app.c ****     st.servo = (uint8_t)a;
+ 123              		.loc 1 119 5 is_stmt 1 view .LVU30
+ 124              		.loc 1 119 16 is_stmt 0 view .LVU31
+ 125 0036 DBB2     		uxtb	r3, r3
+ 126              	.LVL5:
+ 127              		.loc 1 119 14 view .LVU32
+ 128 0038 064A     		ldr	r2, .L12
+ 129 003a 5371     		strb	r3, [r2, #5]
+ 120:application/Src/app.c **** 
+ 121:application/Src/app.c ****     if (st.servo >= 180) servo_step_dir = -1;
+ 130              		.loc 1 121 5 is_stmt 1 view .LVU33
+ 131              		.loc 1 121 8 is_stmt 0 view .LVU34
+ 132 003c B32B     		cmp	r3, #179
+ 133 003e 03D9     		bls	.L8
+ 134              		.loc 1 121 26 is_stmt 1 discriminator 1 view .LVU35
+ 135              		.loc 1 121 41 is_stmt 0 discriminator 1 view .LVU36
+ 136 0040 054B     		ldr	r3, .L12+4
+ 137 0042 FF22     		movs	r2, #255
+ 138 0044 1A70     		strb	r2, [r3]
+ 139 0046 7047     		bx	lr
+ 140              	.L8:
+ 122:application/Src/app.c ****     else if (st.servo <= 0) servo_step_dir = 1;
+ 141              		.loc 1 122 10 is_stmt 1 view .LVU37
+ 142              		.loc 1 122 13 is_stmt 0 view .LVU38
+ 143 0048 13B9     		cbnz	r3, .L4
+ 144              		.loc 1 122 29 is_stmt 1 discriminator 1 view .LVU39
+ 145              		.loc 1 122 44 is_stmt 0 discriminator 1 view .LVU40
+ 146 004a 034B     		ldr	r3, .L12+4
+ 147 004c 0122     		movs	r2, #1
+ 148 004e 1A70     		strb	r2, [r3]
+ 149              	.L4:
+ 123:application/Src/app.c **** }
+ 150              		.loc 1 123 1 view .LVU41
+ 151 0050 7047     		bx	lr
+ 152              	.L13:
+ 153 0052 00BF     		.align	2
+ 154              	.L12:
+ 155 0054 00000000 		.word	st
+ 156 0058 00000000 		.word	servo_step_dir
+ 157              		.cfi_endproc
+ 158              	.LFE70:
+ 160              		.section	.text.servo_toward,"ax",%progbits
+ 161              		.align	1
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 6
+
+
+ 162              		.syntax unified
+ 163              		.thumb
+ 164              		.thumb_func
+ 166              	servo_toward:
+ 167              	.LVL6:
+ 168              	.LFB71:
+ 124:application/Src/app.c **** 
+ 125:application/Src/app.c **** static void servo_toward(uint8_t target, uint16_t dt, uint16_t deg_per_s)
+ 126:application/Src/app.c **** {
+ 169              		.loc 1 126 1 is_stmt 1 view -0
+ 170              		.cfi_startproc
+ 171              		@ args = 0, pretend = 0, frame = 0
+ 172              		@ frame_needed = 0, uses_anonymous_args = 0
+ 173              		@ link register save eliminated.
+ 127:application/Src/app.c ****     uint32_t step = (uint32_t)deg_per_s * dt / 1000u;
+ 174              		.loc 1 127 5 view .LVU43
+ 175              		.loc 1 127 41 is_stmt 0 view .LVU44
+ 176 0000 02FB01F1 		mul	r1, r2, r1
+ 177              	.LVL7:
+ 178              		.loc 1 127 14 view .LVU45
+ 179 0004 0D4B     		ldr	r3, .L21
+ 180 0006 A3FB0123 		umull	r2, r3, r3, r1
+ 181              	.LVL8:
+ 182              		.loc 1 127 14 view .LVU46
+ 183 000a 9B09     		lsrs	r3, r3, #6
+ 184              	.LVL9:
+ 128:application/Src/app.c ****     if (step < 1u) step = 1u;
+ 185              		.loc 1 128 5 is_stmt 1 view .LVU47
+ 186              		.loc 1 128 8 is_stmt 0 view .LVU48
+ 187 000c B1F57A7F 		cmp	r1, #1000
+ 188 0010 00D2     		bcs	.L15
+ 189              		.loc 1 128 25 discriminator 1 view .LVU49
+ 190 0012 0123     		movs	r3, #1
+ 191              	.LVL10:
+ 192              	.L15:
+ 129:application/Src/app.c **** 
+ 130:application/Src/app.c ****     if (st.servo < target)
+ 193              		.loc 1 130 5 is_stmt 1 view .LVU50
+ 194              		.loc 1 130 11 is_stmt 0 view .LVU51
+ 195 0014 0A4A     		ldr	r2, .L21+4
+ 196 0016 5279     		ldrb	r2, [r2, #5]	@ zero_extendqisi2
+ 197              		.loc 1 130 8 view .LVU52
+ 198 0018 8242     		cmp	r2, r0
+ 199 001a 06D2     		bcs	.L16
+ 200              	.LBB2:
+ 131:application/Src/app.c ****     {
+ 132:application/Src/app.c ****         uint32_t a = (uint32_t)st.servo + step;
+ 201              		.loc 1 132 9 is_stmt 1 view .LVU53
+ 202              		.loc 1 132 18 is_stmt 0 view .LVU54
+ 203 001c 1A44     		add	r2, r2, r3
+ 204              	.LVL11:
+ 133:application/Src/app.c ****         st.servo = (a > target) ? target : (uint8_t)a;
+ 205              		.loc 1 133 9 is_stmt 1 view .LVU55
+ 206              		.loc 1 133 18 is_stmt 0 view .LVU56
+ 207 001e 9042     		cmp	r0, r2
+ 208 0020 00D3     		bcc	.L17
+ 209              		.loc 1 133 18 discriminator 1 view .LVU57
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 7
+
+
+ 210 0022 D0B2     		uxtb	r0, r2
+ 211              	.LVL12:
+ 212              	.L17:
+ 213              		.loc 1 133 18 discriminator 4 view .LVU58
+ 214 0024 064B     		ldr	r3, .L21+4
+ 215              	.LVL13:
+ 216              		.loc 1 133 18 discriminator 4 view .LVU59
+ 217 0026 5871     		strb	r0, [r3, #5]
+ 218              	.LBE2:
+ 219 0028 7047     		bx	lr
+ 220              	.LVL14:
+ 221              	.L16:
+ 134:application/Src/app.c ****     }
+ 135:application/Src/app.c ****     else if (st.servo > target)
+ 222              		.loc 1 135 10 is_stmt 1 view .LVU60
+ 223              		.loc 1 135 13 is_stmt 0 view .LVU61
+ 224 002a 8242     		cmp	r2, r0
+ 225 002c 05D9     		bls	.L14
+ 226              	.LBB3:
+ 136:application/Src/app.c ****     {
+ 137:application/Src/app.c ****         int32_t a = (int32_t)st.servo - (int32_t)step;
+ 227              		.loc 1 137 9 is_stmt 1 view .LVU62
+ 228              		.loc 1 137 17 is_stmt 0 view .LVU63
+ 229 002e D21A     		subs	r2, r2, r3
+ 230              	.LVL15:
+ 138:application/Src/app.c ****         st.servo = (a < target) ? target : (uint8_t)a;
+ 231              		.loc 1 138 9 is_stmt 1 view .LVU64
+ 232              		.loc 1 138 18 is_stmt 0 view .LVU65
+ 233 0030 9042     		cmp	r0, r2
+ 234 0032 00DC     		bgt	.L19
+ 235              		.loc 1 138 18 discriminator 1 view .LVU66
+ 236 0034 D0B2     		uxtb	r0, r2
+ 237              	.LVL16:
+ 238              	.L19:
+ 239              		.loc 1 138 18 discriminator 4 view .LVU67
+ 240 0036 024B     		ldr	r3, .L21+4
+ 241              	.LVL17:
+ 242              		.loc 1 138 18 discriminator 4 view .LVU68
+ 243 0038 5871     		strb	r0, [r3, #5]
+ 244              	.LVL18:
+ 245              	.L14:
+ 246              		.loc 1 138 18 discriminator 4 view .LVU69
+ 247              	.LBE3:
+ 139:application/Src/app.c ****     }
+ 140:application/Src/app.c **** }
+ 248              		.loc 1 140 1 view .LVU70
+ 249 003a 7047     		bx	lr
+ 250              	.L22:
+ 251              		.align	2
+ 252              	.L21:
+ 253 003c D34D6210 		.word	274877907
+ 254 0040 00000000 		.word	st
+ 255              		.cfi_endproc
+ 256              	.LFE71:
+ 258              		.section	.text.servo_scan_stop,"ax",%progbits
+ 259              		.align	1
+ 260              		.syntax unified
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 8
+
+
+ 261              		.thumb
+ 262              		.thumb_func
+ 264              	servo_scan_stop:
+ 265              	.LFB73:
+ 141:application/Src/app.c **** 
+ 142:application/Src/app.c **** static void servo_scan_start(uint8_t fwd)
+ 143:application/Src/app.c **** {
+ 144:application/Src/app.c ****     scan_active = 1;
+ 145:application/Src/app.c ****     scan_forward = fwd;
+ 146:application/Src/app.c ****     scan_t0 = HAL_GetTick();
+ 147:application/Src/app.c **** }
+ 148:application/Src/app.c **** 
+ 149:application/Src/app.c **** static void servo_scan_stop(void)
+ 150:application/Src/app.c **** {
+ 266              		.loc 1 150 1 is_stmt 1 view -0
+ 267              		.cfi_startproc
+ 268              		@ args = 0, pretend = 0, frame = 0
+ 269              		@ frame_needed = 0, uses_anonymous_args = 0
+ 270              		@ link register save eliminated.
+ 151:application/Src/app.c ****     scan_active = 0;
+ 271              		.loc 1 151 5 view .LVU72
+ 272              		.loc 1 151 17 is_stmt 0 view .LVU73
+ 273 0000 014B     		ldr	r3, .L24
+ 274 0002 0022     		movs	r2, #0
+ 275 0004 1A70     		strb	r2, [r3]
+ 152:application/Src/app.c **** }
+ 276              		.loc 1 152 1 view .LVU74
+ 277 0006 7047     		bx	lr
+ 278              	.L25:
+ 279              		.align	2
+ 280              	.L24:
+ 281 0008 00000000 		.word	scan_active
+ 282              		.cfi_endproc
+ 283              	.LFE73:
+ 285              		.section	.text.app_reset_initial,"ax",%progbits
+ 286              		.align	1
+ 287              		.syntax unified
+ 288              		.thumb
+ 289              		.thumb_func
+ 291              	app_reset_initial:
+ 292              	.LFB76:
+ 153:application/Src/app.c **** 
+ 154:application/Src/app.c **** static void servo_scan_update(void)
+ 155:application/Src/app.c **** {
+ 156:application/Src/app.c ****     uint32_t t, ph, tri;
+ 157:application/Src/app.c **** 
+ 158:application/Src/app.c ****     if (!scan_active) return;
+ 159:application/Src/app.c **** 
+ 160:application/Src/app.c ****     /* 三角波，周期 2s：0->180->0 */
+ 161:application/Src/app.c ****     t = (HAL_GetTick() - scan_t0) % 2000u;
+ 162:application/Src/app.c ****     ph = (t + 500u) % 2000u;                 /* 从 90 度开始 */
+ 163:application/Src/app.c ****     tri = (ph < 1000u) ? (ph * 180u / 1000u)
+ 164:application/Src/app.c ****                        : ((2000u - ph) * 180u / 1000u);
+ 165:application/Src/app.c **** 
+ 166:application/Src/app.c ****     st.servo = scan_forward ? (uint8_t)tri : (uint8_t)(180u - tri);
+ 167:application/Src/app.c **** }
+ 168:application/Src/app.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 9
+
+
+ 169:application/Src/app.c **** /* ---------------- A 板输入处理 ---------------- */
+ 170:application/Src/app.c **** static void a_control_tick(uint16_t dt)
+ 171:application/Src/app.c **** {
+ 172:application/Src/app.c ****     uint8_t e;
+ 173:application/Src/app.c **** 
+ 174:application/Src/app.c ****     input_poll();
+ 175:application/Src/app.c **** 
+ 176:application/Src/app.c ****     /* K2：切换控制器 */
+ 177:application/Src/app.c ****     if (input_take_event(KEY_K2) & EV_SHORT)
+ 178:application/Src/app.c ****     {
+ 179:application/Src/app.c ****         st.controller ^= 1u;
+ 180:application/Src/app.c ****         servo_scan_stop();
+ 181:application/Src/app.c ****         breath_reset();
+ 182:application/Src/app.c ****     }
+ 183:application/Src/app.c **** 
+ 184:application/Src/app.c ****     /* K3：切换执行器 */
+ 185:application/Src/app.c ****     if (input_take_event(KEY_K3) & EV_SHORT)
+ 186:application/Src/app.c ****     {
+ 187:application/Src/app.c ****         st.actuator ^= 1u;
+ 188:application/Src/app.c ****         servo_scan_stop();
+ 189:application/Src/app.c ****         breath_reset();
+ 190:application/Src/app.c ****     }
+ 191:application/Src/app.c **** 
+ 192:application/Src/app.c ****     /* K1：短按/长按，仅在控制器为 K1 时有效 */
+ 193:application/Src/app.c ****     e = input_take_event(KEY_K1);
+ 194:application/Src/app.c ****     if (e != 0u && st.controller == CTRL_K1)
+ 195:application/Src/app.c ****     {
+ 196:application/Src/app.c ****         if (st.actuator == ACT_LED)
+ 197:application/Src/app.c ****         {
+ 198:application/Src/app.c ****             if (e & EV_SHORT)
+ 199:application/Src/app.c ****             {
+ 200:application/Src/app.c ****                 st.level = (uint8_t)((st.level + 1u) & 3u);
+ 201:application/Src/app.c ****                 breath_reset();
+ 202:application/Src/app.c ****             }
+ 203:application/Src/app.c ****             if (e & EV_LONG)
+ 204:application/Src/app.c ****             {
+ 205:application/Src/app.c ****                 st.dir ^= 1u;
+ 206:application/Src/app.c ****                 breath_reset();
+ 207:application/Src/app.c ****             }
+ 208:application/Src/app.c ****         }
+ 209:application/Src/app.c ****         else
+ 210:application/Src/app.c ****         {
+ 211:application/Src/app.c ****             if (e & EV_SHORT)
+ 212:application/Src/app.c ****             {
+ 213:application/Src/app.c ****                 servo_scan_stop();
+ 214:application/Src/app.c ****                 servo_step();
+ 215:application/Src/app.c ****             }
+ 216:application/Src/app.c ****             if (e & EV_LONG)
+ 217:application/Src/app.c ****             {
+ 218:application/Src/app.c ****                 if (scan_active) servo_scan_stop();
+ 219:application/Src/app.c ****                 else servo_scan_start(1);
+ 220:application/Src/app.c ****             }
+ 221:application/Src/app.c ****         }
+ 222:application/Src/app.c ****     }
+ 223:application/Src/app.c **** 
+ 224:application/Src/app.c ****     /* 根据当前控制器/执行器决定工作模式 */
+ 225:application/Src/app.c ****     if (st.controller == CTRL_K1 && st.actuator == ACT_LED)
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 10
+
+
+ 226:application/Src/app.c ****     {
+ 227:application/Src/app.c ****         st.mode = st.level ? MODE_BREATHE : MODE_IDLE;
+ 228:application/Src/app.c ****     }
+ 229:application/Src/app.c ****     else if (st.controller == CTRL_K1 && st.actuator == ACT_SERVO)
+ 230:application/Src/app.c ****     {
+ 231:application/Src/app.c ****         st.level = 0;
+ 232:application/Src/app.c ****         if (scan_active)
+ 233:application/Src/app.c ****         {
+ 234:application/Src/app.c ****             servo_scan_update();
+ 235:application/Src/app.c ****             st.mode = MODE_SERVO_SCAN;
+ 236:application/Src/app.c ****         }
+ 237:application/Src/app.c ****         else
+ 238:application/Src/app.c ****         {
+ 239:application/Src/app.c ****             st.mode = MODE_IDLE;
+ 240:application/Src/app.c ****         }
+ 241:application/Src/app.c ****     }
+ 242:application/Src/app.c ****     else if (st.actuator == ACT_LED)             /* 摇杆 + LED */
+ 243:application/Src/app.c ****     {
+ 244:application/Src/app.c ****         JoyDir d = input_joy_dir();
+ 245:application/Src/app.c **** 
+ 246:application/Src/app.c ****         st.level = 2;                            /* 摇杆呼吸固定 2 档 */
+ 247:application/Src/app.c ****         if (d == JOY_X_FWD)
+ 248:application/Src/app.c ****         {
+ 249:application/Src/app.c ****             st.dir = 0;
+ 250:application/Src/app.c ****             st.mode = MODE_BREATHE;
+ 251:application/Src/app.c ****         }
+ 252:application/Src/app.c ****         else if (d == JOY_X_BACK)
+ 253:application/Src/app.c ****         {
+ 254:application/Src/app.c ****             st.dir = 1;
+ 255:application/Src/app.c ****             st.mode = MODE_BREATHE;
+ 256:application/Src/app.c ****         }
+ 257:application/Src/app.c ****         else if (d == JOY_Y_FWD)
+ 258:application/Src/app.c ****         {
+ 259:application/Src/app.c ****             st.mode = MODE_FLASH_D1D2;
+ 260:application/Src/app.c ****         }
+ 261:application/Src/app.c ****         else if (d == JOY_Y_BACK)
+ 262:application/Src/app.c ****         {
+ 263:application/Src/app.c ****             st.mode = MODE_FLASH_D3D4;
+ 264:application/Src/app.c ****         }
+ 265:application/Src/app.c ****         else
+ 266:application/Src/app.c ****         {
+ 267:application/Src/app.c ****             st.mode = MODE_IDLE;
+ 268:application/Src/app.c ****         }
+ 269:application/Src/app.c ****     }
+ 270:application/Src/app.c ****     else                                        /* 摇杆 + 舵机 */
+ 271:application/Src/app.c ****     {
+ 272:application/Src/app.c ****         JoyDir d = input_joy_dir();
+ 273:application/Src/app.c **** 
+ 274:application/Src/app.c ****         st.level = 0;
+ 275:application/Src/app.c ****         if (d == JOY_X_FWD)
+ 276:application/Src/app.c ****         {
+ 277:application/Src/app.c ****             servo_scan_stop();
+ 278:application/Src/app.c ****             servo_toward(180, dt, 60);
+ 279:application/Src/app.c ****             st.mode = MODE_IDLE;
+ 280:application/Src/app.c ****         }
+ 281:application/Src/app.c ****         else if (d == JOY_X_BACK)
+ 282:application/Src/app.c ****         {
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 11
+
+
+ 283:application/Src/app.c ****             servo_scan_stop();
+ 284:application/Src/app.c ****             servo_toward(0, dt, 60);
+ 285:application/Src/app.c ****             st.mode = MODE_IDLE;
+ 286:application/Src/app.c ****         }
+ 287:application/Src/app.c ****         else if (d == JOY_Y_FWD)
+ 288:application/Src/app.c ****         {
+ 289:application/Src/app.c ****             if (!scan_active || scan_forward != 1u) servo_scan_start(1);
+ 290:application/Src/app.c ****             servo_scan_update();
+ 291:application/Src/app.c ****             st.mode = MODE_SERVO_SCAN;
+ 292:application/Src/app.c ****         }
+ 293:application/Src/app.c ****         else if (d == JOY_Y_BACK)
+ 294:application/Src/app.c ****         {
+ 295:application/Src/app.c ****             if (!scan_active || scan_forward != 0u) servo_scan_start(0);
+ 296:application/Src/app.c ****             servo_scan_update();
+ 297:application/Src/app.c ****             st.mode = MODE_SERVO_SCAN;
+ 298:application/Src/app.c ****         }
+ 299:application/Src/app.c ****         else
+ 300:application/Src/app.c ****         {
+ 301:application/Src/app.c ****             servo_scan_stop();
+ 302:application/Src/app.c ****             servo_toward(90, dt, 120);
+ 303:application/Src/app.c ****             st.mode = MODE_IDLE;
+ 304:application/Src/app.c ****         }
+ 305:application/Src/app.c ****     }
+ 306:application/Src/app.c **** }
+ 307:application/Src/app.c **** 
+ 308:application/Src/app.c **** #endif /* BOARD_ROLE == 0 */
+ 309:application/Src/app.c **** 
+ 310:application/Src/app.c **** /* ---------------- 公共接口 ---------------- */
+ 311:application/Src/app.c **** static void app_reset_initial(void)
+ 312:application/Src/app.c **** {
+ 293              		.loc 1 312 1 is_stmt 1 view -0
+ 294              		.cfi_startproc
+ 295              		@ args = 0, pretend = 0, frame = 0
+ 296              		@ frame_needed = 0, uses_anonymous_args = 0
+ 297 0000 38B5     		push	{r3, r4, r5, lr}
+ 298              	.LCFI0:
+ 299              		.cfi_def_cfa_offset 16
+ 300              		.cfi_offset 3, -16
+ 301              		.cfi_offset 4, -12
+ 302              		.cfi_offset 5, -8
+ 303              		.cfi_offset 14, -4
+ 313:application/Src/app.c ****     st.level = 0;
+ 304              		.loc 1 313 5 view .LVU76
+ 305              		.loc 1 313 14 is_stmt 0 view .LVU77
+ 306 0002 0F4C     		ldr	r4, .L28
+ 307 0004 0025     		movs	r5, #0
+ 308 0006 2570     		strb	r5, [r4]
+ 314:application/Src/app.c ****     st.dir = 0;
+ 309              		.loc 1 314 5 is_stmt 1 view .LVU78
+ 310              		.loc 1 314 12 is_stmt 0 view .LVU79
+ 311 0008 6570     		strb	r5, [r4, #1]
+ 315:application/Src/app.c ****     st.count = 0;
+ 312              		.loc 1 315 5 is_stmt 1 view .LVU80
+ 313              		.loc 1 315 14 is_stmt 0 view .LVU81
+ 314 000a A570     		strb	r5, [r4, #2]
+ 316:application/Src/app.c ****     st.controller = CTRL_K1;
+ 315              		.loc 1 316 5 is_stmt 1 view .LVU82
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 12
+
+
+ 316              		.loc 1 316 19 is_stmt 0 view .LVU83
+ 317 000c E570     		strb	r5, [r4, #3]
+ 317:application/Src/app.c ****     st.actuator = ACT_LED;
+ 318              		.loc 1 317 5 is_stmt 1 view .LVU84
+ 319              		.loc 1 317 17 is_stmt 0 view .LVU85
+ 320 000e 2571     		strb	r5, [r4, #4]
+ 318:application/Src/app.c ****     st.servo = 90;
+ 321              		.loc 1 318 5 is_stmt 1 view .LVU86
+ 322              		.loc 1 318 14 is_stmt 0 view .LVU87
+ 323 0010 5A23     		movs	r3, #90
+ 324 0012 6371     		strb	r3, [r4, #5]
+ 319:application/Src/app.c ****     st.mode = MODE_IDLE;
+ 325              		.loc 1 319 5 is_stmt 1 view .LVU88
+ 326              		.loc 1 319 13 is_stmt 0 view .LVU89
+ 327 0014 A571     		strb	r5, [r4, #6]
+ 320:application/Src/app.c ****     st.duty[0] = 0;
+ 328              		.loc 1 320 5 is_stmt 1 view .LVU90
+ 329              		.loc 1 320 16 is_stmt 0 view .LVU91
+ 330 0016 E571     		strb	r5, [r4, #7]
+ 321:application/Src/app.c ****     st.duty[1] = 0;
+ 331              		.loc 1 321 5 is_stmt 1 view .LVU92
+ 332              		.loc 1 321 16 is_stmt 0 view .LVU93
+ 333 0018 2572     		strb	r5, [r4, #8]
+ 322:application/Src/app.c ****     st.duty[2] = 0;
+ 334              		.loc 1 322 5 is_stmt 1 view .LVU94
+ 335              		.loc 1 322 16 is_stmt 0 view .LVU95
+ 336 001a 6572     		strb	r5, [r4, #9]
+ 323:application/Src/app.c ****     st.duty[3] = 0;
+ 337              		.loc 1 323 5 is_stmt 1 view .LVU96
+ 338              		.loc 1 323 16 is_stmt 0 view .LVU97
+ 339 001c A572     		strb	r5, [r4, #10]
+ 324:application/Src/app.c **** 
+ 325:application/Src/app.c ****     breath_reset();
+ 340              		.loc 1 325 5 is_stmt 1 view .LVU98
+ 341 001e FFF7FEFF 		bl	breath_reset
+ 342              	.LVL19:
+ 326:application/Src/app.c ****     servo_step_dir = 1;
+ 343              		.loc 1 326 5 view .LVU99
+ 344              		.loc 1 326 20 is_stmt 0 view .LVU100
+ 345 0022 0123     		movs	r3, #1
+ 346 0024 074A     		ldr	r2, .L28+4
+ 347 0026 1370     		strb	r3, [r2]
+ 327:application/Src/app.c ****     scan_active = 0;
+ 348              		.loc 1 327 5 is_stmt 1 view .LVU101
+ 349              		.loc 1 327 17 is_stmt 0 view .LVU102
+ 350 0028 074A     		ldr	r2, .L28+8
+ 351 002a 1570     		strb	r5, [r2]
+ 328:application/Src/app.c ****     scan_forward = 1;
+ 352              		.loc 1 328 5 is_stmt 1 view .LVU103
+ 353              		.loc 1 328 18 is_stmt 0 view .LVU104
+ 354 002c 074A     		ldr	r2, .L28+12
+ 355 002e 1370     		strb	r3, [r2]
+ 329:application/Src/app.c **** 
+ 330:application/Src/app.c **** #if (BOARD_ROLE == 0)
+ 331:application/Src/app.c ****     input_clear();
+ 356              		.loc 1 331 5 is_stmt 1 view .LVU105
+ 357 0030 FFF7FEFF 		bl	input_clear
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 13
+
+
+ 358              	.LVL20:
+ 332:application/Src/app.c **** #endif
+ 333:application/Src/app.c **** 
+ 334:application/Src/app.c ****     output_apply(st.duty, st.servo);
+ 359              		.loc 1 334 5 view .LVU106
+ 360 0034 6179     		ldrb	r1, [r4, #5]	@ zero_extendqisi2
+ 361 0036 E01D     		adds	r0, r4, #7
+ 362 0038 FFF7FEFF 		bl	output_apply
+ 363              	.LVL21:
+ 335:application/Src/app.c **** }
+ 364              		.loc 1 335 1 is_stmt 0 view .LVU107
+ 365 003c 38BD     		pop	{r3, r4, r5, pc}
+ 366              	.L29:
+ 367 003e 00BF     		.align	2
+ 368              	.L28:
+ 369 0040 00000000 		.word	st
+ 370 0044 00000000 		.word	servo_step_dir
+ 371 0048 00000000 		.word	scan_active
+ 372 004c 00000000 		.word	scan_forward
+ 373              		.cfi_endproc
+ 374              	.LFE76:
+ 376              		.section	.text.servo_scan_start,"ax",%progbits
+ 377              		.align	1
+ 378              		.syntax unified
+ 379              		.thumb
+ 380              		.thumb_func
+ 382              	servo_scan_start:
+ 383              	.LVL22:
+ 384              	.LFB72:
+ 143:application/Src/app.c ****     scan_active = 1;
+ 385              		.loc 1 143 1 is_stmt 1 view -0
+ 386              		.cfi_startproc
+ 387              		@ args = 0, pretend = 0, frame = 0
+ 388              		@ frame_needed = 0, uses_anonymous_args = 0
+ 143:application/Src/app.c ****     scan_active = 1;
+ 389              		.loc 1 143 1 is_stmt 0 view .LVU109
+ 390 0000 08B5     		push	{r3, lr}
+ 391              	.LCFI1:
+ 392              		.cfi_def_cfa_offset 8
+ 393              		.cfi_offset 3, -8
+ 394              		.cfi_offset 14, -4
+ 144:application/Src/app.c ****     scan_forward = fwd;
+ 395              		.loc 1 144 5 is_stmt 1 view .LVU110
+ 144:application/Src/app.c ****     scan_forward = fwd;
+ 396              		.loc 1 144 17 is_stmt 0 view .LVU111
+ 397 0002 054B     		ldr	r3, .L32
+ 398 0004 0122     		movs	r2, #1
+ 399 0006 1A70     		strb	r2, [r3]
+ 145:application/Src/app.c ****     scan_t0 = HAL_GetTick();
+ 400              		.loc 1 145 5 is_stmt 1 view .LVU112
+ 145:application/Src/app.c ****     scan_t0 = HAL_GetTick();
+ 401              		.loc 1 145 18 is_stmt 0 view .LVU113
+ 402 0008 044B     		ldr	r3, .L32+4
+ 403 000a 1870     		strb	r0, [r3]
+ 146:application/Src/app.c **** }
+ 404              		.loc 1 146 5 is_stmt 1 view .LVU114
+ 146:application/Src/app.c **** }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 14
+
+
+ 405              		.loc 1 146 15 is_stmt 0 view .LVU115
+ 406 000c FFF7FEFF 		bl	HAL_GetTick
+ 407              	.LVL23:
+ 146:application/Src/app.c **** }
+ 408              		.loc 1 146 13 discriminator 1 view .LVU116
+ 409 0010 034B     		ldr	r3, .L32+8
+ 410 0012 1860     		str	r0, [r3]
+ 147:application/Src/app.c **** 
+ 411              		.loc 1 147 1 view .LVU117
+ 412 0014 08BD     		pop	{r3, pc}
+ 413              	.L33:
+ 414 0016 00BF     		.align	2
+ 415              	.L32:
+ 416 0018 00000000 		.word	scan_active
+ 417 001c 00000000 		.word	scan_forward
+ 418 0020 00000000 		.word	scan_t0
+ 419              		.cfi_endproc
+ 420              	.LFE72:
+ 422              		.section	.text.servo_scan_update,"ax",%progbits
+ 423              		.align	1
+ 424              		.syntax unified
+ 425              		.thumb
+ 426              		.thumb_func
+ 428              	servo_scan_update:
+ 429              	.LFB74:
+ 155:application/Src/app.c ****     uint32_t t, ph, tri;
+ 430              		.loc 1 155 1 is_stmt 1 view -0
+ 431              		.cfi_startproc
+ 432              		@ args = 0, pretend = 0, frame = 0
+ 433              		@ frame_needed = 0, uses_anonymous_args = 0
+ 434 0000 08B5     		push	{r3, lr}
+ 435              	.LCFI2:
+ 436              		.cfi_def_cfa_offset 8
+ 437              		.cfi_offset 3, -8
+ 438              		.cfi_offset 14, -4
+ 156:application/Src/app.c **** 
+ 439              		.loc 1 156 5 view .LVU119
+ 158:application/Src/app.c **** 
+ 440              		.loc 1 158 5 view .LVU120
+ 158:application/Src/app.c **** 
+ 441              		.loc 1 158 9 is_stmt 0 view .LVU121
+ 442 0002 1D4B     		ldr	r3, .L42
+ 443 0004 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 158:application/Src/app.c **** 
+ 444              		.loc 1 158 8 view .LVU122
+ 445 0006 03B9     		cbnz	r3, .L41
+ 446              	.L34:
+ 167:application/Src/app.c **** 
+ 447              		.loc 1 167 1 view .LVU123
+ 448 0008 08BD     		pop	{r3, pc}
+ 449              	.L41:
+ 161:application/Src/app.c ****     ph = (t + 500u) % 2000u;                 /* 从 90 度开始 */
+ 450              		.loc 1 161 5 is_stmt 1 view .LVU124
+ 161:application/Src/app.c ****     ph = (t + 500u) % 2000u;                 /* 从 90 度开始 */
+ 451              		.loc 1 161 10 is_stmt 0 view .LVU125
+ 452 000a FFF7FEFF 		bl	HAL_GetTick
+ 453              	.LVL24:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 15
+
+
+ 161:application/Src/app.c ****     ph = (t + 500u) % 2000u;                 /* 从 90 度开始 */
+ 454              		.loc 1 161 24 discriminator 1 view .LVU126
+ 455 000e 1B4B     		ldr	r3, .L42+4
+ 456 0010 1B68     		ldr	r3, [r3]
+ 457 0012 C01A     		subs	r0, r0, r3
+ 161:application/Src/app.c ****     ph = (t + 500u) % 2000u;                 /* 从 90 度开始 */
+ 458              		.loc 1 161 7 discriminator 1 view .LVU127
+ 459 0014 1A4B     		ldr	r3, .L42+8
+ 460 0016 A3FB0012 		umull	r1, r2, r3, r0
+ 461 001a D209     		lsrs	r2, r2, #7
+ 462 001c 4FF4FA61 		mov	r1, #2000
+ 463 0020 01FB1202 		mls	r2, r1, r2, r0
+ 464              	.LVL25:
+ 162:application/Src/app.c ****     tri = (ph < 1000u) ? (ph * 180u / 1000u)
+ 465              		.loc 1 162 5 is_stmt 1 view .LVU128
+ 162:application/Src/app.c ****     tri = (ph < 1000u) ? (ph * 180u / 1000u)
+ 466              		.loc 1 162 13 is_stmt 0 view .LVU129
+ 467 0024 02F5FA72 		add	r2, r2, #500
+ 468              	.LVL26:
+ 162:application/Src/app.c ****     tri = (ph < 1000u) ? (ph * 180u / 1000u)
+ 469              		.loc 1 162 8 view .LVU130
+ 470 0028 A3FB0203 		umull	r0, r3, r3, r2
+ 471 002c DB09     		lsrs	r3, r3, #7
+ 472 002e 01FB1323 		mls	r3, r1, r3, r2
+ 473              	.LVL27:
+ 163:application/Src/app.c ****                        : ((2000u - ph) * 180u / 1000u);
+ 474              		.loc 1 163 5 is_stmt 1 view .LVU131
+ 164:application/Src/app.c **** 
+ 475              		.loc 1 164 24 is_stmt 0 view .LVU132
+ 476 0032 B3F57A7F 		cmp	r3, #1000
+ 477 0036 0DD2     		bcs	.L36
+ 163:application/Src/app.c ****                        : ((2000u - ph) * 180u / 1000u);
+ 478              		.loc 1 163 30 view .LVU133
+ 479 0038 B422     		movs	r2, #180
+ 480              	.LVL28:
+ 163:application/Src/app.c ****                        : ((2000u - ph) * 180u / 1000u);
+ 481              		.loc 1 163 30 view .LVU134
+ 482 003a 02FB03F3 		mul	r3, r2, r3
+ 483              	.LVL29:
+ 164:application/Src/app.c **** 
+ 484              		.loc 1 164 24 discriminator 1 view .LVU135
+ 485 003e 104A     		ldr	r2, .L42+8
+ 486 0040 A2FB0323 		umull	r2, r3, r2, r3
+ 487 0044 9B09     		lsrs	r3, r3, #6
+ 488              	.L37:
+ 489              	.LVL30:
+ 166:application/Src/app.c **** }
+ 490              		.loc 1 166 5 is_stmt 1 view .LVU136
+ 166:application/Src/app.c **** }
+ 491              		.loc 1 166 29 is_stmt 0 view .LVU137
+ 492 0046 0F4A     		ldr	r2, .L42+12
+ 493 0048 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
+ 166:application/Src/app.c **** }
+ 494              		.loc 1 166 14 view .LVU138
+ 495 004a 82B1     		cbz	r2, .L38
+ 166:application/Src/app.c **** }
+ 496              		.loc 1 166 14 discriminator 1 view .LVU139
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 16
+
+
+ 497 004c DBB2     		uxtb	r3, r3
+ 498              	.LVL31:
+ 499              	.L39:
+ 166:application/Src/app.c **** }
+ 500              		.loc 1 166 14 discriminator 4 view .LVU140
+ 501 004e 0E4A     		ldr	r2, .L42+16
+ 502 0050 5371     		strb	r3, [r2, #5]
+ 503 0052 D9E7     		b	.L34
+ 504              	.LVL32:
+ 505              	.L36:
+ 164:application/Src/app.c **** 
+ 506              		.loc 1 164 40 discriminator 2 view .LVU141
+ 507 0054 6FF0B302 		mvn	r2, #179
+ 508              	.LVL33:
+ 164:application/Src/app.c **** 
+ 509              		.loc 1 164 40 discriminator 2 view .LVU142
+ 510 0058 02FB03F3 		mul	r3, r2, r3
+ 511              	.LVL34:
+ 164:application/Src/app.c **** 
+ 512              		.loc 1 164 40 discriminator 2 view .LVU143
+ 513 005c 03F5AF23 		add	r3, r3, #358400
+ 514 0060 03F5C863 		add	r3, r3, #1600
+ 164:application/Src/app.c **** 
+ 515              		.loc 1 164 24 discriminator 2 view .LVU144
+ 516 0064 064A     		ldr	r2, .L42+8
+ 517 0066 A2FB0323 		umull	r2, r3, r2, r3
+ 518 006a 9B09     		lsrs	r3, r3, #6
+ 519 006c EBE7     		b	.L37
+ 520              	.LVL35:
+ 521              	.L38:
+ 166:application/Src/app.c **** }
+ 522              		.loc 1 166 46 discriminator 2 view .LVU145
+ 523 006e DBB2     		uxtb	r3, r3
+ 524              	.LVL36:
+ 166:application/Src/app.c **** }
+ 525              		.loc 1 166 14 discriminator 2 view .LVU146
+ 526 0070 C3F1B403 		rsb	r3, r3, #180
+ 527 0074 DBB2     		uxtb	r3, r3
+ 528 0076 EAE7     		b	.L39
+ 529              	.L43:
+ 530              		.align	2
+ 531              	.L42:
+ 532 0078 00000000 		.word	scan_active
+ 533 007c 00000000 		.word	scan_t0
+ 534 0080 D34D6210 		.word	274877907
+ 535 0084 00000000 		.word	scan_forward
+ 536 0088 00000000 		.word	st
+ 537              		.cfi_endproc
+ 538              	.LFE74:
+ 540              		.section	.text.a_control_tick,"ax",%progbits
+ 541              		.align	1
+ 542              		.syntax unified
+ 543              		.thumb
+ 544              		.thumb_func
+ 546              	a_control_tick:
+ 547              	.LVL37:
+ 548              	.LFB75:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 17
+
+
+ 171:application/Src/app.c ****     uint8_t e;
+ 549              		.loc 1 171 1 is_stmt 1 view -0
+ 550              		.cfi_startproc
+ 551              		@ args = 0, pretend = 0, frame = 0
+ 552              		@ frame_needed = 0, uses_anonymous_args = 0
+ 171:application/Src/app.c ****     uint8_t e;
+ 553              		.loc 1 171 1 is_stmt 0 view .LVU148
+ 554 0000 38B5     		push	{r3, r4, r5, lr}
+ 555              	.LCFI3:
+ 556              		.cfi_def_cfa_offset 16
+ 557              		.cfi_offset 3, -16
+ 558              		.cfi_offset 4, -12
+ 559              		.cfi_offset 5, -8
+ 560              		.cfi_offset 14, -4
+ 561 0002 0446     		mov	r4, r0
+ 172:application/Src/app.c **** 
+ 562              		.loc 1 172 5 is_stmt 1 view .LVU149
+ 174:application/Src/app.c **** 
+ 563              		.loc 1 174 5 view .LVU150
+ 564 0004 FFF7FEFF 		bl	input_poll
+ 565              	.LVL38:
+ 177:application/Src/app.c ****     {
+ 566              		.loc 1 177 5 view .LVU151
+ 177:application/Src/app.c ****     {
+ 567              		.loc 1 177 9 is_stmt 0 view .LVU152
+ 568 0008 0120     		movs	r0, #1
+ 569 000a FFF7FEFF 		bl	input_take_event
+ 570              	.LVL39:
+ 177:application/Src/app.c ****     {
+ 571              		.loc 1 177 8 discriminator 1 view .LVU153
+ 572 000e 10F0010F 		tst	r0, #1
+ 573 0012 26D1     		bne	.L74
+ 574              	.L45:
+ 185:application/Src/app.c ****     {
+ 575              		.loc 1 185 5 is_stmt 1 view .LVU154
+ 185:application/Src/app.c ****     {
+ 576              		.loc 1 185 9 is_stmt 0 view .LVU155
+ 577 0014 0220     		movs	r0, #2
+ 578 0016 FFF7FEFF 		bl	input_take_event
+ 579              	.LVL40:
+ 185:application/Src/app.c ****     {
+ 580              		.loc 1 185 8 discriminator 1 view .LVU156
+ 581 001a 10F0010F 		tst	r0, #1
+ 582 001e 2AD1     		bne	.L75
+ 583              	.L46:
+ 193:application/Src/app.c ****     if (e != 0u && st.controller == CTRL_K1)
+ 584              		.loc 1 193 5 is_stmt 1 view .LVU157
+ 193:application/Src/app.c ****     if (e != 0u && st.controller == CTRL_K1)
+ 585              		.loc 1 193 9 is_stmt 0 view .LVU158
+ 586 0020 0020     		movs	r0, #0
+ 587 0022 FFF7FEFF 		bl	input_take_event
+ 588              	.LVL41:
+ 194:application/Src/app.c ****     {
+ 589              		.loc 1 194 5 is_stmt 1 view .LVU159
+ 194:application/Src/app.c ****     {
+ 590              		.loc 1 194 8 is_stmt 0 view .LVU160
+ 591 0026 0546     		mov	r5, r0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 18
+
+
+ 592 0028 60B1     		cbz	r0, .L47
+ 194:application/Src/app.c ****     {
+ 593              		.loc 1 194 22 discriminator 1 view .LVU161
+ 594 002a 6F4B     		ldr	r3, .L81
+ 595 002c DB78     		ldrb	r3, [r3, #3]	@ zero_extendqisi2
+ 194:application/Src/app.c ****     {
+ 596              		.loc 1 194 17 discriminator 1 view .LVU162
+ 597 002e 4BB9     		cbnz	r3, .L47
+ 196:application/Src/app.c ****         {
+ 598              		.loc 1 196 9 is_stmt 1 view .LVU163
+ 196:application/Src/app.c ****         {
+ 599              		.loc 1 196 15 is_stmt 0 view .LVU164
+ 600 0030 6D4B     		ldr	r3, .L81
+ 601 0032 1B79     		ldrb	r3, [r3, #4]	@ zero_extendqisi2
+ 196:application/Src/app.c ****         {
+ 602              		.loc 1 196 12 view .LVU165
+ 603 0034 002B     		cmp	r3, #0
+ 604 0036 39D1     		bne	.L48
+ 198:application/Src/app.c ****             {
+ 605              		.loc 1 198 13 is_stmt 1 view .LVU166
+ 198:application/Src/app.c ****             {
+ 606              		.loc 1 198 16 is_stmt 0 view .LVU167
+ 607 0038 10F0010F 		tst	r0, #1
+ 608 003c 25D1     		bne	.L76
+ 609              	.LVL42:
+ 610              	.L49:
+ 203:application/Src/app.c ****             {
+ 611              		.loc 1 203 13 is_stmt 1 view .LVU168
+ 203:application/Src/app.c ****             {
+ 612              		.loc 1 203 16 is_stmt 0 view .LVU169
+ 613 003e 15F0020F 		tst	r5, #2
+ 614 0042 2BD1     		bne	.L77
+ 615              	.L47:
+ 225:application/Src/app.c ****     {
+ 616              		.loc 1 225 5 is_stmt 1 view .LVU170
+ 225:application/Src/app.c ****     {
+ 617              		.loc 1 225 11 is_stmt 0 view .LVU171
+ 618 0044 684B     		ldr	r3, .L81
+ 619 0046 DB78     		ldrb	r3, [r3, #3]	@ zero_extendqisi2
+ 225:application/Src/app.c ****     {
+ 620              		.loc 1 225 8 view .LVU172
+ 621 0048 002B     		cmp	r3, #0
+ 622 004a 44D1     		bne	.L52
+ 225:application/Src/app.c ****     {
+ 623              		.loc 1 225 39 discriminator 1 view .LVU173
+ 624 004c 664A     		ldr	r2, .L81
+ 625 004e 1279     		ldrb	r2, [r2, #4]	@ zero_extendqisi2
+ 225:application/Src/app.c ****     {
+ 626              		.loc 1 225 34 discriminator 1 view .LVU174
+ 627 0050 002A     		cmp	r2, #0
+ 628 0052 40D1     		bne	.L52
+ 227:application/Src/app.c ****     }
+ 629              		.loc 1 227 9 is_stmt 1 view .LVU175
+ 227:application/Src/app.c ****     }
+ 630              		.loc 1 227 21 is_stmt 0 view .LVU176
+ 631 0054 644A     		ldr	r2, .L81
+ 632 0056 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 19
+
+
+ 227:application/Src/app.c ****     }
+ 633              		.loc 1 227 43 view .LVU177
+ 634 0058 003B     		subs	r3, r3, #0
+ 635 005a 18BF     		it	ne
+ 636 005c 0123     		movne	r3, #1
+ 227:application/Src/app.c ****     }
+ 637              		.loc 1 227 17 view .LVU178
+ 638 005e 9371     		strb	r3, [r2, #6]
+ 639              	.L44:
+ 306:application/Src/app.c **** 
+ 640              		.loc 1 306 1 view .LVU179
+ 641 0060 38BD     		pop	{r3, r4, r5, pc}
+ 642              	.LVL43:
+ 643              	.L74:
+ 179:application/Src/app.c ****         servo_scan_stop();
+ 644              		.loc 1 179 9 is_stmt 1 view .LVU180
+ 179:application/Src/app.c ****         servo_scan_stop();
+ 645              		.loc 1 179 11 is_stmt 0 view .LVU181
+ 646 0062 614A     		ldr	r2, .L81
+ 647 0064 D378     		ldrb	r3, [r2, #3]	@ zero_extendqisi2
+ 179:application/Src/app.c ****         servo_scan_stop();
+ 648              		.loc 1 179 23 view .LVU182
+ 649 0066 83F00103 		eor	r3, r3, #1
+ 650 006a D370     		strb	r3, [r2, #3]
+ 180:application/Src/app.c ****         breath_reset();
+ 651              		.loc 1 180 9 is_stmt 1 view .LVU183
+ 652 006c FFF7FEFF 		bl	servo_scan_stop
+ 653              	.LVL44:
+ 181:application/Src/app.c ****     }
+ 654              		.loc 1 181 9 view .LVU184
+ 655 0070 FFF7FEFF 		bl	breath_reset
+ 656              	.LVL45:
+ 657 0074 CEE7     		b	.L45
+ 658              	.L75:
+ 187:application/Src/app.c ****         servo_scan_stop();
+ 659              		.loc 1 187 9 view .LVU185
+ 187:application/Src/app.c ****         servo_scan_stop();
+ 660              		.loc 1 187 11 is_stmt 0 view .LVU186
+ 661 0076 5C4A     		ldr	r2, .L81
+ 662 0078 1379     		ldrb	r3, [r2, #4]	@ zero_extendqisi2
+ 187:application/Src/app.c ****         servo_scan_stop();
+ 663              		.loc 1 187 21 view .LVU187
+ 664 007a 83F00103 		eor	r3, r3, #1
+ 665 007e 1371     		strb	r3, [r2, #4]
+ 188:application/Src/app.c ****         breath_reset();
+ 666              		.loc 1 188 9 is_stmt 1 view .LVU188
+ 667 0080 FFF7FEFF 		bl	servo_scan_stop
+ 668              	.LVL46:
+ 189:application/Src/app.c ****     }
+ 669              		.loc 1 189 9 view .LVU189
+ 670 0084 FFF7FEFF 		bl	breath_reset
+ 671              	.LVL47:
+ 672 0088 CAE7     		b	.L46
+ 673              	.LVL48:
+ 674              	.L76:
+ 200:application/Src/app.c ****                 breath_reset();
+ 675              		.loc 1 200 17 view .LVU190
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 20
+
+
+ 200:application/Src/app.c ****                 breath_reset();
+ 676              		.loc 1 200 41 is_stmt 0 view .LVU191
+ 677 008a 574A     		ldr	r2, .L81
+ 678 008c 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 200:application/Src/app.c ****                 breath_reset();
+ 679              		.loc 1 200 48 view .LVU192
+ 680 008e 0133     		adds	r3, r3, #1
+ 200:application/Src/app.c ****                 breath_reset();
+ 681              		.loc 1 200 28 view .LVU193
+ 682 0090 03F00303 		and	r3, r3, #3
+ 200:application/Src/app.c ****                 breath_reset();
+ 683              		.loc 1 200 26 view .LVU194
+ 684 0094 1370     		strb	r3, [r2]
+ 201:application/Src/app.c ****             }
+ 685              		.loc 1 201 17 is_stmt 1 view .LVU195
+ 686 0096 FFF7FEFF 		bl	breath_reset
+ 687              	.LVL49:
+ 201:application/Src/app.c ****             }
+ 688              		.loc 1 201 17 is_stmt 0 view .LVU196
+ 689 009a D0E7     		b	.L49
+ 690              	.L77:
+ 205:application/Src/app.c ****                 breath_reset();
+ 691              		.loc 1 205 17 is_stmt 1 view .LVU197
+ 205:application/Src/app.c ****                 breath_reset();
+ 692              		.loc 1 205 19 is_stmt 0 view .LVU198
+ 693 009c 524A     		ldr	r2, .L81
+ 694 009e 5378     		ldrb	r3, [r2, #1]	@ zero_extendqisi2
+ 205:application/Src/app.c ****                 breath_reset();
+ 695              		.loc 1 205 24 view .LVU199
+ 696 00a0 83F00103 		eor	r3, r3, #1
+ 697 00a4 5370     		strb	r3, [r2, #1]
+ 206:application/Src/app.c ****             }
+ 698              		.loc 1 206 17 is_stmt 1 view .LVU200
+ 699 00a6 FFF7FEFF 		bl	breath_reset
+ 700              	.LVL50:
+ 701 00aa CBE7     		b	.L47
+ 702              	.LVL51:
+ 703              	.L48:
+ 211:application/Src/app.c ****             {
+ 704              		.loc 1 211 13 view .LVU201
+ 211:application/Src/app.c ****             {
+ 705              		.loc 1 211 16 is_stmt 0 view .LVU202
+ 706 00ac 10F0010F 		tst	r0, #1
+ 707 00b0 08D1     		bne	.L78
+ 708              	.LVL52:
+ 709              	.L50:
+ 216:application/Src/app.c ****             {
+ 710              		.loc 1 216 13 is_stmt 1 view .LVU203
+ 216:application/Src/app.c ****             {
+ 711              		.loc 1 216 16 is_stmt 0 view .LVU204
+ 712 00b2 15F0020F 		tst	r5, #2
+ 713 00b6 C5D0     		beq	.L47
+ 218:application/Src/app.c ****                 else servo_scan_start(1);
+ 714              		.loc 1 218 17 is_stmt 1 view .LVU205
+ 218:application/Src/app.c ****                 else servo_scan_start(1);
+ 715              		.loc 1 218 21 is_stmt 0 view .LVU206
+ 716 00b8 4C4B     		ldr	r3, .L81+4
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 21
+
+
+ 717 00ba 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 218:application/Src/app.c ****                 else servo_scan_start(1);
+ 718              		.loc 1 218 20 view .LVU207
+ 719 00bc 3BB1     		cbz	r3, .L51
+ 218:application/Src/app.c ****                 else servo_scan_start(1);
+ 720              		.loc 1 218 34 is_stmt 1 discriminator 1 view .LVU208
+ 721 00be FFF7FEFF 		bl	servo_scan_stop
+ 722              	.LVL53:
+ 723 00c2 BFE7     		b	.L47
+ 724              	.LVL54:
+ 725              	.L78:
+ 213:application/Src/app.c ****                 servo_step();
+ 726              		.loc 1 213 17 view .LVU209
+ 727 00c4 FFF7FEFF 		bl	servo_scan_stop
+ 728              	.LVL55:
+ 214:application/Src/app.c ****             }
+ 729              		.loc 1 214 17 view .LVU210
+ 730 00c8 FFF7FEFF 		bl	servo_step
+ 731              	.LVL56:
+ 732 00cc F1E7     		b	.L50
+ 733              	.L51:
+ 219:application/Src/app.c ****             }
+ 734              		.loc 1 219 22 view .LVU211
+ 735 00ce 0120     		movs	r0, #1
+ 736 00d0 FFF7FEFF 		bl	servo_scan_start
+ 737              	.LVL57:
+ 738 00d4 B6E7     		b	.L47
+ 739              	.L52:
+ 229:application/Src/app.c ****     {
+ 740              		.loc 1 229 10 view .LVU212
+ 229:application/Src/app.c ****     {
+ 741              		.loc 1 229 13 is_stmt 0 view .LVU213
+ 742 00d6 1BB9     		cbnz	r3, .L54
+ 229:application/Src/app.c ****     {
+ 743              		.loc 1 229 44 discriminator 1 view .LVU214
+ 744 00d8 434B     		ldr	r3, .L81
+ 745 00da 1B79     		ldrb	r3, [r3, #4]	@ zero_extendqisi2
+ 229:application/Src/app.c ****     {
+ 746              		.loc 1 229 39 discriminator 1 view .LVU215
+ 747 00dc 012B     		cmp	r3, #1
+ 748 00de 0FD0     		beq	.L79
+ 749              	.L54:
+ 242:application/Src/app.c ****     {
+ 750              		.loc 1 242 10 is_stmt 1 view .LVU216
+ 242:application/Src/app.c ****     {
+ 751              		.loc 1 242 16 is_stmt 0 view .LVU217
+ 752 00e0 414B     		ldr	r3, .L81
+ 753 00e2 1B79     		ldrb	r3, [r3, #4]	@ zero_extendqisi2
+ 242:application/Src/app.c ****     {
+ 754              		.loc 1 242 13 view .LVU218
+ 755 00e4 002B     		cmp	r3, #0
+ 756 00e6 32D1     		bne	.L56
+ 757              	.LBB4:
+ 244:application/Src/app.c **** 
+ 758              		.loc 1 244 9 is_stmt 1 view .LVU219
+ 244:application/Src/app.c **** 
+ 759              		.loc 1 244 20 is_stmt 0 view .LVU220
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 22
+
+
+ 760 00e8 FFF7FEFF 		bl	input_joy_dir
+ 761              	.LVL58:
+ 246:application/Src/app.c ****         if (d == JOY_X_FWD)
+ 762              		.loc 1 246 9 is_stmt 1 view .LVU221
+ 246:application/Src/app.c ****         if (d == JOY_X_FWD)
+ 763              		.loc 1 246 18 is_stmt 0 view .LVU222
+ 764 00ec 3E4B     		ldr	r3, .L81
+ 765 00ee 0222     		movs	r2, #2
+ 766 00f0 1A70     		strb	r2, [r3]
+ 247:application/Src/app.c ****         {
+ 767              		.loc 1 247 9 is_stmt 1 view .LVU223
+ 768 00f2 0138     		subs	r0, r0, #1
+ 769              	.LVL59:
+ 247:application/Src/app.c ****         {
+ 770              		.loc 1 247 9 is_stmt 0 view .LVU224
+ 771 00f4 0328     		cmp	r0, #3
+ 772 00f6 26D8     		bhi	.L57
+ 773 00f8 DFE800F0 		tbb	[pc, r0]
+ 774              	.L59:
+ 775 00fc 12       		.byte	(.L62-.L59)/2
+ 776 00fd 18       		.byte	(.L61-.L59)/2
+ 777 00fe 1D       		.byte	(.L60-.L59)/2
+ 778 00ff 21       		.byte	(.L58-.L59)/2
+ 779              	.LVL60:
+ 780              		.p2align 1
+ 781              	.L79:
+ 247:application/Src/app.c ****         {
+ 782              		.loc 1 247 9 view .LVU225
+ 783              	.LBE4:
+ 231:application/Src/app.c ****         if (scan_active)
+ 784              		.loc 1 231 9 is_stmt 1 view .LVU226
+ 231:application/Src/app.c ****         if (scan_active)
+ 785              		.loc 1 231 18 is_stmt 0 view .LVU227
+ 786 0100 394B     		ldr	r3, .L81
+ 787 0102 0022     		movs	r2, #0
+ 788 0104 1A70     		strb	r2, [r3]
+ 232:application/Src/app.c ****         {
+ 789              		.loc 1 232 9 is_stmt 1 view .LVU228
+ 232:application/Src/app.c ****         {
+ 790              		.loc 1 232 13 is_stmt 0 view .LVU229
+ 791 0106 394B     		ldr	r3, .L81+4
+ 792 0108 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 232:application/Src/app.c ****         {
+ 793              		.loc 1 232 12 view .LVU230
+ 794 010a 1BB9     		cbnz	r3, .L80
+ 239:application/Src/app.c ****         }
+ 795              		.loc 1 239 13 is_stmt 1 view .LVU231
+ 239:application/Src/app.c ****         }
+ 796              		.loc 1 239 21 is_stmt 0 view .LVU232
+ 797 010c 364B     		ldr	r3, .L81
+ 798 010e 0022     		movs	r2, #0
+ 799 0110 9A71     		strb	r2, [r3, #6]
+ 800 0112 A5E7     		b	.L44
+ 801              	.L80:
+ 234:application/Src/app.c ****             st.mode = MODE_SERVO_SCAN;
+ 802              		.loc 1 234 13 is_stmt 1 view .LVU233
+ 803 0114 FFF7FEFF 		bl	servo_scan_update
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 23
+
+
+ 804              	.LVL61:
+ 235:application/Src/app.c ****         }
+ 805              		.loc 1 235 13 view .LVU234
+ 235:application/Src/app.c ****         }
+ 806              		.loc 1 235 21 is_stmt 0 view .LVU235
+ 807 0118 334B     		ldr	r3, .L81
+ 808 011a 0422     		movs	r2, #4
+ 809 011c 9A71     		strb	r2, [r3, #6]
+ 810 011e 9FE7     		b	.L44
+ 811              	.LVL62:
+ 812              	.L62:
+ 813              	.LBB5:
+ 249:application/Src/app.c ****             st.mode = MODE_BREATHE;
+ 814              		.loc 1 249 13 is_stmt 1 view .LVU236
+ 249:application/Src/app.c ****             st.mode = MODE_BREATHE;
+ 815              		.loc 1 249 20 is_stmt 0 view .LVU237
+ 816 0120 314B     		ldr	r3, .L81
+ 817 0122 0022     		movs	r2, #0
+ 818 0124 5A70     		strb	r2, [r3, #1]
+ 250:application/Src/app.c ****         }
+ 819              		.loc 1 250 13 is_stmt 1 view .LVU238
+ 250:application/Src/app.c ****         }
+ 820              		.loc 1 250 21 is_stmt 0 view .LVU239
+ 821 0126 0122     		movs	r2, #1
+ 822 0128 9A71     		strb	r2, [r3, #6]
+ 823 012a 99E7     		b	.L44
+ 824              	.L61:
+ 254:application/Src/app.c ****             st.mode = MODE_BREATHE;
+ 825              		.loc 1 254 13 is_stmt 1 view .LVU240
+ 254:application/Src/app.c ****             st.mode = MODE_BREATHE;
+ 826              		.loc 1 254 20 is_stmt 0 view .LVU241
+ 827 012c 2E4B     		ldr	r3, .L81
+ 828 012e 0122     		movs	r2, #1
+ 829 0130 5A70     		strb	r2, [r3, #1]
+ 255:application/Src/app.c ****         }
+ 830              		.loc 1 255 13 is_stmt 1 view .LVU242
+ 255:application/Src/app.c ****         }
+ 831              		.loc 1 255 21 is_stmt 0 view .LVU243
+ 832 0132 9A71     		strb	r2, [r3, #6]
+ 833 0134 94E7     		b	.L44
+ 834              	.L60:
+ 259:application/Src/app.c ****         }
+ 835              		.loc 1 259 13 is_stmt 1 view .LVU244
+ 259:application/Src/app.c ****         }
+ 836              		.loc 1 259 21 is_stmt 0 view .LVU245
+ 837 0136 2C4B     		ldr	r3, .L81
+ 838 0138 0222     		movs	r2, #2
+ 839 013a 9A71     		strb	r2, [r3, #6]
+ 840 013c 90E7     		b	.L44
+ 841              	.L58:
+ 263:application/Src/app.c ****         }
+ 842              		.loc 1 263 13 is_stmt 1 view .LVU246
+ 263:application/Src/app.c ****         }
+ 843              		.loc 1 263 21 is_stmt 0 view .LVU247
+ 844 013e 2A4B     		ldr	r3, .L81
+ 845 0140 0322     		movs	r2, #3
+ 846 0142 9A71     		strb	r2, [r3, #6]
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 24
+
+
+ 847 0144 8CE7     		b	.L44
+ 848              	.L57:
+ 267:application/Src/app.c ****         }
+ 849              		.loc 1 267 13 is_stmt 1 view .LVU248
+ 267:application/Src/app.c ****         }
+ 850              		.loc 1 267 21 is_stmt 0 view .LVU249
+ 851 0146 284B     		ldr	r3, .L81
+ 852 0148 0022     		movs	r2, #0
+ 853 014a 9A71     		strb	r2, [r3, #6]
+ 854 014c 88E7     		b	.L44
+ 855              	.LVL63:
+ 856              	.L56:
+ 267:application/Src/app.c ****         }
+ 857              		.loc 1 267 21 view .LVU250
+ 858              	.LBE5:
+ 859              	.LBB6:
+ 272:application/Src/app.c **** 
+ 860              		.loc 1 272 9 is_stmt 1 view .LVU251
+ 272:application/Src/app.c **** 
+ 861              		.loc 1 272 20 is_stmt 0 view .LVU252
+ 862 014e FFF7FEFF 		bl	input_joy_dir
+ 863              	.LVL64:
+ 274:application/Src/app.c ****         if (d == JOY_X_FWD)
+ 864              		.loc 1 274 9 is_stmt 1 view .LVU253
+ 274:application/Src/app.c ****         if (d == JOY_X_FWD)
+ 865              		.loc 1 274 18 is_stmt 0 view .LVU254
+ 866 0152 254B     		ldr	r3, .L81
+ 867 0154 0022     		movs	r2, #0
+ 868 0156 1A70     		strb	r2, [r3]
+ 275:application/Src/app.c ****         {
+ 869              		.loc 1 275 9 is_stmt 1 view .LVU255
+ 870 0158 0138     		subs	r0, r0, #1
+ 871              	.LVL65:
+ 275:application/Src/app.c ****         {
+ 872              		.loc 1 275 9 is_stmt 0 view .LVU256
+ 873 015a 0328     		cmp	r0, #3
+ 874 015c 38D8     		bhi	.L63
+ 875 015e DFE800F0 		tbb	[pc, r0]
+ 876              	.L65:
+ 877 0162 02       		.byte	(.L68-.L65)/2
+ 878 0163 0D       		.byte	(.L67-.L65)/2
+ 879 0164 18       		.byte	(.L66-.L65)/2
+ 880 0165 28       		.byte	(.L64-.L65)/2
+ 881              		.p2align 1
+ 882              	.L68:
+ 277:application/Src/app.c ****             servo_toward(180, dt, 60);
+ 883              		.loc 1 277 13 is_stmt 1 view .LVU257
+ 884 0166 FFF7FEFF 		bl	servo_scan_stop
+ 885              	.LVL66:
+ 278:application/Src/app.c ****             st.mode = MODE_IDLE;
+ 886              		.loc 1 278 13 view .LVU258
+ 887 016a 3C22     		movs	r2, #60
+ 888 016c 2146     		mov	r1, r4
+ 889 016e B420     		movs	r0, #180
+ 890 0170 FFF7FEFF 		bl	servo_toward
+ 891              	.LVL67:
+ 279:application/Src/app.c ****         }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 25
+
+
+ 892              		.loc 1 279 13 view .LVU259
+ 279:application/Src/app.c ****         }
+ 893              		.loc 1 279 21 is_stmt 0 view .LVU260
+ 894 0174 1C4B     		ldr	r3, .L81
+ 895 0176 0022     		movs	r2, #0
+ 896 0178 9A71     		strb	r2, [r3, #6]
+ 897 017a 71E7     		b	.L44
+ 898              	.LVL68:
+ 899              	.L67:
+ 283:application/Src/app.c ****             servo_toward(0, dt, 60);
+ 900              		.loc 1 283 13 is_stmt 1 view .LVU261
+ 901 017c FFF7FEFF 		bl	servo_scan_stop
+ 902              	.LVL69:
+ 284:application/Src/app.c ****             st.mode = MODE_IDLE;
+ 903              		.loc 1 284 13 view .LVU262
+ 904 0180 3C22     		movs	r2, #60
+ 905 0182 2146     		mov	r1, r4
+ 906 0184 0020     		movs	r0, #0
+ 907 0186 FFF7FEFF 		bl	servo_toward
+ 908              	.LVL70:
+ 285:application/Src/app.c ****         }
+ 909              		.loc 1 285 13 view .LVU263
+ 285:application/Src/app.c ****         }
+ 910              		.loc 1 285 21 is_stmt 0 view .LVU264
+ 911 018a 174B     		ldr	r3, .L81
+ 912 018c 0022     		movs	r2, #0
+ 913 018e 9A71     		strb	r2, [r3, #6]
+ 914 0190 66E7     		b	.L44
+ 915              	.LVL71:
+ 916              	.L66:
+ 289:application/Src/app.c ****             servo_scan_update();
+ 917              		.loc 1 289 13 is_stmt 1 view .LVU265
+ 289:application/Src/app.c ****             servo_scan_update();
+ 918              		.loc 1 289 17 is_stmt 0 view .LVU266
+ 919 0192 164B     		ldr	r3, .L81+4
+ 920 0194 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 289:application/Src/app.c ****             servo_scan_update();
+ 921              		.loc 1 289 16 view .LVU267
+ 922 0196 1BB1     		cbz	r3, .L69
+ 289:application/Src/app.c ****             servo_scan_update();
+ 923              		.loc 1 289 46 discriminator 2 view .LVU268
+ 924 0198 154B     		ldr	r3, .L81+8
+ 925 019a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 289:application/Src/app.c ****             servo_scan_update();
+ 926              		.loc 1 289 30 discriminator 2 view .LVU269
+ 927 019c 012B     		cmp	r3, #1
+ 928 019e 02D0     		beq	.L70
+ 929              	.L69:
+ 289:application/Src/app.c ****             servo_scan_update();
+ 930              		.loc 1 289 53 is_stmt 1 discriminator 3 view .LVU270
+ 931 01a0 0120     		movs	r0, #1
+ 932              	.LVL72:
+ 289:application/Src/app.c ****             servo_scan_update();
+ 933              		.loc 1 289 53 is_stmt 0 discriminator 3 view .LVU271
+ 934 01a2 FFF7FEFF 		bl	servo_scan_start
+ 935              	.LVL73:
+ 936              	.L70:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 26
+
+
+ 290:application/Src/app.c ****             st.mode = MODE_SERVO_SCAN;
+ 937              		.loc 1 290 13 is_stmt 1 view .LVU272
+ 938 01a6 FFF7FEFF 		bl	servo_scan_update
+ 939              	.LVL74:
+ 291:application/Src/app.c ****         }
+ 940              		.loc 1 291 13 view .LVU273
+ 291:application/Src/app.c ****         }
+ 941              		.loc 1 291 21 is_stmt 0 view .LVU274
+ 942 01aa 0F4B     		ldr	r3, .L81
+ 943 01ac 0422     		movs	r2, #4
+ 944 01ae 9A71     		strb	r2, [r3, #6]
+ 945 01b0 56E7     		b	.L44
+ 946              	.LVL75:
+ 947              	.L64:
+ 295:application/Src/app.c ****             servo_scan_update();
+ 948              		.loc 1 295 13 is_stmt 1 view .LVU275
+ 295:application/Src/app.c ****             servo_scan_update();
+ 949              		.loc 1 295 17 is_stmt 0 view .LVU276
+ 950 01b2 0E4B     		ldr	r3, .L81+4
+ 951 01b4 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 295:application/Src/app.c ****             servo_scan_update();
+ 952              		.loc 1 295 16 view .LVU277
+ 953 01b6 13B1     		cbz	r3, .L71
+ 295:application/Src/app.c ****             servo_scan_update();
+ 954              		.loc 1 295 46 discriminator 2 view .LVU278
+ 955 01b8 0D4B     		ldr	r3, .L81+8
+ 956 01ba 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 295:application/Src/app.c ****             servo_scan_update();
+ 957              		.loc 1 295 30 discriminator 2 view .LVU279
+ 958 01bc 13B1     		cbz	r3, .L72
+ 959              	.L71:
+ 295:application/Src/app.c ****             servo_scan_update();
+ 960              		.loc 1 295 53 is_stmt 1 discriminator 3 view .LVU280
+ 961 01be 0020     		movs	r0, #0
+ 962              	.LVL76:
+ 295:application/Src/app.c ****             servo_scan_update();
+ 963              		.loc 1 295 53 is_stmt 0 discriminator 3 view .LVU281
+ 964 01c0 FFF7FEFF 		bl	servo_scan_start
+ 965              	.LVL77:
+ 966              	.L72:
+ 296:application/Src/app.c ****             st.mode = MODE_SERVO_SCAN;
+ 967              		.loc 1 296 13 is_stmt 1 view .LVU282
+ 968 01c4 FFF7FEFF 		bl	servo_scan_update
+ 969              	.LVL78:
+ 297:application/Src/app.c ****         }
+ 970              		.loc 1 297 13 view .LVU283
+ 297:application/Src/app.c ****         }
+ 971              		.loc 1 297 21 is_stmt 0 view .LVU284
+ 972 01c8 074B     		ldr	r3, .L81
+ 973 01ca 0422     		movs	r2, #4
+ 974 01cc 9A71     		strb	r2, [r3, #6]
+ 975 01ce 47E7     		b	.L44
+ 976              	.LVL79:
+ 977              	.L63:
+ 301:application/Src/app.c ****             servo_toward(90, dt, 120);
+ 978              		.loc 1 301 13 is_stmt 1 view .LVU285
+ 979 01d0 FFF7FEFF 		bl	servo_scan_stop
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 27
+
+
+ 980              	.LVL80:
+ 302:application/Src/app.c ****             st.mode = MODE_IDLE;
+ 981              		.loc 1 302 13 view .LVU286
+ 982 01d4 7822     		movs	r2, #120
+ 983 01d6 2146     		mov	r1, r4
+ 984 01d8 5A20     		movs	r0, #90
+ 985 01da FFF7FEFF 		bl	servo_toward
+ 986              	.LVL81:
+ 303:application/Src/app.c ****         }
+ 987              		.loc 1 303 13 view .LVU287
+ 303:application/Src/app.c ****         }
+ 988              		.loc 1 303 21 is_stmt 0 view .LVU288
+ 989 01de 024B     		ldr	r3, .L81
+ 990 01e0 0022     		movs	r2, #0
+ 991 01e2 9A71     		strb	r2, [r3, #6]
+ 992              	.LBE6:
+ 306:application/Src/app.c **** 
+ 993              		.loc 1 306 1 view .LVU289
+ 994 01e4 3CE7     		b	.L44
+ 995              	.L82:
+ 996 01e6 00BF     		.align	2
+ 997              	.L81:
+ 998 01e8 00000000 		.word	st
+ 999 01ec 00000000 		.word	scan_active
+ 1000 01f0 00000000 		.word	scan_forward
+ 1001              		.cfi_endproc
+ 1002              	.LFE75:
+ 1004              		.section	.text.breath_update,"ax",%progbits
+ 1005              		.align	1
+ 1006              		.syntax unified
+ 1007              		.thumb
+ 1008              		.thumb_func
+ 1010              	breath_update:
+ 1011              	.LVL82:
+ 1012              	.LFB69:
+  41:application/Src/app.c ****     uint8_t i;
+ 1013              		.loc 1 41 1 is_stmt 1 view -0
+ 1014              		.cfi_startproc
+ 1015              		@ args = 0, pretend = 0, frame = 0
+ 1016              		@ frame_needed = 0, uses_anonymous_args = 0
+  41:application/Src/app.c ****     uint8_t i;
+ 1017              		.loc 1 41 1 is_stmt 0 view .LVU291
+ 1018 0000 10B5     		push	{r4, lr}
+ 1019              	.LCFI4:
+ 1020              		.cfi_def_cfa_offset 8
+ 1021              		.cfi_offset 4, -8
+ 1022              		.cfi_offset 14, -4
+  42:application/Src/app.c **** 
+ 1023              		.loc 1 42 5 is_stmt 1 view .LVU292
+  44:application/Src/app.c ****     {
+ 1024              		.loc 1 44 5 view .LVU293
+  44:application/Src/app.c ****     {
+ 1025              		.loc 1 44 11 is_stmt 0 view .LVU294
+ 1026 0002 6F4B     		ldr	r3, .L117
+ 1027 0004 9B79     		ldrb	r3, [r3, #6]	@ zero_extendqisi2
+  44:application/Src/app.c ****     {
+ 1028              		.loc 1 44 8 view .LVU295
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 28
+
+
+ 1029 0006 012B     		cmp	r3, #1
+ 1030 0008 07D0     		beq	.L112
+ 1031              	.L84:
+  83:application/Src/app.c ****     {
+ 1032              		.loc 1 83 10 is_stmt 1 view .LVU296
+  83:application/Src/app.c ****     {
+ 1033              		.loc 1 83 13 is_stmt 0 view .LVU297
+ 1034 000a 022B     		cmp	r3, #2
+ 1035 000c 00F08E80 		beq	.L113
+  92:application/Src/app.c ****     {
+ 1036              		.loc 1 92 10 is_stmt 1 view .LVU298
+  92:application/Src/app.c ****     {
+ 1037              		.loc 1 92 13 is_stmt 0 view .LVU299
+ 1038 0010 032B     		cmp	r3, #3
+ 1039 0012 00F0A780 		beq	.L114
+ 103:application/Src/app.c ****         br_started = 0;
+ 1040              		.loc 1 103 16 view .LVU300
+ 1041 0016 0023     		movs	r3, #0
+ 1042 0018 CBE0     		b	.L103
+ 1043              	.L112:
+  44:application/Src/app.c ****     {
+ 1044              		.loc 1 44 38 discriminator 1 view .LVU301
+ 1045 001a 694A     		ldr	r2, .L117
+ 1046 001c 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
+  44:application/Src/app.c ****     {
+ 1047              		.loc 1 44 33 discriminator 1 view .LVU302
+ 1048 001e 002A     		cmp	r2, #0
+ 1049 0020 F3D0     		beq	.L84
+  44:application/Src/app.c ****     {
+ 1050              		.loc 1 44 50 discriminator 2 view .LVU303
+ 1051 0022 032A     		cmp	r2, #3
+ 1052 0024 F1D8     		bhi	.L84
+ 1053              	.LBB7:
+  46:application/Src/app.c **** 
+ 1054              		.loc 1 46 9 is_stmt 1 view .LVU304
+  46:application/Src/app.c **** 
+ 1055              		.loc 1 46 45 is_stmt 0 view .LVU305
+ 1056 0026 02F1FF3C 		add	ip, r2, #-1
+  46:application/Src/app.c **** 
+ 1057              		.loc 1 46 18 view .LVU306
+ 1058 002a 4FF4FA73 		mov	r3, #500
+ 1059 002e 03FA0CF1 		lsl	r1, r3, ip
+ 1060              	.LVL83:
+  48:application/Src/app.c ****         {
+ 1061              		.loc 1 48 9 is_stmt 1 view .LVU307
+  48:application/Src/app.c ****         {
+ 1062              		.loc 1 48 13 is_stmt 0 view .LVU308
+ 1063 0032 644B     		ldr	r3, .L117+4
+ 1064 0034 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  48:application/Src/app.c ****         {
+ 1065              		.loc 1 48 12 view .LVU309
+ 1066 0036 2BB1     		cbz	r3, .L85
+  48:application/Src/app.c ****         {
+ 1067              		.loc 1 48 45 discriminator 1 view .LVU310
+ 1068 0038 614B     		ldr	r3, .L117
+ 1069 003a 5C78     		ldrb	r4, [r3, #1]	@ zero_extendqisi2
+  48:application/Src/app.c ****         {
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 29
+
+
+ 1070              		.loc 1 48 40 discriminator 1 view .LVU311
+ 1071 003c 624B     		ldr	r3, .L117+8
+ 1072 003e 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  48:application/Src/app.c ****         {
+ 1073              		.loc 1 48 25 discriminator 1 view .LVU312
+ 1074 0040 9C42     		cmp	r4, r3
+ 1075 0042 35D0     		beq	.L115
+ 1076              	.L85:
+  50:application/Src/app.c ****             br_elapsed = 0;
+ 1077              		.loc 1 50 13 is_stmt 1 view .LVU313
+  50:application/Src/app.c ****             br_elapsed = 0;
+ 1078              		.loc 1 50 24 is_stmt 0 view .LVU314
+ 1079 0044 5F4B     		ldr	r3, .L117+4
+ 1080 0046 0124     		movs	r4, #1
+ 1081 0048 1C70     		strb	r4, [r3]
+  51:application/Src/app.c ****             br_slot = 0;
+ 1082              		.loc 1 51 13 is_stmt 1 view .LVU315
+  51:application/Src/app.c ****             br_slot = 0;
+ 1083              		.loc 1 51 24 is_stmt 0 view .LVU316
+ 1084 004a 0023     		movs	r3, #0
+ 1085 004c 5F4C     		ldr	r4, .L117+12
+ 1086 004e 2360     		str	r3, [r4]
+  52:application/Src/app.c ****             br_last_dir = st.dir;
+ 1087              		.loc 1 52 13 is_stmt 1 view .LVU317
+  52:application/Src/app.c ****             br_last_dir = st.dir;
+ 1088              		.loc 1 52 21 is_stmt 0 view .LVU318
+ 1089 0050 5F4C     		ldr	r4, .L117+16
+ 1090 0052 2370     		strb	r3, [r4]
+  53:application/Src/app.c ****             br_last_level = st.level;
+ 1091              		.loc 1 53 13 is_stmt 1 view .LVU319
+  53:application/Src/app.c ****             br_last_level = st.level;
+ 1092              		.loc 1 53 29 is_stmt 0 view .LVU320
+ 1093 0054 5A4B     		ldr	r3, .L117
+ 1094 0056 93F801C0 		ldrb	ip, [r3, #1]	@ zero_extendqisi2
+  53:application/Src/app.c ****             br_last_level = st.level;
+ 1095              		.loc 1 53 25 view .LVU321
+ 1096 005a 5B4B     		ldr	r3, .L117+8
+ 1097 005c 83F800C0 		strb	ip, [r3]
+  54:application/Src/app.c ****         }
+ 1098              		.loc 1 54 13 is_stmt 1 view .LVU322
+  54:application/Src/app.c ****         }
+ 1099              		.loc 1 54 27 is_stmt 0 view .LVU323
+ 1100 0060 5C4B     		ldr	r3, .L117+20
+ 1101 0062 1A70     		strb	r2, [r3]
+ 1102              	.L86:
+  57:application/Src/app.c ****         while (br_elapsed >= period)
+ 1103              		.loc 1 57 9 is_stmt 1 view .LVU324
+  57:application/Src/app.c ****         while (br_elapsed >= period)
+ 1104              		.loc 1 57 20 is_stmt 0 view .LVU325
+ 1105 0064 594A     		ldr	r2, .L117+12
+ 1106 0066 1368     		ldr	r3, [r2]
+ 1107 0068 0344     		add	r3, r3, r0
+ 1108 006a 1360     		str	r3, [r2]
+  58:application/Src/app.c ****         {
+ 1109              		.loc 1 58 9 is_stmt 1 view .LVU326
+ 1110              	.LVL84:
+ 1111              	.L88:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 30
+
+
+  58:application/Src/app.c ****         {
+ 1112              		.loc 1 58 27 view .LVU327
+ 1113 006c 574A     		ldr	r2, .L117+12
+ 1114 006e 1368     		ldr	r3, [r2]
+ 1115 0070 8B42     		cmp	r3, r1
+ 1116 0072 2FD3     		bcc	.L116
+  60:application/Src/app.c ****             br_slot++;
+ 1117              		.loc 1 60 13 view .LVU328
+  60:application/Src/app.c ****             br_slot++;
+ 1118              		.loc 1 60 24 is_stmt 0 view .LVU329
+ 1119 0074 5B1A     		subs	r3, r3, r1
+ 1120 0076 554A     		ldr	r2, .L117+12
+ 1121 0078 1360     		str	r3, [r2]
+  61:application/Src/app.c ****             if (br_slot >= 4)                 /* 4 只灯各呼吸一次 = 1 个循环 */
+ 1122              		.loc 1 61 13 is_stmt 1 view .LVU330
+  61:application/Src/app.c ****             if (br_slot >= 4)                 /* 4 只灯各呼吸一次 = 1 个循环 */
+ 1123              		.loc 1 61 20 is_stmt 0 view .LVU331
+ 1124 007a 554A     		ldr	r2, .L117+16
+ 1125 007c 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 1126 007e 0133     		adds	r3, r3, #1
+ 1127 0080 DBB2     		uxtb	r3, r3
+ 1128 0082 1370     		strb	r3, [r2]
+  62:application/Src/app.c ****             {
+ 1129              		.loc 1 62 13 is_stmt 1 view .LVU332
+  62:application/Src/app.c ****             {
+ 1130              		.loc 1 62 16 is_stmt 0 view .LVU333
+ 1131 0084 032B     		cmp	r3, #3
+ 1132 0086 F1D9     		bls	.L88
+  64:application/Src/app.c ****                 if (st.dir == 0)
+ 1133              		.loc 1 64 17 is_stmt 1 view .LVU334
+  64:application/Src/app.c ****                 if (st.dir == 0)
+ 1134              		.loc 1 64 25 is_stmt 0 view .LVU335
+ 1135 0088 1346     		mov	r3, r2
+ 1136 008a 0022     		movs	r2, #0
+ 1137 008c 1A70     		strb	r2, [r3]
+  65:application/Src/app.c ****                     st.count = (uint8_t)((st.count + 1u) % 10u);
+ 1138              		.loc 1 65 17 is_stmt 1 view .LVU336
+  65:application/Src/app.c ****                     st.count = (uint8_t)((st.count + 1u) % 10u);
+ 1139              		.loc 1 65 23 is_stmt 0 view .LVU337
+ 1140 008e 4C4B     		ldr	r3, .L117
+ 1141 0090 5B78     		ldrb	r3, [r3, #1]	@ zero_extendqisi2
+  65:application/Src/app.c ****                     st.count = (uint8_t)((st.count + 1u) % 10u);
+ 1142              		.loc 1 65 20 view .LVU338
+ 1143 0092 93B9     		cbnz	r3, .L89
+  66:application/Src/app.c ****                 else
+ 1144              		.loc 1 66 21 is_stmt 1 view .LVU339
+  66:application/Src/app.c ****                 else
+ 1145              		.loc 1 66 45 is_stmt 0 view .LVU340
+ 1146 0094 4A48     		ldr	r0, .L117
+ 1147 0096 8278     		ldrb	r2, [r0, #2]	@ zero_extendqisi2
+  66:application/Src/app.c ****                 else
+ 1148              		.loc 1 66 52 view .LVU341
+ 1149 0098 0132     		adds	r2, r2, #1
+  66:application/Src/app.c ****                 else
+ 1150              		.loc 1 66 58 view .LVU342
+ 1151 009a A3F13333 		sub	r3, r3, #858993459
+ 1152 009e A3FB0243 		umull	r4, r3, r3, r2
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 31
+
+
+ 1153 00a2 DB08     		lsrs	r3, r3, #3
+ 1154 00a4 03EB8303 		add	r3, r3, r3, lsl #2
+ 1155 00a8 A2EB4303 		sub	r3, r2, r3, lsl #1
+  66:application/Src/app.c ****                 else
+ 1156              		.loc 1 66 30 view .LVU343
+ 1157 00ac 8370     		strb	r3, [r0, #2]
+ 1158 00ae DDE7     		b	.L88
+ 1159              	.LVL85:
+ 1160              	.L115:
+  48:application/Src/app.c ****         {
+ 1161              		.loc 1 48 67 discriminator 2 view .LVU344
+ 1162 00b0 484B     		ldr	r3, .L117+20
+ 1163 00b2 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  48:application/Src/app.c ****         {
+ 1164              		.loc 1 48 50 discriminator 2 view .LVU345
+ 1165 00b4 9A42     		cmp	r2, r3
+ 1166 00b6 C5D1     		bne	.L85
+ 1167 00b8 D4E7     		b	.L86
+ 1168              	.LVL86:
+ 1169              	.L89:
+  68:application/Src/app.c ****             }
+ 1170              		.loc 1 68 21 is_stmt 1 view .LVU346
+  68:application/Src/app.c ****             }
+ 1171              		.loc 1 68 45 is_stmt 0 view .LVU347
+ 1172 00ba 4148     		ldr	r0, .L117
+ 1173 00bc 8278     		ldrb	r2, [r0, #2]	@ zero_extendqisi2
+  68:application/Src/app.c ****             }
+ 1174              		.loc 1 68 52 view .LVU348
+ 1175 00be 0932     		adds	r2, r2, #9
+  68:application/Src/app.c ****             }
+ 1176              		.loc 1 68 58 view .LVU349
+ 1177 00c0 454B     		ldr	r3, .L117+24
+ 1178 00c2 A3FB0243 		umull	r4, r3, r3, r2
+ 1179 00c6 DB08     		lsrs	r3, r3, #3
+ 1180 00c8 03EB8303 		add	r3, r3, r3, lsl #2
+ 1181 00cc A2EB4303 		sub	r3, r2, r3, lsl #1
+  68:application/Src/app.c ****             }
+ 1182              		.loc 1 68 30 view .LVU350
+ 1183 00d0 8370     		strb	r3, [r0, #2]
+ 1184 00d2 CBE7     		b	.L88
+ 1185              	.L116:
+  72:application/Src/app.c ****         {
+ 1186              		.loc 1 72 16 view .LVU351
+ 1187 00d4 0022     		movs	r2, #0
+ 1188 00d6 07E0     		b	.L92
+ 1189              	.LVL87:
+ 1190              	.L93:
+  72:application/Src/app.c ****         {
+ 1191              		.loc 1 72 33 is_stmt 1 discriminator 3 view .LVU352
+  72:application/Src/app.c ****         {
+ 1192              		.loc 1 72 44 is_stmt 0 discriminator 3 view .LVU353
+ 1193 00d8 3948     		ldr	r0, .L117
+ 1194 00da 1044     		add	r0, r0, r2
+ 1195 00dc 4FF0000C 		mov	ip, #0
+ 1196 00e0 80F807C0 		strb	ip, [r0, #7]
+  72:application/Src/app.c ****         {
+ 1197              		.loc 1 72 29 is_stmt 1 discriminator 3 view .LVU354
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 32
+
+
+ 1198 00e4 0132     		adds	r2, r2, #1
+ 1199              	.LVL88:
+  72:application/Src/app.c ****         {
+ 1200              		.loc 1 72 29 is_stmt 0 discriminator 3 view .LVU355
+ 1201 00e6 D2B2     		uxtb	r2, r2
+ 1202              	.LVL89:
+ 1203              	.L92:
+  72:application/Src/app.c ****         {
+ 1204              		.loc 1 72 23 is_stmt 1 discriminator 1 view .LVU356
+ 1205 00e8 032A     		cmp	r2, #3
+ 1206 00ea F5D9     		bls	.L93
+ 1207              	.LBB8:
+  74:application/Src/app.c ****             uint32_t half = period / 2u;
+ 1208              		.loc 1 74 13 view .LVU357
+  74:application/Src/app.c ****             uint32_t half = period / 2u;
+ 1209              		.loc 1 74 28 is_stmt 0 view .LVU358
+ 1210 00ec 344A     		ldr	r2, .L117
+ 1211              	.LVL90:
+  74:application/Src/app.c ****             uint32_t half = period / 2u;
+ 1212              		.loc 1 74 28 view .LVU359
+ 1213 00ee 5278     		ldrb	r2, [r2, #1]	@ zero_extendqisi2
+  74:application/Src/app.c ****             uint32_t half = period / 2u;
+ 1214              		.loc 1 74 21 view .LVU360
+ 1215 00f0 9AB1     		cbz	r2, .L94
+  74:application/Src/app.c ****             uint32_t half = period / 2u;
+ 1216              		.loc 1 74 51 discriminator 1 view .LVU361
+ 1217 00f2 374A     		ldr	r2, .L117+16
+ 1218 00f4 1078     		ldrb	r0, [r2]	@ zero_extendqisi2
+  74:application/Src/app.c ****             uint32_t half = period / 2u;
+ 1219              		.loc 1 74 21 discriminator 1 view .LVU362
+ 1220 00f6 C0F10300 		rsb	r0, r0, #3
+ 1221 00fa C0B2     		uxtb	r0, r0
+ 1222              	.L95:
+ 1223              	.LVL91:
+  75:application/Src/app.c ****             uint32_t d = (br_elapsed < half)
+ 1224              		.loc 1 75 13 is_stmt 1 view .LVU363
+  75:application/Src/app.c ****             uint32_t d = (br_elapsed < half)
+ 1225              		.loc 1 75 22 is_stmt 0 view .LVU364
+ 1226 00fc 4A08     		lsrs	r2, r1, #1
+ 1227              	.LVL92:
+  76:application/Src/app.c ****                        ? (br_elapsed * 255u / half)
+ 1228              		.loc 1 76 13 is_stmt 1 view .LVU365
+  78:application/Src/app.c ****             if (d > 255u) d = 255u;
+ 1229              		.loc 1 78 24 is_stmt 0 view .LVU366
+ 1230 00fe B3EB510F 		cmp	r3, r1, lsr #1
+ 1231 0102 0DD2     		bcs	.L96
+  77:application/Src/app.c ****                        : ((period - br_elapsed) * 255u / half);
+ 1232              		.loc 1 77 38 view .LVU367
+ 1233 0104 C3EB0323 		rsb	r3, r3, r3, lsl #8
+  78:application/Src/app.c ****             if (d > 255u) d = 255u;
+ 1234              		.loc 1 78 24 discriminator 1 view .LVU368
+ 1235 0108 B3FBF2F3 		udiv	r3, r3, r2
+ 1236              	.L97:
+ 1237              	.LVL93:
+  79:application/Src/app.c ****             st.duty[g] = (uint8_t)d;
+ 1238              		.loc 1 79 13 is_stmt 1 view .LVU369
+  79:application/Src/app.c ****             st.duty[g] = (uint8_t)d;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 33
+
+
+ 1239              		.loc 1 79 16 is_stmt 0 view .LVU370
+ 1240 010c FF2B     		cmp	r3, #255
+ 1241 010e 00D9     		bls	.L98
+  79:application/Src/app.c ****             st.duty[g] = (uint8_t)d;
+ 1242              		.loc 1 79 29 discriminator 1 view .LVU371
+ 1243 0110 FF23     		movs	r3, #255
+ 1244              	.LVL94:
+ 1245              	.L98:
+  80:application/Src/app.c ****         }
+ 1246              		.loc 1 80 13 is_stmt 1 view .LVU372
+  80:application/Src/app.c ****         }
+ 1247              		.loc 1 80 24 is_stmt 0 view .LVU373
+ 1248 0112 2B4A     		ldr	r2, .L117
+ 1249              	.LVL95:
+  80:application/Src/app.c ****         }
+ 1250              		.loc 1 80 24 view .LVU374
+ 1251 0114 0244     		add	r2, r2, r0
+ 1252 0116 D371     		strb	r3, [r2, #7]
+ 1253              	.LBE8:
+ 1254              	.LBE7:
+  45:application/Src/app.c ****         uint32_t period = 500u << (st.level - 1);   /* 1档0.5s 2档1s 3档2s */
+ 1255              		.loc 1 45 5 view .LVU375
+ 1256 0118 50E0     		b	.L83
+ 1257              	.LVL96:
+ 1258              	.L94:
+ 1259              	.LBB10:
+ 1260              	.LBB9:
+  74:application/Src/app.c ****             uint32_t half = period / 2u;
+ 1261              		.loc 1 74 21 discriminator 2 view .LVU376
+ 1262 011a 2D4A     		ldr	r2, .L117+16
+ 1263 011c 1078     		ldrb	r0, [r2]	@ zero_extendqisi2
+ 1264 011e EDE7     		b	.L95
+ 1265              	.LVL97:
+ 1266              	.L96:
+  78:application/Src/app.c ****             if (d > 255u) d = 255u;
+ 1267              		.loc 1 78 35 discriminator 2 view .LVU377
+ 1268 0120 CB1A     		subs	r3, r1, r3
+  78:application/Src/app.c ****             if (d > 255u) d = 255u;
+ 1269              		.loc 1 78 49 discriminator 2 view .LVU378
+ 1270 0122 C3EB0323 		rsb	r3, r3, r3, lsl #8
+  78:application/Src/app.c ****             if (d > 255u) d = 255u;
+ 1271              		.loc 1 78 24 discriminator 2 view .LVU379
+ 1272 0126 B3FBF2F3 		udiv	r3, r3, r2
+ 1273 012a EFE7     		b	.L97
+ 1274              	.LVL98:
+ 1275              	.L113:
+  78:application/Src/app.c ****             if (d > 255u) d = 255u;
+ 1276              		.loc 1 78 24 discriminator 2 view .LVU380
+ 1277              	.LBE9:
+ 1278              	.LBE10:
+ 1279              	.LBB11:
+  85:application/Src/app.c ****         st.duty[0] = on ? 255u : 0u;
+ 1280              		.loc 1 85 9 is_stmt 1 view .LVU381
+  85:application/Src/app.c ****         st.duty[0] = on ? 255u : 0u;
+ 1281              		.loc 1 85 24 is_stmt 0 view .LVU382
+ 1282 012c FFF7FEFF 		bl	HAL_GetTick
+ 1283              	.LVL99:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 34
+
+
+  85:application/Src/app.c ****         st.duty[0] = on ? 255u : 0u;
+ 1284              		.loc 1 85 38 discriminator 1 view .LVU383
+ 1285 0130 2A4B     		ldr	r3, .L117+28
+ 1286 0132 A3FB0023 		umull	r2, r3, r3, r0
+ 1287 0136 9B09     		lsrs	r3, r3, #6
+ 1288 0138 4FF47A72 		mov	r2, #1000
+ 1289 013c 02FB1303 		mls	r3, r2, r3, r0
+  85:application/Src/app.c ****         st.duty[0] = on ? 255u : 0u;
+ 1290              		.loc 1 85 17 discriminator 1 view .LVU384
+ 1291 0140 B3F5FA7F 		cmp	r3, #500
+ 1292 0144 0AD2     		bcs	.L101
+ 1293              	.LVL100:
+  86:application/Src/app.c ****         st.duty[1] = on ? 255u : 0u;
+ 1294              		.loc 1 86 9 is_stmt 1 view .LVU385
+  86:application/Src/app.c ****         st.duty[1] = on ? 255u : 0u;
+ 1295              		.loc 1 86 20 is_stmt 0 discriminator 4 view .LVU386
+ 1296 0146 FF23     		movs	r3, #255
+ 1297 0148 1D4A     		ldr	r2, .L117
+ 1298 014a D371     		strb	r3, [r2, #7]
+  87:application/Src/app.c ****         st.duty[2] = 0;
+ 1299              		.loc 1 87 9 is_stmt 1 view .LVU387
+ 1300              	.LVL101:
+ 1301              	.L102:
+  87:application/Src/app.c ****         st.duty[2] = 0;
+ 1302              		.loc 1 87 20 is_stmt 0 discriminator 4 view .LVU388
+ 1303 014c 1C4A     		ldr	r2, .L117
+ 1304 014e 1372     		strb	r3, [r2, #8]
+  88:application/Src/app.c ****         st.duty[3] = 0;
+ 1305              		.loc 1 88 9 is_stmt 1 view .LVU389
+  88:application/Src/app.c ****         st.duty[3] = 0;
+ 1306              		.loc 1 88 20 is_stmt 0 view .LVU390
+ 1307 0150 0023     		movs	r3, #0
+ 1308 0152 5372     		strb	r3, [r2, #9]
+  89:application/Src/app.c ****         br_started = 0;
+ 1309              		.loc 1 89 9 is_stmt 1 view .LVU391
+  89:application/Src/app.c ****         br_started = 0;
+ 1310              		.loc 1 89 20 is_stmt 0 view .LVU392
+ 1311 0154 9372     		strb	r3, [r2, #10]
+  90:application/Src/app.c ****     }
+ 1312              		.loc 1 90 9 is_stmt 1 view .LVU393
+  90:application/Src/app.c ****     }
+ 1313              		.loc 1 90 20 is_stmt 0 view .LVU394
+ 1314 0156 1B4A     		ldr	r2, .L117+4
+ 1315 0158 1370     		strb	r3, [r2]
+ 1316              	.LBE11:
+ 1317 015a 2FE0     		b	.L83
+ 1318              	.L101:
+ 1319              	.LVL102:
+ 1320              	.LBB12:
+  86:application/Src/app.c ****         st.duty[1] = on ? 255u : 0u;
+ 1321              		.loc 1 86 9 is_stmt 1 view .LVU395
+  86:application/Src/app.c ****         st.duty[1] = on ? 255u : 0u;
+ 1322              		.loc 1 86 20 is_stmt 0 discriminator 4 view .LVU396
+ 1323 015c 0023     		movs	r3, #0
+ 1324 015e 184A     		ldr	r2, .L117
+ 1325 0160 D371     		strb	r3, [r2, #7]
+  87:application/Src/app.c ****         st.duty[2] = 0;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 35
+
+
+ 1326              		.loc 1 87 9 is_stmt 1 view .LVU397
+ 1327 0162 F3E7     		b	.L102
+ 1328              	.LVL103:
+ 1329              	.L114:
+  87:application/Src/app.c ****         st.duty[2] = 0;
+ 1330              		.loc 1 87 9 is_stmt 0 view .LVU398
+ 1331              	.LBE12:
+ 1332              	.LBB13:
+  94:application/Src/app.c ****         st.duty[0] = 0;
+ 1333              		.loc 1 94 9 is_stmt 1 view .LVU399
+  94:application/Src/app.c ****         st.duty[0] = 0;
+ 1334              		.loc 1 94 24 is_stmt 0 view .LVU400
+ 1335 0164 FFF7FEFF 		bl	HAL_GetTick
+ 1336              	.LVL104:
+  94:application/Src/app.c ****         st.duty[0] = 0;
+ 1337              		.loc 1 94 38 discriminator 1 view .LVU401
+ 1338 0168 1C4B     		ldr	r3, .L117+28
+ 1339 016a A3FB0023 		umull	r2, r3, r3, r0
+ 1340 016e 9B09     		lsrs	r3, r3, #6
+ 1341 0170 4FF47A72 		mov	r2, #1000
+ 1342 0174 02FB1303 		mls	r3, r2, r3, r0
+  94:application/Src/app.c ****         st.duty[0] = 0;
+ 1343              		.loc 1 94 17 discriminator 1 view .LVU402
+ 1344 0178 B3F5FA7F 		cmp	r3, #500
+ 1345 017c 0DD2     		bcs	.L110
+ 1346 017e 0123     		movs	r3, #1
+ 1347              	.L104:
+ 1348              	.LVL105:
+  95:application/Src/app.c ****         st.duty[1] = 0;
+ 1349              		.loc 1 95 9 is_stmt 1 view .LVU403
+  95:application/Src/app.c ****         st.duty[1] = 0;
+ 1350              		.loc 1 95 20 is_stmt 0 view .LVU404
+ 1351 0180 0F4A     		ldr	r2, .L117
+ 1352 0182 0021     		movs	r1, #0
+ 1353 0184 D171     		strb	r1, [r2, #7]
+  96:application/Src/app.c ****         st.duty[2] = on ? 255u : 0u;
+ 1354              		.loc 1 96 9 is_stmt 1 view .LVU405
+  96:application/Src/app.c ****         st.duty[2] = on ? 255u : 0u;
+ 1355              		.loc 1 96 20 is_stmt 0 view .LVU406
+ 1356 0186 1172     		strb	r1, [r2, #8]
+  97:application/Src/app.c ****         st.duty[3] = on ? 255u : 0u;
+ 1357              		.loc 1 97 9 is_stmt 1 view .LVU407
+  97:application/Src/app.c ****         st.duty[3] = on ? 255u : 0u;
+ 1358              		.loc 1 97 20 is_stmt 0 view .LVU408
+ 1359 0188 4BB1     		cbz	r3, .L105
+  97:application/Src/app.c ****         st.duty[3] = on ? 255u : 0u;
+ 1360              		.loc 1 97 20 discriminator 4 view .LVU409
+ 1361 018a FF23     		movs	r3, #255
+ 1362              	.LVL106:
+  97:application/Src/app.c ****         st.duty[3] = on ? 255u : 0u;
+ 1363              		.loc 1 97 20 discriminator 4 view .LVU410
+ 1364 018c 5372     		strb	r3, [r2, #9]
+  98:application/Src/app.c ****         br_started = 0;
+ 1365              		.loc 1 98 9 is_stmt 1 view .LVU411
+ 1366              	.L106:
+  98:application/Src/app.c ****         br_started = 0;
+ 1367              		.loc 1 98 20 is_stmt 0 discriminator 4 view .LVU412
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 36
+
+
+ 1368 018e 0C4A     		ldr	r2, .L117
+ 1369 0190 9372     		strb	r3, [r2, #10]
+  99:application/Src/app.c ****     }
+ 1370              		.loc 1 99 9 is_stmt 1 view .LVU413
+  99:application/Src/app.c ****     }
+ 1371              		.loc 1 99 20 is_stmt 0 view .LVU414
+ 1372 0192 0C4B     		ldr	r3, .L117+4
+ 1373 0194 0022     		movs	r2, #0
+ 1374 0196 1A70     		strb	r2, [r3]
+ 1375              	.LBE13:
+ 1376 0198 10E0     		b	.L83
+ 1377              	.LVL107:
+ 1378              	.L110:
+ 1379              	.LBB14:
+  94:application/Src/app.c ****         st.duty[0] = 0;
+ 1380              		.loc 1 94 17 discriminator 2 view .LVU415
+ 1381 019a 0023     		movs	r3, #0
+ 1382 019c F0E7     		b	.L104
+ 1383              	.LVL108:
+ 1384              	.L105:
+  97:application/Src/app.c ****         st.duty[3] = on ? 255u : 0u;
+ 1385              		.loc 1 97 20 discriminator 4 view .LVU416
+ 1386 019e 084A     		ldr	r2, .L117
+ 1387 01a0 0021     		movs	r1, #0
+ 1388 01a2 5172     		strb	r1, [r2, #9]
+  98:application/Src/app.c ****         br_started = 0;
+ 1389              		.loc 1 98 9 is_stmt 1 view .LVU417
+ 1390 01a4 F3E7     		b	.L106
+ 1391              	.LVL109:
+ 1392              	.L107:
+  98:application/Src/app.c ****         br_started = 0;
+ 1393              		.loc 1 98 9 is_stmt 0 view .LVU418
+ 1394              	.LBE14:
+ 103:application/Src/app.c ****         br_started = 0;
+ 1395              		.loc 1 103 33 is_stmt 1 discriminator 3 view .LVU419
+ 103:application/Src/app.c ****         br_started = 0;
+ 1396              		.loc 1 103 44 is_stmt 0 discriminator 3 view .LVU420
+ 1397 01a6 064A     		ldr	r2, .L117
+ 1398 01a8 1A44     		add	r2, r2, r3
+ 1399 01aa 0021     		movs	r1, #0
+ 1400 01ac D171     		strb	r1, [r2, #7]
+ 103:application/Src/app.c ****         br_started = 0;
+ 1401              		.loc 1 103 29 is_stmt 1 discriminator 3 view .LVU421
+ 1402 01ae 0133     		adds	r3, r3, #1
+ 1403              	.LVL110:
+ 103:application/Src/app.c ****         br_started = 0;
+ 1404              		.loc 1 103 29 is_stmt 0 discriminator 3 view .LVU422
+ 1405 01b0 DBB2     		uxtb	r3, r3
+ 1406              	.LVL111:
+ 1407              	.L103:
+ 103:application/Src/app.c ****         br_started = 0;
+ 1408              		.loc 1 103 23 is_stmt 1 discriminator 1 view .LVU423
+ 1409 01b2 032B     		cmp	r3, #3
+ 1410 01b4 F7D9     		bls	.L107
+ 104:application/Src/app.c ****     }
+ 1411              		.loc 1 104 9 view .LVU424
+ 104:application/Src/app.c ****     }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 37
+
+
+ 1412              		.loc 1 104 20 is_stmt 0 view .LVU425
+ 1413 01b6 034B     		ldr	r3, .L117+4
+ 1414              	.LVL112:
+ 104:application/Src/app.c ****     }
+ 1415              		.loc 1 104 20 view .LVU426
+ 1416 01b8 0022     		movs	r2, #0
+ 1417 01ba 1A70     		strb	r2, [r3]
+ 1418              	.LVL113:
+ 1419              	.L83:
+ 106:application/Src/app.c **** 
+ 1420              		.loc 1 106 1 view .LVU427
+ 1421 01bc 10BD     		pop	{r4, pc}
+ 1422              	.L118:
+ 1423 01be 00BF     		.align	2
+ 1424              	.L117:
+ 1425 01c0 00000000 		.word	st
+ 1426 01c4 00000000 		.word	br_started
+ 1427 01c8 00000000 		.word	br_last_dir
+ 1428 01cc 00000000 		.word	br_elapsed
+ 1429 01d0 00000000 		.word	br_slot
+ 1430 01d4 00000000 		.word	br_last_level
+ 1431 01d8 CDCCCCCC 		.word	-858993459
+ 1432 01dc D34D6210 		.word	274877907
+ 1433              		.cfi_endproc
+ 1434              	.LFE69:
+ 1436              		.section	.text.app_init,"ax",%progbits
+ 1437              		.align	1
+ 1438              		.global	app_init
+ 1439              		.syntax unified
+ 1440              		.thumb
+ 1441              		.thumb_func
+ 1443              	app_init:
+ 1444              	.LFB77:
+ 336:application/Src/app.c **** 
+ 337:application/Src/app.c **** void app_init(void)
+ 338:application/Src/app.c **** {
+ 1445              		.loc 1 338 1 is_stmt 1 view -0
+ 1446              		.cfi_startproc
+ 1447              		@ args = 0, pretend = 0, frame = 0
+ 1448              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1449 0000 08B5     		push	{r3, lr}
+ 1450              	.LCFI5:
+ 1451              		.cfi_def_cfa_offset 8
+ 1452              		.cfi_offset 3, -8
+ 1453              		.cfi_offset 14, -4
+ 339:application/Src/app.c ****     memset(&st, 0, sizeof(st));
+ 1454              		.loc 1 339 5 view .LVU429
+ 1455 0002 074A     		ldr	r2, .L121
+ 1456 0004 0023     		movs	r3, #0
+ 1457 0006 1360     		str	r3, [r2]
+ 1458 0008 5360     		str	r3, [r2, #4]
+ 1459 000a C2F80730 		str	r3, [r2, #7]	@ unaligned
+ 340:application/Src/app.c ****     comm_ok = 0;
+ 1460              		.loc 1 340 5 view .LVU430
+ 1461              		.loc 1 340 13 is_stmt 0 view .LVU431
+ 1462 000e 054A     		ldr	r2, .L121+4
+ 1463 0010 1370     		strb	r3, [r2]
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 38
+
+
+ 341:application/Src/app.c **** 
+ 342:application/Src/app.c **** #if (BOARD_ROLE == 0)
+ 343:application/Src/app.c ****     input_init();
+ 1464              		.loc 1 343 5 is_stmt 1 view .LVU432
+ 1465 0012 FFF7FEFF 		bl	input_init
+ 1466              	.LVL114:
+ 344:application/Src/app.c **** #endif
+ 345:application/Src/app.c ****     output_init();
+ 1467              		.loc 1 345 5 view .LVU433
+ 1468 0016 FFF7FEFF 		bl	output_init
+ 1469              	.LVL115:
+ 346:application/Src/app.c ****     app_reset_initial();
+ 1470              		.loc 1 346 5 view .LVU434
+ 1471 001a FFF7FEFF 		bl	app_reset_initial
+ 1472              	.LVL116:
+ 347:application/Src/app.c **** }
+ 1473              		.loc 1 347 1 is_stmt 0 view .LVU435
+ 1474 001e 08BD     		pop	{r3, pc}
+ 1475              	.L122:
+ 1476              		.align	2
+ 1477              	.L121:
+ 1478 0020 00000000 		.word	st
+ 1479 0024 00000000 		.word	comm_ok
+ 1480              		.cfi_endproc
+ 1481              	.LFE77:
+ 1483              		.section	.text.app_set_comm_ok,"ax",%progbits
+ 1484              		.align	1
+ 1485              		.global	app_set_comm_ok
+ 1486              		.syntax unified
+ 1487              		.thumb
+ 1488              		.thumb_func
+ 1490              	app_set_comm_ok:
+ 1491              	.LVL117:
+ 1492              	.LFB78:
+ 348:application/Src/app.c **** 
+ 349:application/Src/app.c **** void app_set_comm_ok(uint8_t ok)
+ 350:application/Src/app.c **** {
+ 1493              		.loc 1 350 1 is_stmt 1 view -0
+ 1494              		.cfi_startproc
+ 1495              		@ args = 0, pretend = 0, frame = 0
+ 1496              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1497              		.loc 1 350 1 is_stmt 0 view .LVU437
+ 1498 0000 08B5     		push	{r3, lr}
+ 1499              	.LCFI6:
+ 1500              		.cfi_def_cfa_offset 8
+ 1501              		.cfi_offset 3, -8
+ 1502              		.cfi_offset 14, -4
+ 351:application/Src/app.c ****     ok = ok ? 1u : 0u;
+ 1503              		.loc 1 351 5 is_stmt 1 view .LVU438
+ 1504              		.loc 1 351 8 is_stmt 0 view .LVU439
+ 1505 0002 0346     		mov	r3, r0
+ 1506 0004 00B1     		cbz	r0, .L124
+ 1507              		.loc 1 351 8 discriminator 1 view .LVU440
+ 1508 0006 0123     		movs	r3, #1
+ 1509              	.L124:
+ 1510              	.LVL118:
+ 352:application/Src/app.c ****     if (ok == comm_ok) return;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 39
+
+
+ 1511              		.loc 1 352 5 is_stmt 1 view .LVU441
+ 1512              		.loc 1 352 12 is_stmt 0 view .LVU442
+ 1513 0008 044A     		ldr	r2, .L127
+ 1514 000a 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
+ 1515              		.loc 1 352 8 view .LVU443
+ 1516 000c 9A42     		cmp	r2, r3
+ 1517 000e 03D0     		beq	.L123
+ 353:application/Src/app.c **** 
+ 354:application/Src/app.c ****     comm_ok = ok;
+ 1518              		.loc 1 354 5 is_stmt 1 view .LVU444
+ 1519              		.loc 1 354 13 is_stmt 0 view .LVU445
+ 1520 0010 024A     		ldr	r2, .L127
+ 1521 0012 1370     		strb	r3, [r2]
+ 355:application/Src/app.c ****     app_reset_initial();        /* 通/断切换都回到上电初始状态 */
+ 1522              		.loc 1 355 5 is_stmt 1 view .LVU446
+ 1523 0014 FFF7FEFF 		bl	app_reset_initial
+ 1524              	.LVL119:
+ 1525              	.L123:
+ 356:application/Src/app.c **** }
+ 1526              		.loc 1 356 1 is_stmt 0 view .LVU447
+ 1527 0018 08BD     		pop	{r3, pc}
+ 1528              	.L128:
+ 1529 001a 00BF     		.align	2
+ 1530              	.L127:
+ 1531 001c 00000000 		.word	comm_ok
+ 1532              		.cfi_endproc
+ 1533              	.LFE78:
+ 1535              		.section	.text.app_comm_ok,"ax",%progbits
+ 1536              		.align	1
+ 1537              		.global	app_comm_ok
+ 1538              		.syntax unified
+ 1539              		.thumb
+ 1540              		.thumb_func
+ 1542              	app_comm_ok:
+ 1543              	.LFB79:
+ 357:application/Src/app.c **** 
+ 358:application/Src/app.c **** uint8_t app_comm_ok(void)
+ 359:application/Src/app.c **** {
+ 1544              		.loc 1 359 1 is_stmt 1 view -0
+ 1545              		.cfi_startproc
+ 1546              		@ args = 0, pretend = 0, frame = 0
+ 1547              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1548              		@ link register save eliminated.
+ 360:application/Src/app.c ****     return comm_ok;
+ 1549              		.loc 1 360 5 view .LVU449
+ 361:application/Src/app.c **** }
+ 1550              		.loc 1 361 1 is_stmt 0 view .LVU450
+ 1551 0000 014B     		ldr	r3, .L130
+ 1552 0002 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 1553 0004 7047     		bx	lr
+ 1554              	.L131:
+ 1555 0006 00BF     		.align	2
+ 1556              	.L130:
+ 1557 0008 00000000 		.word	comm_ok
+ 1558              		.cfi_endproc
+ 1559              	.LFE79:
+ 1561              		.section	.text.app_reset,"ax",%progbits
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 40
+
+
+ 1562              		.align	1
+ 1563              		.global	app_reset
+ 1564              		.syntax unified
+ 1565              		.thumb
+ 1566              		.thumb_func
+ 1568              	app_reset:
+ 1569              	.LFB80:
+ 362:application/Src/app.c **** 
+ 363:application/Src/app.c **** void app_reset(void)
+ 364:application/Src/app.c **** {
+ 1570              		.loc 1 364 1 is_stmt 1 view -0
+ 1571              		.cfi_startproc
+ 1572              		@ args = 0, pretend = 0, frame = 0
+ 1573              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1574 0000 08B5     		push	{r3, lr}
+ 1575              	.LCFI7:
+ 1576              		.cfi_def_cfa_offset 8
+ 1577              		.cfi_offset 3, -8
+ 1578              		.cfi_offset 14, -4
+ 365:application/Src/app.c ****     app_reset_initial();
+ 1579              		.loc 1 365 5 view .LVU452
+ 1580 0002 FFF7FEFF 		bl	app_reset_initial
+ 1581              	.LVL120:
+ 366:application/Src/app.c **** }
+ 1582              		.loc 1 366 1 is_stmt 0 view .LVU453
+ 1583 0006 08BD     		pop	{r3, pc}
+ 1584              		.cfi_endproc
+ 1585              	.LFE80:
+ 1587              		.section	.text.app_state,"ax",%progbits
+ 1588              		.align	1
+ 1589              		.global	app_state
+ 1590              		.syntax unified
+ 1591              		.thumb
+ 1592              		.thumb_func
+ 1594              	app_state:
+ 1595              	.LFB81:
+ 367:application/Src/app.c **** 
+ 368:application/Src/app.c **** const AppState *app_state(void)
+ 369:application/Src/app.c **** {
+ 1596              		.loc 1 369 1 is_stmt 1 view -0
+ 1597              		.cfi_startproc
+ 1598              		@ args = 0, pretend = 0, frame = 0
+ 1599              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1600              		@ link register save eliminated.
+ 370:application/Src/app.c ****     return &st;
+ 1601              		.loc 1 370 5 view .LVU455
+ 371:application/Src/app.c **** }
+ 1602              		.loc 1 371 1 is_stmt 0 view .LVU456
+ 1603 0000 0048     		ldr	r0, .L135
+ 1604 0002 7047     		bx	lr
+ 1605              	.L136:
+ 1606              		.align	2
+ 1607              	.L135:
+ 1608 0004 00000000 		.word	st
+ 1609              		.cfi_endproc
+ 1610              	.LFE81:
+ 1612              		.section	.text.app_remote_frame,"ax",%progbits
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 41
+
+
+ 1613              		.align	1
+ 1614              		.global	app_remote_frame
+ 1615              		.syntax unified
+ 1616              		.thumb
+ 1617              		.thumb_func
+ 1619              	app_remote_frame:
+ 1620              	.LVL121:
+ 1621              	.LFB82:
+ 372:application/Src/app.c **** 
+ 373:application/Src/app.c **** void app_remote_frame(const uint8_t *payload)
+ 374:application/Src/app.c **** {
+ 1622              		.loc 1 374 1 is_stmt 1 view -0
+ 1623              		.cfi_startproc
+ 1624              		@ args = 0, pretend = 0, frame = 0
+ 1625              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1626              		@ link register save eliminated.
+ 375:application/Src/app.c ****     st.level      = payload[0];
+ 1627              		.loc 1 375 5 view .LVU458
+ 1628              		.loc 1 375 28 is_stmt 0 view .LVU459
+ 1629 0000 0278     		ldrb	r2, [r0]	@ zero_extendqisi2
+ 1630              		.loc 1 375 19 view .LVU460
+ 1631 0002 124B     		ldr	r3, .L140
+ 1632 0004 1A70     		strb	r2, [r3]
+ 376:application/Src/app.c ****     st.dir        = payload[1];
+ 1633              		.loc 1 376 5 is_stmt 1 view .LVU461
+ 1634              		.loc 1 376 28 is_stmt 0 view .LVU462
+ 1635 0006 4278     		ldrb	r2, [r0, #1]	@ zero_extendqisi2
+ 1636              		.loc 1 376 19 view .LVU463
+ 1637 0008 5A70     		strb	r2, [r3, #1]
+ 377:application/Src/app.c ****     st.count      = (payload[2] <= 9u) ? payload[2] : 0u;
+ 1638              		.loc 1 377 5 is_stmt 1 view .LVU464
+ 1639              		.loc 1 377 29 is_stmt 0 view .LVU465
+ 1640 000a 8278     		ldrb	r2, [r0, #2]	@ zero_extendqisi2
+ 1641              		.loc 1 377 19 view .LVU466
+ 1642 000c 092A     		cmp	r2, #9
+ 1643 000e 00D9     		bls	.L138
+ 1644              		.loc 1 377 19 discriminator 2 view .LVU467
+ 1645 0010 0022     		movs	r2, #0
+ 1646              	.L138:
+ 1647              		.loc 1 377 19 discriminator 4 view .LVU468
+ 1648 0012 0E4B     		ldr	r3, .L140
+ 1649 0014 9A70     		strb	r2, [r3, #2]
+ 378:application/Src/app.c ****     st.controller = payload[3] ? CTRL_JOY : CTRL_K1;
+ 1650              		.loc 1 378 5 is_stmt 1 view .LVU469
+ 1651              		.loc 1 378 28 is_stmt 0 view .LVU470
+ 1652 0016 C278     		ldrb	r2, [r0, #3]	@ zero_extendqisi2
+ 1653              		.loc 1 378 43 view .LVU471
+ 1654 0018 003A     		subs	r2, r2, #0
+ 1655 001a 18BF     		it	ne
+ 1656 001c 0122     		movne	r2, #1
+ 1657              		.loc 1 378 19 view .LVU472
+ 1658 001e DA70     		strb	r2, [r3, #3]
+ 379:application/Src/app.c ****     st.actuator   = payload[4] ? ACT_SERVO : ACT_LED;
+ 1659              		.loc 1 379 5 is_stmt 1 view .LVU473
+ 1660              		.loc 1 379 28 is_stmt 0 view .LVU474
+ 1661 0020 0279     		ldrb	r2, [r0, #4]	@ zero_extendqisi2
+ 1662              		.loc 1 379 44 view .LVU475
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 42
+
+
+ 1663 0022 003A     		subs	r2, r2, #0
+ 1664 0024 18BF     		it	ne
+ 1665 0026 0122     		movne	r2, #1
+ 1666              		.loc 1 379 19 view .LVU476
+ 1667 0028 1A71     		strb	r2, [r3, #4]
+ 380:application/Src/app.c ****     st.servo      = (payload[5] <= 180u) ? payload[5] : 90u;
+ 1668              		.loc 1 380 5 is_stmt 1 view .LVU477
+ 1669              		.loc 1 380 29 is_stmt 0 view .LVU478
+ 1670 002a 4279     		ldrb	r2, [r0, #5]	@ zero_extendqisi2
+ 1671              		.loc 1 380 19 view .LVU479
+ 1672 002c B42A     		cmp	r2, #180
+ 1673 002e 00D9     		bls	.L139
+ 1674              		.loc 1 380 19 discriminator 2 view .LVU480
+ 1675 0030 5A22     		movs	r2, #90
+ 1676              	.L139:
+ 1677              		.loc 1 380 19 discriminator 4 view .LVU481
+ 1678 0032 064B     		ldr	r3, .L140
+ 1679 0034 5A71     		strb	r2, [r3, #5]
+ 381:application/Src/app.c ****     st.mode       = payload[6];
+ 1680              		.loc 1 381 5 is_stmt 1 view .LVU482
+ 1681              		.loc 1 381 28 is_stmt 0 view .LVU483
+ 1682 0036 8279     		ldrb	r2, [r0, #6]	@ zero_extendqisi2
+ 1683              		.loc 1 381 19 view .LVU484
+ 1684 0038 9A71     		strb	r2, [r3, #6]
+ 382:application/Src/app.c ****     st.duty[0]    = payload[7];
+ 1685              		.loc 1 382 5 is_stmt 1 view .LVU485
+ 1686              		.loc 1 382 28 is_stmt 0 view .LVU486
+ 1687 003a C279     		ldrb	r2, [r0, #7]	@ zero_extendqisi2
+ 1688              		.loc 1 382 19 view .LVU487
+ 1689 003c DA71     		strb	r2, [r3, #7]
+ 383:application/Src/app.c ****     st.duty[1]    = payload[8];
+ 1690              		.loc 1 383 5 is_stmt 1 view .LVU488
+ 1691              		.loc 1 383 28 is_stmt 0 view .LVU489
+ 1692 003e 027A     		ldrb	r2, [r0, #8]	@ zero_extendqisi2
+ 1693              		.loc 1 383 19 view .LVU490
+ 1694 0040 1A72     		strb	r2, [r3, #8]
+ 384:application/Src/app.c ****     st.duty[2]    = payload[9];
+ 1695              		.loc 1 384 5 is_stmt 1 view .LVU491
+ 1696              		.loc 1 384 28 is_stmt 0 view .LVU492
+ 1697 0042 427A     		ldrb	r2, [r0, #9]	@ zero_extendqisi2
+ 1698              		.loc 1 384 19 view .LVU493
+ 1699 0044 5A72     		strb	r2, [r3, #9]
+ 385:application/Src/app.c ****     st.duty[3]    = payload[10];
+ 1700              		.loc 1 385 5 is_stmt 1 view .LVU494
+ 1701              		.loc 1 385 28 is_stmt 0 view .LVU495
+ 1702 0046 827A     		ldrb	r2, [r0, #10]	@ zero_extendqisi2
+ 1703              		.loc 1 385 19 view .LVU496
+ 1704 0048 9A72     		strb	r2, [r3, #10]
+ 386:application/Src/app.c **** }
+ 1705              		.loc 1 386 1 view .LVU497
+ 1706 004a 7047     		bx	lr
+ 1707              	.L141:
+ 1708              		.align	2
+ 1709              	.L140:
+ 1710 004c 00000000 		.word	st
+ 1711              		.cfi_endproc
+ 1712              	.LFE82:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 43
+
+
+ 1714              		.section	.text.app_tick,"ax",%progbits
+ 1715              		.align	1
+ 1716              		.global	app_tick
+ 1717              		.syntax unified
+ 1718              		.thumb
+ 1719              		.thumb_func
+ 1721              	app_tick:
+ 1722              	.LVL122:
+ 1723              	.LFB83:
+ 387:application/Src/app.c **** 
+ 388:application/Src/app.c **** void app_tick(uint16_t dt_ms)
+ 389:application/Src/app.c **** {
+ 1724              		.loc 1 389 1 is_stmt 1 view -0
+ 1725              		.cfi_startproc
+ 1726              		@ args = 0, pretend = 0, frame = 0
+ 1727              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1728              		.loc 1 389 1 is_stmt 0 view .LVU499
+ 1729 0000 10B5     		push	{r4, lr}
+ 1730              	.LCFI8:
+ 1731              		.cfi_def_cfa_offset 8
+ 1732              		.cfi_offset 4, -8
+ 1733              		.cfi_offset 14, -4
+ 1734 0002 0446     		mov	r4, r0
+ 390:application/Src/app.c **** #if (BOARD_ROLE == 0)
+ 391:application/Src/app.c ****     /* 本地按键/摇杆始终采集并决策，不再被通信状态卡住：
+ 392:application/Src/app.c ****      * 之前这里写成 if (comm_ok) a_control_tick(...)，B 板没回帧时
+ 393:application/Src/app.c ****      * A 板按键、摇杆全部不响应，灯一直停在 0 档熄灭。 */
+ 394:application/Src/app.c ****     a_control_tick(dt_ms);
+ 1735              		.loc 1 394 5 is_stmt 1 view .LVU500
+ 1736 0004 FFF7FEFF 		bl	a_control_tick
+ 1737              	.LVL123:
+ 395:application/Src/app.c ****     breath_update(dt_ms);
+ 1738              		.loc 1 395 5 view .LVU501
+ 1739 0008 2046     		mov	r0, r4
+ 1740 000a FFF7FEFF 		bl	breath_update
+ 1741              	.LVL124:
+ 396:application/Src/app.c **** #else
+ 397:application/Src/app.c ****     (void)dt_ms;
+ 398:application/Src/app.c **** #endif
+ 399:application/Src/app.c ****     output_apply(st.duty, st.servo);
+ 1742              		.loc 1 399 5 view .LVU502
+ 1743 000e 0348     		ldr	r0, .L144
+ 1744 0010 4179     		ldrb	r1, [r0, #5]	@ zero_extendqisi2
+ 1745 0012 0730     		adds	r0, r0, #7
+ 1746 0014 FFF7FEFF 		bl	output_apply
+ 1747              	.LVL125:
+ 400:application/Src/app.c **** }
+ 1748              		.loc 1 400 1 is_stmt 0 view .LVU503
+ 1749 0018 10BD     		pop	{r4, pc}
+ 1750              	.LVL126:
+ 1751              	.L145:
+ 1752              		.loc 1 400 1 view .LVU504
+ 1753 001a 00BF     		.align	2
+ 1754              	.L144:
+ 1755 001c 00000000 		.word	st
+ 1756              		.cfi_endproc
+ 1757              	.LFE83:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 44
+
+
+ 1759              		.section	.rodata.app_display.str1.4,"aMS",%progbits,1
+ 1760              		.align	2
+ 1761              	.LC0:
+ 1762 0000 4A4F5900 		.ascii	"JOY\000"
+ 1763              		.align	2
+ 1764              	.LC1:
+ 1765 0004 4B3100   		.ascii	"K1\000"
+ 1766 0007 00       		.align	2
+ 1767              	.LC2:
+ 1768 0008 53455256 		.ascii	"SERVO\000"
+ 1768      4F00
+ 1769 000e 0000     		.align	2
+ 1770              	.LC3:
+ 1771 0010 4C454400 		.ascii	"LED\000"
+ 1772              		.align	2
+ 1773              	.LC4:
+ 1774 0014 5441534B 		.ascii	"TASK1  %c\000"
+ 1774      31202025 
+ 1774      6300
+ 1775 001e 0000     		.align	2
+ 1776              	.LC5:
+ 1777 0020 4C564C3A 		.ascii	"LVL:%u SRV:%u\000"
+ 1777      25752053 
+ 1777      52563A25 
+ 1777      7500
+ 1778 002e 0000     		.align	2
+ 1779              	.LC6:
+ 1780 0030 4354524C 		.ascii	"CTRL:%s ACT:%s\000"
+ 1780      3A257320 
+ 1780      4143543A 
+ 1780      257300
+ 1781 003f 00       		.align	2
+ 1782              	.LC7:
+ 1783 0040 4359434C 		.ascii	"CYCLE:%02u\000"
+ 1783      453A2530 
+ 1783      327500
+ 1784 004b 00       		.align	2
+ 1785              	.LC8:
+ 1786 004c 4C494E4B 		.ascii	"LINK:%c\000"
+ 1786      3A256300 
+ 1787              		.section	.text.app_display,"ax",%progbits
+ 1788              		.align	1
+ 1789              		.global	app_display
+ 1790              		.syntax unified
+ 1791              		.thumb
+ 1792              		.thumb_func
+ 1794              	app_display:
+ 1795              	.LFB84:
+ 401:application/Src/app.c **** 
+ 402:application/Src/app.c **** void app_display(void)
+ 403:application/Src/app.c **** {
+ 1796              		.loc 1 403 1 is_stmt 1 view -0
+ 1797              		.cfi_startproc
+ 1798              		@ args = 0, pretend = 0, frame = 0
+ 1799              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1800 0000 10B5     		push	{r4, lr}
+ 1801              	.LCFI9:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 45
+
+
+ 1802              		.cfi_def_cfa_offset 8
+ 1803              		.cfi_offset 4, -8
+ 1804              		.cfi_offset 14, -4
+ 1805 0002 82B0     		sub	sp, sp, #8
+ 1806              	.LCFI10:
+ 1807              		.cfi_def_cfa_offset 16
+ 404:application/Src/app.c ****     OLED_operate_gram(PEN_CLEAR);
+ 1808              		.loc 1 404 5 view .LVU506
+ 1809 0004 0020     		movs	r0, #0
+ 1810 0006 FFF7FEFF 		bl	OLED_operate_gram
+ 1811              	.LVL127:
+ 405:application/Src/app.c **** 
+ 406:application/Src/app.c ****     OLED_printf(0, 0, "TASK1  %c", (BOARD_ROLE == 0) ? 'A' : 'B');
+ 1812              		.loc 1 406 5 view .LVU507
+ 1813 000a 4123     		movs	r3, #65
+ 1814 000c 1A4A     		ldr	r2, .L154
+ 1815 000e 0021     		movs	r1, #0
+ 1816 0010 0846     		mov	r0, r1
+ 1817 0012 FFF7FEFF 		bl	OLED_printf
+ 1818              	.LVL128:
+ 407:application/Src/app.c ****     OLED_printf(1, 0, "LVL:%u SRV:%u", (unsigned)st.level, (unsigned)st.servo);
+ 1819              		.loc 1 407 5 view .LVU508
+ 1820              		.loc 1 407 52 is_stmt 0 view .LVU509
+ 1821 0016 194C     		ldr	r4, .L154+4
+ 1822              		.loc 1 407 72 view .LVU510
+ 1823 0018 6379     		ldrb	r3, [r4, #5]	@ zero_extendqisi2
+ 1824              		.loc 1 407 5 view .LVU511
+ 1825 001a 0093     		str	r3, [sp]
+ 1826 001c 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 1827 001e 184A     		ldr	r2, .L154+8
+ 1828 0020 0021     		movs	r1, #0
+ 1829 0022 0120     		movs	r0, #1
+ 1830 0024 FFF7FEFF 		bl	OLED_printf
+ 1831              	.LVL129:
+ 408:application/Src/app.c ****     OLED_printf(2, 0, "CTRL:%s ACT:%s",
+ 1832              		.loc 1 408 5 is_stmt 1 view .LVU512
+ 409:application/Src/app.c ****                 st.controller ? "JOY" : "K1",
+ 1833              		.loc 1 409 19 is_stmt 0 view .LVU513
+ 1834 0028 E378     		ldrb	r3, [r4, #3]	@ zero_extendqisi2
+ 408:application/Src/app.c ****     OLED_printf(2, 0, "CTRL:%s ACT:%s",
+ 1835              		.loc 1 408 5 view .LVU514
+ 1836 002a F3B1     		cbz	r3, .L150
+ 408:application/Src/app.c ****     OLED_printf(2, 0, "CTRL:%s ACT:%s",
+ 1837              		.loc 1 408 5 discriminator 1 view .LVU515
+ 1838 002c 154B     		ldr	r3, .L154+12
+ 1839              	.L147:
+ 410:application/Src/app.c ****                 st.actuator ? "SERVO" : "LED");
+ 1840              		.loc 1 410 19 view .LVU516
+ 1841 002e 134A     		ldr	r2, .L154+4
+ 1842 0030 1279     		ldrb	r2, [r2, #4]	@ zero_extendqisi2
+ 408:application/Src/app.c ****     OLED_printf(2, 0, "CTRL:%s ACT:%s",
+ 1843              		.loc 1 408 5 discriminator 4 view .LVU517
+ 1844 0032 E2B1     		cbz	r2, .L151
+ 408:application/Src/app.c ****     OLED_printf(2, 0, "CTRL:%s ACT:%s",
+ 1845              		.loc 1 408 5 discriminator 5 view .LVU518
+ 1846 0034 144A     		ldr	r2, .L154+16
+ 1847              	.L148:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 46
+
+
+ 408:application/Src/app.c ****     OLED_printf(2, 0, "CTRL:%s ACT:%s",
+ 1848              		.loc 1 408 5 discriminator 8 view .LVU519
+ 1849 0036 0092     		str	r2, [sp]
+ 1850 0038 144A     		ldr	r2, .L154+20
+ 1851 003a 0021     		movs	r1, #0
+ 1852 003c 0220     		movs	r0, #2
+ 1853 003e FFF7FEFF 		bl	OLED_printf
+ 1854              	.LVL130:
+ 411:application/Src/app.c ****     OLED_printf(3, 0, "CYCLE:%02u", (unsigned)st.count);
+ 1855              		.loc 1 411 5 is_stmt 1 view .LVU520
+ 1856 0042 0E4B     		ldr	r3, .L154+4
+ 1857 0044 9B78     		ldrb	r3, [r3, #2]	@ zero_extendqisi2
+ 1858 0046 124A     		ldr	r2, .L154+24
+ 1859 0048 0021     		movs	r1, #0
+ 1860 004a 0320     		movs	r0, #3
+ 1861 004c FFF7FEFF 		bl	OLED_printf
+ 1862              	.LVL131:
+ 412:application/Src/app.c ****     OLED_printf(4, 0, "LINK:%c", comm_ok ? 'Y' : 'N');
+ 1863              		.loc 1 412 5 view .LVU521
+ 1864              		.loc 1 412 42 is_stmt 0 view .LVU522
+ 1865 0050 104B     		ldr	r3, .L154+28
+ 1866 0052 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 1867              		.loc 1 412 5 view .LVU523
+ 1868 0054 6BB1     		cbz	r3, .L152
+ 1869              		.loc 1 412 5 discriminator 1 view .LVU524
+ 1870 0056 5923     		movs	r3, #89
+ 1871              	.L149:
+ 1872              		.loc 1 412 5 discriminator 4 view .LVU525
+ 1873 0058 0F4A     		ldr	r2, .L154+32
+ 1874 005a 0021     		movs	r1, #0
+ 1875 005c 0420     		movs	r0, #4
+ 1876 005e FFF7FEFF 		bl	OLED_printf
+ 1877              	.LVL132:
+ 413:application/Src/app.c **** 
+ 414:application/Src/app.c ****     OLED_refresh_gram();
+ 1878              		.loc 1 414 5 is_stmt 1 view .LVU526
+ 1879 0062 FFF7FEFF 		bl	OLED_refresh_gram
+ 1880              	.LVL133:
+ 415:application/Src/app.c **** }...
+ 1881              		.loc 1 415 1 is_stmt 0 view .LVU527
+ 1882 0066 02B0     		add	sp, sp, #8
+ 1883              	.LCFI11:
+ 1884              		.cfi_remember_state
+ 1885              		.cfi_def_cfa_offset 8
+ 1886              		@ sp needed
+ 1887 0068 10BD     		pop	{r4, pc}
+ 1888              	.L150:
+ 1889              	.LCFI12:
+ 1890              		.cfi_restore_state
+ 408:application/Src/app.c ****     OLED_printf(2, 0, "CTRL:%s ACT:%s",
+ 1891              		.loc 1 408 5 discriminator 2 view .LVU528
+ 1892 006a 0C4B     		ldr	r3, .L154+36
+ 1893 006c DFE7     		b	.L147
+ 1894              	.L151:
+ 408:application/Src/app.c ****     OLED_printf(2, 0, "CTRL:%s ACT:%s",
+ 1895              		.loc 1 408 5 discriminator 6 view .LVU529
+ 1896 006e 0C4A     		ldr	r2, .L154+40
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 47
+
+
+ 1897 0070 E1E7     		b	.L148
+ 1898              	.L152:
+ 412:application/Src/app.c ****     OLED_printf(4, 0, "LINK:%c", comm_ok ? 'Y' : 'N');
+ 1899              		.loc 1 412 5 discriminator 2 view .LVU530
+ 1900 0072 4E23     		movs	r3, #78
+ 1901 0074 F0E7     		b	.L149
+ 1902              	.L155:
+ 1903 0076 00BF     		.align	2
+ 1904              	.L154:
+ 1905 0078 14000000 		.word	.LC4
+ 1906 007c 00000000 		.word	st
+ 1907 0080 20000000 		.word	.LC5
+ 1908 0084 00000000 		.word	.LC0
+ 1909 0088 08000000 		.word	.LC2
+ 1910 008c 30000000 		.word	.LC6
+ 1911 0090 40000000 		.word	.LC7
+ 1912 0094 00000000 		.word	comm_ok
+ 1913 0098 4C000000 		.word	.LC8
+ 1914 009c 04000000 		.word	.LC1
+ 1915 00a0 10000000 		.word	.LC3
+ 1916              		.cfi_endproc
+ 1917              	.LFE84:
+ 1919              		.section	.bss.scan_t0,"aw",%nobits
+ 1920              		.align	2
+ 1923              	scan_t0:
+ 1924 0000 00000000 		.space	4
+ 1925              		.section	.data.scan_forward,"aw"
+ 1928              	scan_forward:
+ 1929 0000 01       		.byte	1
+ 1930              		.section	.bss.scan_active,"aw",%nobits
+ 1933              	scan_active:
+ 1934 0000 00       		.space	1
+ 1935              		.section	.data.servo_step_dir,"aw"
+ 1938              	servo_step_dir:
+ 1939 0000 01       		.byte	1
+ 1940              		.section	.bss.br_last_level,"aw",%nobits
+ 1943              	br_last_level:
+ 1944 0000 00       		.space	1
+ 1945              		.section	.bss.br_last_dir,"aw",%nobits
+ 1948              	br_last_dir:
+ 1949 0000 00       		.space	1
+ 1950              		.section	.bss.br_started,"aw",%nobits
+ 1953              	br_started:
+ 1954 0000 00       		.space	1
+ 1955              		.section	.bss.br_slot,"aw",%nobits
+ 1958              	br_slot:
+ 1959 0000 00       		.space	1
+ 1960              		.section	.bss.br_elapsed,"aw",%nobits
+ 1961              		.align	2
+ 1964              	br_elapsed:
+ 1965 0000 00000000 		.space	4
+ 1966              		.section	.bss.comm_ok,"aw",%nobits
+ 1969              	comm_ok:
+ 1970 0000 00       		.space	1
+ 1971              		.section	.bss.st,"aw",%nobits
+ 1972              		.align	2
+ 1975              	st:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 48
+
+
+ 1976 0000 00000000 		.space	11
+ 1976      00000000 
+ 1976      000000
+ 1977              		.text
+ 1978              	.Letext0:
+ 1979              		.file 2 "D:/tool/HJPZ/14.3 rel1/arm-none-eabi/include/machine/_default_types.h"
+ 1980              		.file 3 "D:/tool/HJPZ/14.3 rel1/arm-none-eabi/include/sys/_stdint.h"
+ 1981              		.file 4 "application/Inc/app.h"
+ 1982              		.file 5 "application/Inc/input.h"
+ 1983              		.file 6 "application/OLED/OLED.h"
+ 1984              		.file 7 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h"
+ 1985              		.file 8 "application/Inc/output.h"
+ 1986              		.file 9 "D:/tool/HJPZ/14.3 rel1/arm-none-eabi/include/string.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 49
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 app.c
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:19     .text.breath_reset:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:24     .text.breath_reset:00000000 breath_reset
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:49     .text.breath_reset:00000010 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1953   .bss.br_started:00000000 br_started
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1964   .bss.br_elapsed:00000000 br_elapsed
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1958   .bss.br_slot:00000000 br_slot
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:56     .text.servo_step:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:61     .text.servo_step:00000000 servo_step
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:155    .text.servo_step:00000054 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1975   .bss.st:00000000 st
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1938   .data.servo_step_dir:00000000 servo_step_dir
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:161    .text.servo_toward:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:166    .text.servo_toward:00000000 servo_toward
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:253    .text.servo_toward:0000003c $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:259    .text.servo_scan_stop:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:264    .text.servo_scan_stop:00000000 servo_scan_stop
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:281    .text.servo_scan_stop:00000008 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1933   .bss.scan_active:00000000 scan_active
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:286    .text.app_reset_initial:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:291    .text.app_reset_initial:00000000 app_reset_initial
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:369    .text.app_reset_initial:00000040 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1928   .data.scan_forward:00000000 scan_forward
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:377    .text.servo_scan_start:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:382    .text.servo_scan_start:00000000 servo_scan_start
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:416    .text.servo_scan_start:00000018 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1923   .bss.scan_t0:00000000 scan_t0
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:423    .text.servo_scan_update:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:428    .text.servo_scan_update:00000000 servo_scan_update
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:532    .text.servo_scan_update:00000078 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:541    .text.a_control_tick:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:546    .text.a_control_tick:00000000 a_control_tick
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:775    .text.a_control_tick:000000fc $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:780    .text.a_control_tick:00000100 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:877    .text.a_control_tick:00000162 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:881    .text.a_control_tick:00000166 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:998    .text.a_control_tick:000001e8 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1005   .text.breath_update:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1010   .text.breath_update:00000000 breath_update
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1425   .text.breath_update:000001c0 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1948   .bss.br_last_dir:00000000 br_last_dir
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1943   .bss.br_last_level:00000000 br_last_level
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1437   .text.app_init:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1443   .text.app_init:00000000 app_init
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1478   .text.app_init:00000020 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1969   .bss.comm_ok:00000000 comm_ok
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1484   .text.app_set_comm_ok:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1490   .text.app_set_comm_ok:00000000 app_set_comm_ok
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1531   .text.app_set_comm_ok:0000001c $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1536   .text.app_comm_ok:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1542   .text.app_comm_ok:00000000 app_comm_ok
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1557   .text.app_comm_ok:00000008 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1562   .text.app_reset:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1568   .text.app_reset:00000000 app_reset
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1588   .text.app_state:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1594   .text.app_state:00000000 app_state
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc40zdXT.s 			page 50
+
+
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1608   .text.app_state:00000004 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1613   .text.app_remote_frame:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1619   .text.app_remote_frame:00000000 app_remote_frame
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1710   .text.app_remote_frame:0000004c $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1715   .text.app_tick:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1721   .text.app_tick:00000000 app_tick
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1755   .text.app_tick:0000001c $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1760   .rodata.app_display.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1788   .text.app_display:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1794   .text.app_display:00000000 app_display
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1905   .text.app_display:00000078 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1920   .bss.scan_t0:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1934   .bss.scan_active:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1944   .bss.br_last_level:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1949   .bss.br_last_dir:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1954   .bss.br_started:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1959   .bss.br_slot:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1961   .bss.br_elapsed:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1970   .bss.comm_ok:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc40zdXT.s:1972   .bss.st:00000000 $d
+
+UNDEFINED SYMBOLS
+input_clear
+output_apply
+HAL_GetTick
+input_poll
+input_take_event
+input_joy_dir
+input_init
+output_init
+OLED_operate_gram
+OLED_printf
+OLED_refresh_gram

@@ -1,0 +1,142 @@
+{
+    // 启动调试快捷键是 F5。
+    //
+    // 本工程是两块板分工：
+    //   A 板 = D1/D2 + K1/K2/K3 + 双轴摇杆（决策端）
+    //   B 板 = D3/D4 + 180°舵机（执行端）
+    // 两套固件必须分别编译、分别烧录，两块板不能烧同一套固件。
+    //
+    // F5 流程：在调试下拉框里选当前 SWD 接着的那块板，再按 F5：
+    //   选 "A 板" -> 自动 clean 编 A 板固件 -> OpenOCD 烧录 -> 调试
+    //   选 "B 板" -> 自动 clean 编 B 板固件 -> OpenOCD 烧录 -> 调试
+    // 换板时务必换这个下拉选项，否则会把错角色固件烧到板子上。
+    //
+    // 说明：两块板 MCU 型号、引脚完全相同，芯片内部读不到“我是 A 还是 B”，
+    // 所以纯软件无法 100% 自动识别板型，只能在这里按板选择对应固件。
+
+    "version": "0.2.0",
+
+    "configurations": [
+
+        // ============================================================
+        // A 板：D1/D2 + 按键 + 摇杆（DAPLink / CMSIS-DAP）
+        // ============================================================
+        {
+            "name": "A 板 D1D2+摇杆",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/Task1.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "device": "STM32F103C8",
+            "svdFile": "${workspaceFolder}/STM32F103.svd",
+
+            "servertype": "openocd",
+            "openocdPath": "D:/tool/HJPZ/openocd1/openocd12/xpack-openocd-0.12.0-7/bin/openocd.exe",
+            "searchDir": [
+                "D:/tool/HJPZ/openocd1/openocd12/xpack-openocd-0.12.0-7/openocd/scripts"
+            ],
+            "configFiles": [
+                "interface/cmsis-dap.cfg",
+                "target/stm32f1x.cfg"
+            ],
+
+            "runToEntryPoint": "main",
+            "liveWatch": { "enabled": true, "samplesPerSecond": 4 },
+            "debuggerArgs": [
+                "-iex",
+                "set debug-file-directory ${workspaceFolder}/.gdb-debug"
+            ],
+
+            // 编 A 板固件（BOARD 默认 0）
+            "preLaunchTask": "build task"
+        },
+
+        // ============================================================
+        // B 板：舵机 + D3/D4（DAPLink / CMSIS-DAP）
+        // ============================================================
+        {
+            "name": "B 板 舵机+D3D4",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/Task1.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "device": "STM32F103C8",
+            "svdFile": "${workspaceFolder}/STM32F103.svd",
+
+            "servertype": "openocd",
+            "openocdPath": "D:/tool/HJPZ/openocd1/openocd12/xpack-openocd-0.12.0-7/bin/openocd.exe",
+            "searchDir": [
+                "D:/tool/HJPZ/openocd1/openocd12/xpack-openocd-0.12.0-7/openocd/scripts"
+            ],
+            "configFiles": [
+                "interface/cmsis-dap.cfg",
+                "target/stm32f1x.cfg"
+            ],
+
+            "runToEntryPoint": "main",
+            "liveWatch": { "enabled": true, "samplesPerSecond": 4 },
+            "debuggerArgs": [
+                "-iex",
+                "set debug-file-directory ${workspaceFolder}/.gdb-debug"
+            ],
+
+            // 编 B 板固件（BOARD=1）
+            "preLaunchTask": "build B board"
+        },
+
+        // ============================================================
+        // 备选：ST-Link 调试器（默认编 A 板固件）
+        // ============================================================
+        {
+            "name": "ST-Link A板",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/Task1.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "device": "STM32F103C8",
+            "svdFile": "${workspaceFolder}/STM32F103.svd",
+
+            "servertype": "openocd",
+            "openocdPath": "D:/tool/HJPZ/openocd1/openocd12/xpack-openocd-0.12.0-7/bin/openocd.exe",
+            "searchDir": [
+                "D:/tool/HJPZ/openocd1/openocd12/xpack-openocd-0.12.0-7/openocd/scripts"
+            ],
+            "configFiles": [
+                "interface/stlink.cfg",
+                "target/stm32f1x.cfg"
+            ],
+
+            "runToEntryPoint": "main",
+            "liveWatch": { "enabled": true, "samplesPerSecond": 4 },
+            "debuggerArgs": [
+                "-iex",
+                "set debug-file-directory ${workspaceFolder}/.gdb-debug"
+            ],
+            "preLaunchTask": "build task"
+        },
+
+        // ============================================================
+        // 备选：J-Link 调试器（默认编 A 板固件）
+        // ============================================================
+        {
+            "name": "J-Link A板",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/Task1.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "device": "STM32F103C8",
+            "svdFile": "${workspaceFolder}/STM32F103.svd",
+
+            "servertype": "jlink",
+            "interface": "swd",
+
+            "runToEntryPoint": "main",
+            "liveWatch": { "enabled": true, "samplesPerSecond": 4 },
+            "debuggerArgs": [
+                "-iex",
+                "set debug-file-directory ${workspaceFolder}/.gdb-debug"
+            ],
+            "preLaunchTask": "build task"
+        }
+    ]
+}

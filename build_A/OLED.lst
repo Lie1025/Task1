@@ -1,0 +1,2761 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"OLED.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "application/OLED/OLED.c"
+  18              		.section	.text.oled_write_byte,"ax",%progbits
+  19              		.align	1
+  20              		.global	oled_write_byte
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	oled_write_byte:
+  26              	.LVL0:
+  27              	.LFB68:
+   1:application/OLED/OLED.c ****   /**
+   2:application/OLED/OLED.c ****   ****************************(C) COPYRIGHT 2019 DJI****************************
+   3:application/OLED/OLED.c ****   * @file       oled.c/h
+   4:application/OLED/OLED.c ****   * @brief      0.96 inch oled use SSD1306 driver. the file includes oled initialization function,
+   5:application/OLED/OLED.c ****   *             and some OLED setting function, GRAM operate function, oled show num ,char and stri
+   6:application/OLED/OLED.c ****   *             show RoboMaster LOGO function.
+   7:application/OLED/OLED.c ****   *             0.96OLED使用SSD1306驱动器，本文件包括初始化函数以及其他OLED设�
+   8:application/OLED/OLED.c ****   *             以及显示RoboMaster LOGO函数
+   9:application/OLED/OLED.c ****   * @note       
+  10:application/OLED/OLED.c ****   * @history
+  11:application/OLED/OLED.c ****   *  Version    Date            Author          Modification
+  12:application/OLED/OLED.c ****   *  V1.0.0     Dec-26-2018     RM              1. done
+  13:application/OLED/OLED.c ****   *
+  14:application/OLED/OLED.c ****   @verbatim
+  15:application/OLED/OLED.c ****   ==============================================================================
+  16:application/OLED/OLED.c **** 
+  17:application/OLED/OLED.c ****   ==============================================================================
+  18:application/OLED/OLED.c ****   @endverbatim
+  19:application/OLED/OLED.c ****   ****************************(C) COPYRIGHT 2019 DJI****************************
+  20:application/OLED/OLED.c ****   */
+  21:application/OLED/OLED.c **** 
+  22:application/OLED/OLED.c **** #include "OLED.h" 
+  23:application/OLED/OLED.c **** #include "oledfont.h"
+  24:application/OLED/OLED.c **** #include "main.h"
+  25:application/OLED/OLED.c **** #include <stdio.h>
+  26:application/OLED/OLED.c **** #include <stdarg.h>
+  27:application/OLED/OLED.c **** 
+  28:application/OLED/OLED.c **** extern I2C_HandleTypeDef hi2c1;
+  29:application/OLED/OLED.c **** 
+  30:application/OLED/OLED.c **** static uint8_t OLED_GRAM[128][8];
+  31:application/OLED/OLED.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 2
+
+
+  32:application/OLED/OLED.c **** 
+  33:application/OLED/OLED.c **** 
+  34:application/OLED/OLED.c **** /**
+  35:application/OLED/OLED.c ****   * @brief          write data/command to OLED, if you use spi, please rewrite the function
+  36:application/OLED/OLED.c ****   * @param[in]      dat: the data ready to write
+  37:application/OLED/OLED.c ****   * @param[in]      cmd: OLED_CMD means command; OLED_DATA means data
+  38:application/OLED/OLED.c ****   * @retval         none
+  39:application/OLED/OLED.c ****   */
+  40:application/OLED/OLED.c **** /**
+  41:application/OLED/OLED.c ****   * @brief          写数据或者指令到OLED， 如果使用的是SPI，请重写这个函数
+  42:application/OLED/OLED.c ****   * @param[in]      dat: 要写入的字节
+  43:application/OLED/OLED.c ****   * @param[in]      cmd: OLED_CMD 代表写入的字节是指令; OLED_DATA 代表写入的字节�
+  44:application/OLED/OLED.c ****   * @retval         none
+  45:application/OLED/OLED.c ****   */
+  46:application/OLED/OLED.c **** void oled_write_byte(uint8_t dat, uint8_t cmd)
+  47:application/OLED/OLED.c **** {
+  28              		.loc 1 47 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		.loc 1 47 1 is_stmt 0 view .LVU1
+  33 0000 00B5     		push	{lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 4
+  36              		.cfi_offset 14, -4
+  37 0002 83B0     		sub	sp, sp, #12
+  38              	.LCFI1:
+  39              		.cfi_def_cfa_offset 16
+  48:application/OLED/OLED.c ****     static uint8_t cmd_data[2];
+  40              		.loc 1 48 5 is_stmt 1 view .LVU2
+  49:application/OLED/OLED.c ****     if(cmd == OLED_CMD)
+  41              		.loc 1 49 5 view .LVU3
+  42              		.loc 1 49 7 is_stmt 0 view .LVU4
+  43 0004 71B9     		cbnz	r1, .L2
+  50:application/OLED/OLED.c ****     {
+  51:application/OLED/OLED.c ****         cmd_data[0] = 0x00;
+  44              		.loc 1 51 9 is_stmt 1 view .LVU5
+  45              		.loc 1 51 21 is_stmt 0 view .LVU6
+  46 0006 094B     		ldr	r3, .L5
+  47 0008 0022     		movs	r2, #0
+  48 000a 1A70     		strb	r2, [r3]
+  49              	.L3:
+  52:application/OLED/OLED.c ****     }
+  53:application/OLED/OLED.c ****     else
+  54:application/OLED/OLED.c ****     {
+  55:application/OLED/OLED.c ****         cmd_data[0] = 0x40;
+  56:application/OLED/OLED.c ****     }
+  57:application/OLED/OLED.c ****     cmd_data[1] = dat;
+  50              		.loc 1 57 5 is_stmt 1 view .LVU7
+  51              		.loc 1 57 17 is_stmt 0 view .LVU8
+  52 000c 074A     		ldr	r2, .L5
+  53 000e 5070     		strb	r0, [r2, #1]
+  58:application/OLED/OLED.c ****     if(HAL_I2C_Master_Transmit(&hi2c1, OLED_I2C_ADDRESS, cmd_data, 2, 100) != HAL_OK)
+  54              		.loc 1 58 5 is_stmt 1 view .LVU9
+  55              		.loc 1 58 8 is_stmt 0 view .LVU10
+  56 0010 6423     		movs	r3, #100
+  57 0012 0093     		str	r3, [sp]
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 3
+
+
+  58 0014 0223     		movs	r3, #2
+  59 0016 7821     		movs	r1, #120
+  60              	.LVL1:
+  61              		.loc 1 58 8 view .LVU11
+  62 0018 0548     		ldr	r0, .L5+4
+  63              	.LVL2:
+  64              		.loc 1 58 8 view .LVU12
+  65 001a FFF7FEFF 		bl	HAL_I2C_Master_Transmit
+  66              	.LVL3:
+  59:application/OLED/OLED.c ****     {
+  60:application/OLED/OLED.c ****         return; // I2C通信失败，直接返回，不阻塞卡死整个程序
+  67              		.loc 1 60 9 is_stmt 1 view .LVU13
+  61:application/OLED/OLED.c ****     }
+  62:application/OLED/OLED.c **** }
+  68              		.loc 1 62 1 is_stmt 0 view .LVU14
+  69 001e 03B0     		add	sp, sp, #12
+  70              	.LCFI2:
+  71              		.cfi_remember_state
+  72              		.cfi_def_cfa_offset 4
+  73              		@ sp needed
+  74 0020 5DF804FB 		ldr	pc, [sp], #4
+  75              	.LVL4:
+  76              	.L2:
+  77              	.LCFI3:
+  78              		.cfi_restore_state
+  55:application/OLED/OLED.c ****     }
+  79              		.loc 1 55 9 is_stmt 1 view .LVU15
+  55:application/OLED/OLED.c ****     }
+  80              		.loc 1 55 21 is_stmt 0 view .LVU16
+  81 0024 014B     		ldr	r3, .L5
+  82 0026 4022     		movs	r2, #64
+  83 0028 1A70     		strb	r2, [r3]
+  84 002a EFE7     		b	.L3
+  85              	.L6:
+  86              		.align	2
+  87              	.L5:
+  88 002c 00000000 		.word	cmd_data.2
+  89 0030 00000000 		.word	hi2c1
+  90              		.cfi_endproc
+  91              	.LFE68:
+  93              		.section	.text.OLED_Init,"ax",%progbits
+  94              		.align	1
+  95              		.global	OLED_Init
+  96              		.syntax unified
+  97              		.thumb
+  98              		.thumb_func
+ 100              	OLED_Init:
+ 101              	.LFB69:
+  63:application/OLED/OLED.c **** 
+  64:application/OLED/OLED.c **** 
+  65:application/OLED/OLED.c **** /**
+  66:application/OLED/OLED.c ****   * @brief          initialize the oled device
+  67:application/OLED/OLED.c ****   * @param[in]      none
+  68:application/OLED/OLED.c ****   * @retval         none
+  69:application/OLED/OLED.c ****   */
+  70:application/OLED/OLED.c **** /**
+  71:application/OLED/OLED.c ****   * @brief          初始化OLED模块，
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 4
+
+
+  72:application/OLED/OLED.c ****   * @param[in]      none
+  73:application/OLED/OLED.c ****   * @retval         none
+  74:application/OLED/OLED.c ****   */
+  75:application/OLED/OLED.c **** void OLED_Init(void)
+  76:application/OLED/OLED.c **** {
+ 102              		.loc 1 76 1 is_stmt 1 view -0
+ 103              		.cfi_startproc
+ 104              		@ args = 0, pretend = 0, frame = 0
+ 105              		@ frame_needed = 0, uses_anonymous_args = 0
+ 106 0000 08B5     		push	{r3, lr}
+ 107              	.LCFI4:
+ 108              		.cfi_def_cfa_offset 8
+ 109              		.cfi_offset 3, -8
+ 110              		.cfi_offset 14, -4
+  77:application/OLED/OLED.c ****     oled_write_byte(0xAE, OLED_CMD);    //display off
+ 111              		.loc 1 77 5 view .LVU18
+ 112 0002 0021     		movs	r1, #0
+ 113 0004 AE20     		movs	r0, #174
+ 114 0006 FFF7FEFF 		bl	oled_write_byte
+ 115              	.LVL5:
+  78:application/OLED/OLED.c ****     oled_write_byte(0x20, OLED_CMD);    //Set Memory Addressing Mode	
+ 116              		.loc 1 78 5 view .LVU19
+ 117 000a 0021     		movs	r1, #0
+ 118 000c 2020     		movs	r0, #32
+ 119 000e FFF7FEFF 		bl	oled_write_byte
+ 120              	.LVL6:
+  79:application/OLED/OLED.c ****     oled_write_byte(0x10, OLED_CMD);    //00,Horizontal Addressing Mode;01,Vertical Addressing Mode
+ 121              		.loc 1 79 5 view .LVU20
+ 122 0012 0021     		movs	r1, #0
+ 123 0014 1020     		movs	r0, #16
+ 124 0016 FFF7FEFF 		bl	oled_write_byte
+ 125              	.LVL7:
+  80:application/OLED/OLED.c ****     oled_write_byte(0xb0, OLED_CMD);    //Set Page Start Address for Page Addressing Mode,0-7
+ 126              		.loc 1 80 5 view .LVU21
+ 127 001a 0021     		movs	r1, #0
+ 128 001c B020     		movs	r0, #176
+ 129 001e FFF7FEFF 		bl	oled_write_byte
+ 130              	.LVL8:
+  81:application/OLED/OLED.c ****     oled_write_byte(0xc8, OLED_CMD);    //Set COM Output Scan Direction
+ 131              		.loc 1 81 5 view .LVU22
+ 132 0022 0021     		movs	r1, #0
+ 133 0024 C820     		movs	r0, #200
+ 134 0026 FFF7FEFF 		bl	oled_write_byte
+ 135              	.LVL9:
+  82:application/OLED/OLED.c ****     oled_write_byte(0x00, OLED_CMD);    //---set low column address
+ 136              		.loc 1 82 5 view .LVU23
+ 137 002a 0021     		movs	r1, #0
+ 138 002c 0846     		mov	r0, r1
+ 139 002e FFF7FEFF 		bl	oled_write_byte
+ 140              	.LVL10:
+  83:application/OLED/OLED.c ****     oled_write_byte(0x10, OLED_CMD);    //---set high column address
+ 141              		.loc 1 83 5 view .LVU24
+ 142 0032 0021     		movs	r1, #0
+ 143 0034 1020     		movs	r0, #16
+ 144 0036 FFF7FEFF 		bl	oled_write_byte
+ 145              	.LVL11:
+  84:application/OLED/OLED.c ****     oled_write_byte(0x40, OLED_CMD);    //--set start line address
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 5
+
+
+ 146              		.loc 1 84 5 view .LVU25
+ 147 003a 0021     		movs	r1, #0
+ 148 003c 4020     		movs	r0, #64
+ 149 003e FFF7FEFF 		bl	oled_write_byte
+ 150              	.LVL12:
+  85:application/OLED/OLED.c ****     oled_write_byte(0x81, OLED_CMD);    //--set contrast control register
+ 151              		.loc 1 85 5 view .LVU26
+ 152 0042 0021     		movs	r1, #0
+ 153 0044 8120     		movs	r0, #129
+ 154 0046 FFF7FEFF 		bl	oled_write_byte
+ 155              	.LVL13:
+  86:application/OLED/OLED.c ****     oled_write_byte(0xff, OLED_CMD);    //brightness 0x00~0xff
+ 156              		.loc 1 86 5 view .LVU27
+ 157 004a 0021     		movs	r1, #0
+ 158 004c FF20     		movs	r0, #255
+ 159 004e FFF7FEFF 		bl	oled_write_byte
+ 160              	.LVL14:
+  87:application/OLED/OLED.c ****     oled_write_byte(0xa1, OLED_CMD);    //--set segment re-map 0 to 127
+ 161              		.loc 1 87 5 view .LVU28
+ 162 0052 0021     		movs	r1, #0
+ 163 0054 A120     		movs	r0, #161
+ 164 0056 FFF7FEFF 		bl	oled_write_byte
+ 165              	.LVL15:
+  88:application/OLED/OLED.c ****     oled_write_byte(0xa6, OLED_CMD);    //--set normal display
+ 166              		.loc 1 88 5 view .LVU29
+ 167 005a 0021     		movs	r1, #0
+ 168 005c A620     		movs	r0, #166
+ 169 005e FFF7FEFF 		bl	oled_write_byte
+ 170              	.LVL16:
+  89:application/OLED/OLED.c ****     oled_write_byte(0xa8, OLED_CMD);    //--set multiplex ratio(1 to 64)
+ 171              		.loc 1 89 5 view .LVU30
+ 172 0062 0021     		movs	r1, #0
+ 173 0064 A820     		movs	r0, #168
+ 174 0066 FFF7FEFF 		bl	oled_write_byte
+ 175              	.LVL17:
+  90:application/OLED/OLED.c ****     oled_write_byte(0x3F, OLED_CMD);    //
+ 176              		.loc 1 90 5 view .LVU31
+ 177 006a 0021     		movs	r1, #0
+ 178 006c 3F20     		movs	r0, #63
+ 179 006e FFF7FEFF 		bl	oled_write_byte
+ 180              	.LVL18:
+  91:application/OLED/OLED.c ****     oled_write_byte(0xa4, OLED_CMD);    //0xa4,Output follows RAM content;0xa5,Output ignores RAM c
+ 181              		.loc 1 91 5 view .LVU32
+ 182 0072 0021     		movs	r1, #0
+ 183 0074 A420     		movs	r0, #164
+ 184 0076 FFF7FEFF 		bl	oled_write_byte
+ 185              	.LVL19:
+  92:application/OLED/OLED.c ****     oled_write_byte(0xd3, OLED_CMD);    //-set display offset
+ 186              		.loc 1 92 5 view .LVU33
+ 187 007a 0021     		movs	r1, #0
+ 188 007c D320     		movs	r0, #211
+ 189 007e FFF7FEFF 		bl	oled_write_byte
+ 190              	.LVL20:
+  93:application/OLED/OLED.c ****     oled_write_byte(0x00, OLED_CMD);    //-not offset
+ 191              		.loc 1 93 5 view .LVU34
+ 192 0082 0021     		movs	r1, #0
+ 193 0084 0846     		mov	r0, r1
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 6
+
+
+ 194 0086 FFF7FEFF 		bl	oled_write_byte
+ 195              	.LVL21:
+  94:application/OLED/OLED.c ****     oled_write_byte(0xd5, OLED_CMD);    //--set display clock divide ratio/oscillator frequency
+ 196              		.loc 1 94 5 view .LVU35
+ 197 008a 0021     		movs	r1, #0
+ 198 008c D520     		movs	r0, #213
+ 199 008e FFF7FEFF 		bl	oled_write_byte
+ 200              	.LVL22:
+  95:application/OLED/OLED.c ****     oled_write_byte(0xf0, OLED_CMD);    //--set divide ratio
+ 201              		.loc 1 95 5 view .LVU36
+ 202 0092 0021     		movs	r1, #0
+ 203 0094 F020     		movs	r0, #240
+ 204 0096 FFF7FEFF 		bl	oled_write_byte
+ 205              	.LVL23:
+  96:application/OLED/OLED.c ****     oled_write_byte(0xd9, OLED_CMD);    //--set pre-charge period
+ 206              		.loc 1 96 5 view .LVU37
+ 207 009a 0021     		movs	r1, #0
+ 208 009c D920     		movs	r0, #217
+ 209 009e FFF7FEFF 		bl	oled_write_byte
+ 210              	.LVL24:
+  97:application/OLED/OLED.c ****     oled_write_byte(0x22, OLED_CMD);    //
+ 211              		.loc 1 97 5 view .LVU38
+ 212 00a2 0021     		movs	r1, #0
+ 213 00a4 2220     		movs	r0, #34
+ 214 00a6 FFF7FEFF 		bl	oled_write_byte
+ 215              	.LVL25:
+  98:application/OLED/OLED.c ****     oled_write_byte(0xda, OLED_CMD);    //--set com pins hardware configuration
+ 216              		.loc 1 98 5 view .LVU39
+ 217 00aa 0021     		movs	r1, #0
+ 218 00ac DA20     		movs	r0, #218
+ 219 00ae FFF7FEFF 		bl	oled_write_byte
+ 220              	.LVL26:
+  99:application/OLED/OLED.c ****     oled_write_byte(0x12, OLED_CMD);
+ 221              		.loc 1 99 5 view .LVU40
+ 222 00b2 0021     		movs	r1, #0
+ 223 00b4 1220     		movs	r0, #18
+ 224 00b6 FFF7FEFF 		bl	oled_write_byte
+ 225              	.LVL27:
+ 100:application/OLED/OLED.c ****     oled_write_byte(0xdb, OLED_CMD);    //--set vcomh
+ 226              		.loc 1 100 5 view .LVU41
+ 227 00ba 0021     		movs	r1, #0
+ 228 00bc DB20     		movs	r0, #219
+ 229 00be FFF7FEFF 		bl	oled_write_byte
+ 230              	.LVL28:
+ 101:application/OLED/OLED.c ****     oled_write_byte(0x20, OLED_CMD);    //0x20,0.77xVcc
+ 231              		.loc 1 101 5 view .LVU42
+ 232 00c2 0021     		movs	r1, #0
+ 233 00c4 2020     		movs	r0, #32
+ 234 00c6 FFF7FEFF 		bl	oled_write_byte
+ 235              	.LVL29:
+ 102:application/OLED/OLED.c ****     oled_write_byte(0x8d, OLED_CMD);    //--set DC-DC enable
+ 236              		.loc 1 102 5 view .LVU43
+ 237 00ca 0021     		movs	r1, #0
+ 238 00cc 8D20     		movs	r0, #141
+ 239 00ce FFF7FEFF 		bl	oled_write_byte
+ 240              	.LVL30:
+ 103:application/OLED/OLED.c ****     oled_write_byte(0x14, OLED_CMD);    //
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 7
+
+
+ 241              		.loc 1 103 5 view .LVU44
+ 242 00d2 0021     		movs	r1, #0
+ 243 00d4 1420     		movs	r0, #20
+ 244 00d6 FFF7FEFF 		bl	oled_write_byte
+ 245              	.LVL31:
+ 104:application/OLED/OLED.c ****     oled_write_byte(0xaf, OLED_CMD);    //--turn on oled panel
+ 246              		.loc 1 104 5 view .LVU45
+ 247 00da 0021     		movs	r1, #0
+ 248 00dc AF20     		movs	r0, #175
+ 249 00de FFF7FEFF 		bl	oled_write_byte
+ 250              	.LVL32:
+ 105:application/OLED/OLED.c **** }
+ 251              		.loc 1 105 1 is_stmt 0 view .LVU46
+ 252 00e2 08BD     		pop	{r3, pc}
+ 253              		.cfi_endproc
+ 254              	.LFE69:
+ 256              		.section	.text.OLED_display_on,"ax",%progbits
+ 257              		.align	1
+ 258              		.global	OLED_display_on
+ 259              		.syntax unified
+ 260              		.thumb
+ 261              		.thumb_func
+ 263              	OLED_display_on:
+ 264              	.LFB70:
+ 106:application/OLED/OLED.c **** 
+ 107:application/OLED/OLED.c **** /**
+ 108:application/OLED/OLED.c ****   * @brief          turn on OLED display
+ 109:application/OLED/OLED.c ****   * @param[in]      none
+ 110:application/OLED/OLED.c ****   * @retval         none
+ 111:application/OLED/OLED.c ****   */
+ 112:application/OLED/OLED.c **** /**
+ 113:application/OLED/OLED.c ****   * @brief          打开OLED显示
+ 114:application/OLED/OLED.c ****   * @param[in]      none
+ 115:application/OLED/OLED.c ****   * @retval         none
+ 116:application/OLED/OLED.c ****   */
+ 117:application/OLED/OLED.c **** void OLED_display_on(void)
+ 118:application/OLED/OLED.c **** {
+ 265              		.loc 1 118 1 is_stmt 1 view -0
+ 266              		.cfi_startproc
+ 267              		@ args = 0, pretend = 0, frame = 0
+ 268              		@ frame_needed = 0, uses_anonymous_args = 0
+ 269 0000 08B5     		push	{r3, lr}
+ 270              	.LCFI5:
+ 271              		.cfi_def_cfa_offset 8
+ 272              		.cfi_offset 3, -8
+ 273              		.cfi_offset 14, -4
+ 119:application/OLED/OLED.c ****     oled_write_byte(0x8d, OLED_CMD);
+ 274              		.loc 1 119 5 view .LVU48
+ 275 0002 0021     		movs	r1, #0
+ 276 0004 8D20     		movs	r0, #141
+ 277 0006 FFF7FEFF 		bl	oled_write_byte
+ 278              	.LVL33:
+ 120:application/OLED/OLED.c ****     oled_write_byte(0x14, OLED_CMD);
+ 279              		.loc 1 120 5 view .LVU49
+ 280 000a 0021     		movs	r1, #0
+ 281 000c 1420     		movs	r0, #20
+ 282 000e FFF7FEFF 		bl	oled_write_byte
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 8
+
+
+ 283              	.LVL34:
+ 121:application/OLED/OLED.c ****     oled_write_byte(0xaf, OLED_CMD);
+ 284              		.loc 1 121 5 view .LVU50
+ 285 0012 0021     		movs	r1, #0
+ 286 0014 AF20     		movs	r0, #175
+ 287 0016 FFF7FEFF 		bl	oled_write_byte
+ 288              	.LVL35:
+ 122:application/OLED/OLED.c **** }
+ 289              		.loc 1 122 1 is_stmt 0 view .LVU51
+ 290 001a 08BD     		pop	{r3, pc}
+ 291              		.cfi_endproc
+ 292              	.LFE70:
+ 294              		.section	.text.OLED_display_off,"ax",%progbits
+ 295              		.align	1
+ 296              		.global	OLED_display_off
+ 297              		.syntax unified
+ 298              		.thumb
+ 299              		.thumb_func
+ 301              	OLED_display_off:
+ 302              	.LFB71:
+ 123:application/OLED/OLED.c **** 
+ 124:application/OLED/OLED.c **** /**
+ 125:application/OLED/OLED.c ****   * @brief          turn off OLED display
+ 126:application/OLED/OLED.c ****   * @param[in]      none
+ 127:application/OLED/OLED.c ****   * @retval         none
+ 128:application/OLED/OLED.c ****   */
+ 129:application/OLED/OLED.c **** /**
+ 130:application/OLED/OLED.c ****   * @brief          关闭OLED显示
+ 131:application/OLED/OLED.c ****   * @param[in]      none
+ 132:application/OLED/OLED.c ****   * @retval         none
+ 133:application/OLED/OLED.c ****   */
+ 134:application/OLED/OLED.c **** void OLED_display_off(void)
+ 135:application/OLED/OLED.c **** {
+ 303              		.loc 1 135 1 is_stmt 1 view -0
+ 304              		.cfi_startproc
+ 305              		@ args = 0, pretend = 0, frame = 0
+ 306              		@ frame_needed = 0, uses_anonymous_args = 0
+ 307 0000 08B5     		push	{r3, lr}
+ 308              	.LCFI6:
+ 309              		.cfi_def_cfa_offset 8
+ 310              		.cfi_offset 3, -8
+ 311              		.cfi_offset 14, -4
+ 136:application/OLED/OLED.c ****     oled_write_byte(0x8d, OLED_CMD);
+ 312              		.loc 1 136 5 view .LVU53
+ 313 0002 0021     		movs	r1, #0
+ 314 0004 8D20     		movs	r0, #141
+ 315 0006 FFF7FEFF 		bl	oled_write_byte
+ 316              	.LVL36:
+ 137:application/OLED/OLED.c ****     oled_write_byte(0x10, OLED_CMD);
+ 317              		.loc 1 137 5 view .LVU54
+ 318 000a 0021     		movs	r1, #0
+ 319 000c 1020     		movs	r0, #16
+ 320 000e FFF7FEFF 		bl	oled_write_byte
+ 321              	.LVL37:
+ 138:application/OLED/OLED.c ****     oled_write_byte(0xae, OLED_CMD);
+ 322              		.loc 1 138 5 view .LVU55
+ 323 0012 0021     		movs	r1, #0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 9
+
+
+ 324 0014 AE20     		movs	r0, #174
+ 325 0016 FFF7FEFF 		bl	oled_write_byte
+ 326              	.LVL38:
+ 139:application/OLED/OLED.c **** }
+ 327              		.loc 1 139 1 is_stmt 0 view .LVU56
+ 328 001a 08BD     		pop	{r3, pc}
+ 329              		.cfi_endproc
+ 330              	.LFE71:
+ 332              		.section	.text.OLED_operate_gram,"ax",%progbits
+ 333              		.align	1
+ 334              		.global	OLED_operate_gram
+ 335              		.syntax unified
+ 336              		.thumb
+ 337              		.thumb_func
+ 339              	OLED_operate_gram:
+ 340              	.LVL39:
+ 341              	.LFB72:
+ 140:application/OLED/OLED.c **** 
+ 141:application/OLED/OLED.c **** /**
+ 142:application/OLED/OLED.c ****   * @brief          operate the graphic ram(size: 128*8 char)
+ 143:application/OLED/OLED.c ****   * @param[in]      pen: the type of operate.
+ 144:application/OLED/OLED.c ****                     PEN_CLEAR: set ram to 0x00
+ 145:application/OLED/OLED.c ****                     PEN_WRITE: set ram to 0xff
+ 146:application/OLED/OLED.c ****                     PEN_INVERSION: bit inversion 
+ 147:application/OLED/OLED.c ****   * @retval         none
+ 148:application/OLED/OLED.c ****   */
+ 149:application/OLED/OLED.c **** /**
+ 150:application/OLED/OLED.c ****   * @brief          操作GRAM内存(128*8char数组)
+ 151:application/OLED/OLED.c ****   * @param[in]      pen: 操作类型.
+ 152:application/OLED/OLED.c ****                     PEN_CLEAR: 设置为0x00
+ 153:application/OLED/OLED.c ****                     PEN_WRITE: 设置为0xff
+ 154:application/OLED/OLED.c ****                     PEN_INVERSION: 按位取反
+ 155:application/OLED/OLED.c ****   * @retval         none
+ 156:application/OLED/OLED.c ****   */
+ 157:application/OLED/OLED.c **** void OLED_operate_gram(pen_typedef pen)
+ 158:application/OLED/OLED.c **** {
+ 342              		.loc 1 158 1 is_stmt 1 view -0
+ 343              		.cfi_startproc
+ 344              		@ args = 0, pretend = 0, frame = 0
+ 345              		@ frame_needed = 0, uses_anonymous_args = 0
+ 346              		@ link register save eliminated.
+ 347              		.loc 1 158 1 is_stmt 0 view .LVU58
+ 348 0000 0246     		mov	r2, r0
+ 159:application/OLED/OLED.c ****     uint8_t i, n;
+ 349              		.loc 1 159 5 is_stmt 1 view .LVU59
+ 160:application/OLED/OLED.c **** 
+ 161:application/OLED/OLED.c ****     for (i = 0; i < 8; i++)
+ 350              		.loc 1 161 5 view .LVU60
+ 351              	.LVL40:
+ 352              		.loc 1 161 12 is_stmt 0 view .LVU61
+ 353 0002 0020     		movs	r0, #0
+ 354              	.LVL41:
+ 355              		.loc 1 161 5 view .LVU62
+ 356 0004 22E0     		b	.L14
+ 357              	.LVL42:
+ 358              	.L22:
+ 162:application/OLED/OLED.c ****     {
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 10
+
+
+ 163:application/OLED/OLED.c ****         for (n = 0; n < 128; n++)
+ 164:application/OLED/OLED.c ****         {
+ 165:application/OLED/OLED.c ****             if (pen == PEN_WRITE)
+ 166:application/OLED/OLED.c ****             {
+ 167:application/OLED/OLED.c ****                 OLED_GRAM[n][i] = 0xff;
+ 359              		.loc 1 167 17 is_stmt 1 view .LVU63
+ 360              		.loc 1 167 33 is_stmt 0 view .LVU64
+ 361 0006 1449     		ldr	r1, .L24
+ 362 0008 01EBC301 		add	r1, r1, r3, lsl #3
+ 363 000c 4FF0FF0C 		mov	ip, #255
+ 364 0010 01F800C0 		strb	ip, [r1, r0]
+ 365              	.L16:
+ 163:application/OLED/OLED.c ****         {
+ 366              		.loc 1 163 31 is_stmt 1 discriminator 2 view .LVU65
+ 367 0014 0133     		adds	r3, r3, #1
+ 368              	.LVL43:
+ 163:application/OLED/OLED.c ****         {
+ 369              		.loc 1 163 31 is_stmt 0 discriminator 2 view .LVU66
+ 370 0016 DBB2     		uxtb	r3, r3
+ 371              	.LVL44:
+ 372              	.L19:
+ 163:application/OLED/OLED.c ****         {
+ 373              		.loc 1 163 23 is_stmt 1 discriminator 1 view .LVU67
+ 374 0018 13F0800F 		tst	r3, #128
+ 375 001c 14D1     		bne	.L21
+ 165:application/OLED/OLED.c ****             {
+ 376              		.loc 1 165 13 view .LVU68
+ 165:application/OLED/OLED.c ****             {
+ 377              		.loc 1 165 16 is_stmt 0 view .LVU69
+ 378 001e 012A     		cmp	r2, #1
+ 379 0020 F1D0     		beq	.L22
+ 168:application/OLED/OLED.c ****             }
+ 169:application/OLED/OLED.c ****             else if (pen == PEN_CLEAR)
+ 380              		.loc 1 169 18 is_stmt 1 view .LVU70
+ 381              		.loc 1 169 21 is_stmt 0 view .LVU71
+ 382 0022 3AB9     		cbnz	r2, .L17
+ 170:application/OLED/OLED.c ****             {
+ 171:application/OLED/OLED.c ****                 OLED_GRAM[n][i] = 0x00;
+ 383              		.loc 1 171 17 is_stmt 1 view .LVU72
+ 384              		.loc 1 171 33 is_stmt 0 view .LVU73
+ 385 0024 0C49     		ldr	r1, .L24
+ 386 0026 01EBC301 		add	r1, r1, r3, lsl #3
+ 387 002a 4FF0000C 		mov	ip, #0
+ 388 002e 01F800C0 		strb	ip, [r1, r0]
+ 389 0032 EFE7     		b	.L16
+ 390              	.L17:
+ 172:application/OLED/OLED.c ****             }
+ 173:application/OLED/OLED.c ****             else
+ 174:application/OLED/OLED.c ****             {
+ 175:application/OLED/OLED.c ****                 OLED_GRAM[n][i] = 0xff - OLED_GRAM[n][i];
+ 391              		.loc 1 175 17 is_stmt 1 view .LVU74
+ 392              		.loc 1 175 54 is_stmt 0 view .LVU75
+ 393 0034 0849     		ldr	r1, .L24
+ 394 0036 01EBC301 		add	r1, r1, r3, lsl #3
+ 395 003a 11F800C0 		ldrb	ip, [r1, r0]	@ zero_extendqisi2
+ 396              		.loc 1 175 40 view .LVU76
+ 397 003e 6FEA0C0C 		mvn	ip, ip
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 11
+
+
+ 398              		.loc 1 175 33 view .LVU77
+ 399 0042 01F800C0 		strb	ip, [r1, r0]
+ 400 0046 E5E7     		b	.L16
+ 401              	.L21:
+ 161:application/OLED/OLED.c ****     {
+ 402              		.loc 1 161 25 is_stmt 1 discriminator 2 view .LVU78
+ 403 0048 0130     		adds	r0, r0, #1
+ 404              	.LVL45:
+ 161:application/OLED/OLED.c ****     {
+ 405              		.loc 1 161 25 is_stmt 0 discriminator 2 view .LVU79
+ 406 004a C0B2     		uxtb	r0, r0
+ 407              	.LVL46:
+ 408              	.L14:
+ 161:application/OLED/OLED.c ****     {
+ 409              		.loc 1 161 19 is_stmt 1 discriminator 1 view .LVU80
+ 410 004c 0728     		cmp	r0, #7
+ 411 004e 01D8     		bhi	.L23
+ 163:application/OLED/OLED.c ****         {
+ 412              		.loc 1 163 16 is_stmt 0 view .LVU81
+ 413 0050 0023     		movs	r3, #0
+ 414 0052 E1E7     		b	.L19
+ 415              	.L23:
+ 176:application/OLED/OLED.c ****             }
+ 177:application/OLED/OLED.c ****         }
+ 178:application/OLED/OLED.c ****     }
+ 179:application/OLED/OLED.c **** }
+ 416              		.loc 1 179 1 view .LVU82
+ 417 0054 7047     		bx	lr
+ 418              	.L25:
+ 419 0056 00BF     		.align	2
+ 420              	.L24:
+ 421 0058 00000000 		.word	OLED_GRAM
+ 422              		.cfi_endproc
+ 423              	.LFE72:
+ 425              		.section	.text.OLED_set_pos,"ax",%progbits
+ 426              		.align	1
+ 427              		.global	OLED_set_pos
+ 428              		.syntax unified
+ 429              		.thumb
+ 430              		.thumb_func
+ 432              	OLED_set_pos:
+ 433              	.LVL47:
+ 434              	.LFB73:
+ 180:application/OLED/OLED.c **** 
+ 181:application/OLED/OLED.c **** /**
+ 182:application/OLED/OLED.c ****   * @brief          cursor set to (x,y) point
+ 183:application/OLED/OLED.c ****   * @param[in]      x:X-axis, from 0 to 127
+ 184:application/OLED/OLED.c ****   * @param[in]      y:Y-axis, from 0 to 7
+ 185:application/OLED/OLED.c ****   * @retval         none
+ 186:application/OLED/OLED.c ****   */
+ 187:application/OLED/OLED.c **** /**
+ 188:application/OLED/OLED.c ****   * @brief          设置光标起点(x,y)
+ 189:application/OLED/OLED.c ****   * @param[in]      x:x轴, 从 0 到 127
+ 190:application/OLED/OLED.c ****   * @param[in]      y:y轴, 从 0 到 7
+ 191:application/OLED/OLED.c ****   * @retval         none
+ 192:application/OLED/OLED.c ****   */
+ 193:application/OLED/OLED.c **** void OLED_set_pos(uint8_t x, uint8_t y)
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 12
+
+
+ 194:application/OLED/OLED.c **** {
+ 435              		.loc 1 194 1 is_stmt 1 view -0
+ 436              		.cfi_startproc
+ 437              		@ args = 0, pretend = 0, frame = 0
+ 438              		@ frame_needed = 0, uses_anonymous_args = 0
+ 439              		.loc 1 194 1 is_stmt 0 view .LVU84
+ 440 0000 10B5     		push	{r4, lr}
+ 441              	.LCFI7:
+ 442              		.cfi_def_cfa_offset 8
+ 443              		.cfi_offset 4, -8
+ 444              		.cfi_offset 14, -4
+ 445 0002 0446     		mov	r4, r0
+ 195:application/OLED/OLED.c ****     oled_write_byte((0xb0 + y), OLED_CMD);              //set page address y
+ 446              		.loc 1 195 5 is_stmt 1 view .LVU85
+ 447 0004 A1F15000 		sub	r0, r1, #80
+ 448              	.LVL48:
+ 449              		.loc 1 195 5 is_stmt 0 view .LVU86
+ 450 0008 0021     		movs	r1, #0
+ 451              	.LVL49:
+ 452              		.loc 1 195 5 view .LVU87
+ 453 000a C0B2     		uxtb	r0, r0
+ 454              	.LVL50:
+ 455              		.loc 1 195 5 view .LVU88
+ 456 000c FFF7FEFF 		bl	oled_write_byte
+ 457              	.LVL51:
+ 196:application/OLED/OLED.c ****     oled_write_byte(((x&0xf0)>>4)|0x10, OLED_CMD);      //set column high address
+ 458              		.loc 1 196 5 is_stmt 1 view .LVU89
+ 459              		.loc 1 196 30 is_stmt 0 view .LVU90
+ 460 0010 2009     		lsrs	r0, r4, #4
+ 461              		.loc 1 196 5 view .LVU91
+ 462 0012 0021     		movs	r1, #0
+ 463 0014 40F01000 		orr	r0, r0, #16
+ 464 0018 FFF7FEFF 		bl	oled_write_byte
+ 465              	.LVL52:
+ 197:application/OLED/OLED.c ****     oled_write_byte((x&0x0f), OLED_CMD);                //set column low address
+ 466              		.loc 1 197 5 is_stmt 1 view .LVU92
+ 467 001c 0021     		movs	r1, #0
+ 468 001e 04F00F00 		and	r0, r4, #15
+ 469 0022 FFF7FEFF 		bl	oled_write_byte
+ 470              	.LVL53:
+ 198:application/OLED/OLED.c **** }
+ 471              		.loc 1 198 1 is_stmt 0 view .LVU93
+ 472 0026 10BD     		pop	{r4, pc}
+ 473              		.loc 1 198 1 view .LVU94
+ 474              		.cfi_endproc
+ 475              	.LFE73:
+ 477              		.section	.text.OLED_draw_point,"ax",%progbits
+ 478              		.align	1
+ 479              		.global	OLED_draw_point
+ 480              		.syntax unified
+ 481              		.thumb
+ 482              		.thumb_func
+ 484              	OLED_draw_point:
+ 485              	.LVL54:
+ 486              	.LFB74:
+ 199:application/OLED/OLED.c **** 
+ 200:application/OLED/OLED.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 13
+
+
+ 201:application/OLED/OLED.c **** /**
+ 202:application/OLED/OLED.c ****   * @brief          draw one bit of graphic raw, operate one point of screan(128*64)
+ 203:application/OLED/OLED.c ****   * @param[in]      x: x-axis, [0, X_WIDTH-1]
+ 204:application/OLED/OLED.c ****   * @param[in]      y: y-axis, [0, Y_WIDTH-1]
+ 205:application/OLED/OLED.c ****   * @param[in]      pen: type of operation,
+ 206:application/OLED/OLED.c ****                         PEN_CLEAR: set (x,y) to 0
+ 207:application/OLED/OLED.c ****                         PEN_WRITE: set (x,y) to 1
+ 208:application/OLED/OLED.c ****                         PEN_INVERSION: (x,y) value inversion 
+ 209:application/OLED/OLED.c ****   * @retval         none
+ 210:application/OLED/OLED.c ****   */
+ 211:application/OLED/OLED.c **** /**
+ 212:application/OLED/OLED.c ****   * @brief          操作GRAM中的一个位，相当于操作屏幕的一个点
+ 213:application/OLED/OLED.c ****   * @param[in]      x:x轴,  [0,X_WIDTH-1]
+ 214:application/OLED/OLED.c ****   * @param[in]      y:y轴,  [0,Y_WIDTH-1]
+ 215:application/OLED/OLED.c ****   * @param[in]      pen: 操作类型,
+ 216:application/OLED/OLED.c ****                         PEN_CLEAR: 设置 (x,y) 点为 0
+ 217:application/OLED/OLED.c ****                         PEN_WRITE: 设置 (x,y) 点为 1
+ 218:application/OLED/OLED.c ****                         PEN_INVERSION: (x,y) 值反转
+ 219:application/OLED/OLED.c ****   * @retval         none
+ 220:application/OLED/OLED.c ****   */
+ 221:application/OLED/OLED.c **** void OLED_draw_point(int8_t x, int8_t y, pen_typedef pen)
+ 222:application/OLED/OLED.c **** {
+ 487              		.loc 1 222 1 is_stmt 1 view -0
+ 488              		.cfi_startproc
+ 489              		@ args = 0, pretend = 0, frame = 0
+ 490              		@ frame_needed = 0, uses_anonymous_args = 0
+ 491              		@ link register save eliminated.
+ 223:application/OLED/OLED.c ****     uint8_t page = 0, row = 0;
+ 492              		.loc 1 223 5 view .LVU96
+ 224:application/OLED/OLED.c **** 
+ 225:application/OLED/OLED.c ****     /* check the corrdinate */
+ 226:application/OLED/OLED.c ****     if ((x < 0) || (x > (X_WIDTH - 1)) || (y < 0) || (y > (Y_WIDTH - 1)))
+ 493              		.loc 1 226 5 view .LVU97
+ 494              		.loc 1 226 8 is_stmt 0 view .LVU98
+ 495 0000 0028     		cmp	r0, #0
+ 496              		.loc 1 226 8 view .LVU99
+ 497 0002 22DB     		blt	.L28
+ 498              		.loc 1 226 40 discriminator 1 view .LVU100
+ 499 0004 0029     		cmp	r1, #0
+ 500 0006 20DB     		blt	.L28
+ 501              		.loc 1 226 51 discriminator 2 view .LVU101
+ 502 0008 3F29     		cmp	r1, #63
+ 503 000a 1EDC     		bgt	.L28
+ 227:application/OLED/OLED.c ****     {
+ 228:application/OLED/OLED.c ****         return;
+ 229:application/OLED/OLED.c ****     }
+ 230:application/OLED/OLED.c ****     page = y / 8;
+ 504              		.loc 1 230 5 is_stmt 1 view .LVU102
+ 505              		.loc 1 230 10 is_stmt 0 view .LVU103
+ 506 000c 0B46     		mov	r3, r1
+ 507 000e 0029     		cmp	r1, #0
+ 508 0010 1CDB     		blt	.L33
+ 509              	.L30:
+ 510 0012 C3F3C703 		ubfx	r3, r3, #3, #8
+ 511              	.LVL55:
+ 231:application/OLED/OLED.c ****     row = y % 8;
+ 512              		.loc 1 231 5 is_stmt 1 view .LVU104
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 14
+
+
+ 513              		.loc 1 231 9 is_stmt 0 view .LVU105
+ 514 0016 D1F1000C 		rsbs	ip, r1, #0
+ 515 001a 01F00701 		and	r1, r1, #7
+ 516              	.LVL56:
+ 517              		.loc 1 231 9 view .LVU106
+ 518 001e 0CF0070C 		and	ip, ip, #7
+ 519 0022 58BF     		it	pl
+ 520 0024 CCF10001 		rsbpl	r1, ip, #0
+ 521 0028 C9B2     		uxtb	r1, r1
+ 522              	.LVL57:
+ 232:application/OLED/OLED.c **** 
+ 233:application/OLED/OLED.c ****     if (pen == PEN_WRITE)
+ 523              		.loc 1 233 5 is_stmt 1 view .LVU107
+ 524              		.loc 1 233 8 is_stmt 0 view .LVU108
+ 525 002a 012A     		cmp	r2, #1
+ 526 002c 10D0     		beq	.L34
+ 234:application/OLED/OLED.c ****     {
+ 235:application/OLED/OLED.c ****         OLED_GRAM[x][page] |= 1 << row;
+ 236:application/OLED/OLED.c ****     }
+ 237:application/OLED/OLED.c ****     else if (pen == PEN_INVERSION)
+ 527              		.loc 1 237 10 is_stmt 1 view .LVU109
+ 528              		.loc 1 237 13 is_stmt 0 view .LVU110
+ 529 002e 022A     		cmp	r2, #2
+ 530 0030 19D0     		beq	.L35
+ 238:application/OLED/OLED.c ****     {
+ 239:application/OLED/OLED.c ****         OLED_GRAM[x][page] ^= 1 << row;
+ 240:application/OLED/OLED.c ****     }
+ 241:application/OLED/OLED.c ****     else
+ 242:application/OLED/OLED.c ****     {
+ 243:application/OLED/OLED.c ****         OLED_GRAM[x][page] &= ~(1 << row);
+ 531              		.loc 1 243 9 is_stmt 1 view .LVU111
+ 532              		.loc 1 243 21 is_stmt 0 view .LVU112
+ 533 0032 124A     		ldr	r2, .L36
+ 534              	.LVL58:
+ 535              		.loc 1 243 21 view .LVU113
+ 536 0034 02EBC000 		add	r0, r2, r0, lsl #3
+ 537              	.LVL59:
+ 538              		.loc 1 243 21 view .LVU114
+ 539 0038 10F803C0 		ldrb	ip, [r0, r3]	@ zero_extendqisi2
+ 540              		.loc 1 243 35 view .LVU115
+ 541 003c 0122     		movs	r2, #1
+ 542 003e 8A40     		lsls	r2, r2, r1
+ 543              		.loc 1 243 28 view .LVU116
+ 544 0040 D243     		mvns	r2, r2
+ 545 0042 52B2     		sxtb	r2, r2
+ 546 0044 0CEA0202 		and	r2, ip, r2
+ 547 0048 C254     		strb	r2, [r0, r3]
+ 548              	.LVL60:
+ 549              	.L28:
+ 244:application/OLED/OLED.c ****     }
+ 245:application/OLED/OLED.c **** }
+ 550              		.loc 1 245 1 view .LVU117
+ 551 004a 7047     		bx	lr
+ 552              	.LVL61:
+ 553              	.L33:
+ 230:application/OLED/OLED.c ****     row = y % 8;
+ 554              		.loc 1 230 10 view .LVU118
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 15
+
+
+ 555 004c CB1D     		adds	r3, r1, #7
+ 556 004e E0E7     		b	.L30
+ 557              	.LVL62:
+ 558              	.L34:
+ 235:application/OLED/OLED.c ****     }
+ 559              		.loc 1 235 9 is_stmt 1 view .LVU119
+ 235:application/OLED/OLED.c ****     }
+ 560              		.loc 1 235 21 is_stmt 0 view .LVU120
+ 561 0050 0A4A     		ldr	r2, .L36
+ 562              	.LVL63:
+ 235:application/OLED/OLED.c ****     }
+ 563              		.loc 1 235 21 view .LVU121
+ 564 0052 02EBC002 		add	r2, r2, r0, lsl #3
+ 565 0056 D05C     		ldrb	r0, [r2, r3]	@ zero_extendqisi2
+ 235:application/OLED/OLED.c ****     }
+ 566              		.loc 1 235 33 view .LVU122
+ 567 0058 4FF0010C 		mov	ip, #1
+ 568 005c 0CFA01F1 		lsl	r1, ip, r1
+ 569              	.LVL64:
+ 235:application/OLED/OLED.c ****     }
+ 570              		.loc 1 235 28 view .LVU123
+ 571 0060 0143     		orrs	r1, r1, r0
+ 572 0062 D154     		strb	r1, [r2, r3]
+ 573 0064 7047     		bx	lr
+ 574              	.LVL65:
+ 575              	.L35:
+ 239:application/OLED/OLED.c ****     }
+ 576              		.loc 1 239 9 is_stmt 1 view .LVU124
+ 239:application/OLED/OLED.c ****     }
+ 577              		.loc 1 239 21 is_stmt 0 view .LVU125
+ 578 0066 054A     		ldr	r2, .L36
+ 579              	.LVL66:
+ 239:application/OLED/OLED.c ****     }
+ 580              		.loc 1 239 21 view .LVU126
+ 581 0068 02EBC002 		add	r2, r2, r0, lsl #3
+ 582 006c D05C     		ldrb	r0, [r2, r3]	@ zero_extendqisi2
+ 239:application/OLED/OLED.c ****     }
+ 583              		.loc 1 239 33 view .LVU127
+ 584 006e 4FF0010C 		mov	ip, #1
+ 585 0072 0CFA01F1 		lsl	r1, ip, r1
+ 586              	.LVL67:
+ 239:application/OLED/OLED.c ****     }
+ 587              		.loc 1 239 28 view .LVU128
+ 588 0076 4140     		eors	r1, r1, r0
+ 589 0078 D154     		strb	r1, [r2, r3]
+ 590 007a 7047     		bx	lr
+ 591              	.L37:
+ 592              		.align	2
+ 593              	.L36:
+ 594 007c 00000000 		.word	OLED_GRAM
+ 595              		.cfi_endproc
+ 596              	.LFE74:
+ 598              		.section	.text.OLED_draw_line,"ax",%progbits
+ 599              		.align	1
+ 600              		.global	OLED_draw_line
+ 601              		.syntax unified
+ 602              		.thumb
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 16
+
+
+ 603              		.thumb_func
+ 605              	OLED_draw_line:
+ 606              	.LVL68:
+ 607              	.LFB75:
+ 246:application/OLED/OLED.c **** 
+ 247:application/OLED/OLED.c **** 
+ 248:application/OLED/OLED.c **** 
+ 249:application/OLED/OLED.c **** 
+ 250:application/OLED/OLED.c **** /**
+ 251:application/OLED/OLED.c ****   * @brief          draw a line from (x1, y1) to (x2, y2)
+ 252:application/OLED/OLED.c ****   * @param[in]      x1: the start point of line
+ 253:application/OLED/OLED.c ****   * @param[in]      y1: the start point of line
+ 254:application/OLED/OLED.c ****   * @param[in]      x2: the end point of line
+ 255:application/OLED/OLED.c ****   * @param[in]      y2: the end point of line
+ 256:application/OLED/OLED.c ****   * @param[in]      pen: type of operation,PEN_CLEAR,PEN_WRITE,PEN_INVERSION.
+ 257:application/OLED/OLED.c ****   * @retval         none
+ 258:application/OLED/OLED.c ****   */
+ 259:application/OLED/OLED.c **** /**
+ 260:application/OLED/OLED.c ****   * @brief          画一条直线，从(x1,y1)到(x2,y2)
+ 261:application/OLED/OLED.c ****   * @param[in]      x1: 起点
+ 262:application/OLED/OLED.c ****   * @param[in]      y1: 起点
+ 263:application/OLED/OLED.c ****   * @param[in]      x2: 终点
+ 264:application/OLED/OLED.c ****   * @param[in]      y2: 终点
+ 265:application/OLED/OLED.c ****   * @param[in]      pen: 操作类型,PEN_CLEAR,PEN_WRITE,PEN_INVERSION.
+ 266:application/OLED/OLED.c ****   * @retval         none
+ 267:application/OLED/OLED.c ****   */
+ 268:application/OLED/OLED.c ****   
+ 269:application/OLED/OLED.c **** void OLED_draw_line(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, pen_typedef pen)
+ 270:application/OLED/OLED.c **** {
+ 608              		.loc 1 270 1 is_stmt 1 view -0
+ 609              		.cfi_startproc
+ 610              		@ args = 4, pretend = 0, frame = 0
+ 611              		@ frame_needed = 0, uses_anonymous_args = 0
+ 612              		.loc 1 270 1 is_stmt 0 view .LVU130
+ 613 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 614              	.LCFI8:
+ 615              		.cfi_def_cfa_offset 24
+ 616              		.cfi_offset 4, -24
+ 617              		.cfi_offset 5, -20
+ 618              		.cfi_offset 6, -16
+ 619              		.cfi_offset 7, -12
+ 620              		.cfi_offset 8, -8
+ 621              		.cfi_offset 14, -4
+ 622 0004 0446     		mov	r4, r0
+ 623 0006 0E46     		mov	r6, r1
+ 624 0008 1746     		mov	r7, r2
+ 625 000a 9DF81880 		ldrb	r8, [sp, #24]	@ zero_extendqisi2
+ 271:application/OLED/OLED.c ****     uint8_t col = 0, row = 0;
+ 626              		.loc 1 271 5 is_stmt 1 view .LVU131
+ 627              	.LVL69:
+ 272:application/OLED/OLED.c ****     uint8_t x_st = 0, x_ed = 0, y_st = 0, y_ed = 0;
+ 628              		.loc 1 272 5 view .LVU132
+ 273:application/OLED/OLED.c ****     float k = 0.0f, b = 0.0f;
+ 629              		.loc 1 273 5 view .LVU133
+ 274:application/OLED/OLED.c **** 
+ 275:application/OLED/OLED.c ****     if (y1 == y2)
+ 630              		.loc 1 275 5 view .LVU134
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 17
+
+
+ 631              		.loc 1 275 8 is_stmt 0 view .LVU135
+ 632 000e 9942     		cmp	r1, r3
+ 633 0010 20D0     		beq	.L57
+ 276:application/OLED/OLED.c ****     {
+ 277:application/OLED/OLED.c ****         (x1 <= x2) ? (x_st = x1):(x_st = x2);
+ 278:application/OLED/OLED.c ****         (x1 <= x2) ? (x_ed = x2):(x_ed = x1);
+ 279:application/OLED/OLED.c **** 
+ 280:application/OLED/OLED.c ****         for (col = x_st; col <= x_ed; col++)
+ 281:application/OLED/OLED.c ****         {
+ 282:application/OLED/OLED.c ****             OLED_draw_point(col, y1, pen);
+ 283:application/OLED/OLED.c ****         }
+ 284:application/OLED/OLED.c ****     }
+ 285:application/OLED/OLED.c ****     else if (x1 == x2)
+ 634              		.loc 1 285 10 is_stmt 1 view .LVU136
+ 635              		.loc 1 285 13 is_stmt 0 view .LVU137
+ 636 0012 9042     		cmp	r0, r2
+ 637 0014 31D0     		beq	.L58
+ 286:application/OLED/OLED.c ****     {
+ 287:application/OLED/OLED.c ****         (y1 <= y2) ? (y_st = y1):(y_st = y2);
+ 288:application/OLED/OLED.c ****         (y1 <= y2) ? (y_ed = y2):(y_ed = y1);
+ 289:application/OLED/OLED.c **** 
+ 290:application/OLED/OLED.c ****         for (row = y_st; row <= y_ed; row++)
+ 291:application/OLED/OLED.c ****         {
+ 292:application/OLED/OLED.c ****             OLED_draw_point(x1, row, pen);
+ 293:application/OLED/OLED.c ****         }
+ 294:application/OLED/OLED.c ****     }
+ 295:application/OLED/OLED.c ****     else
+ 296:application/OLED/OLED.c ****     {
+ 297:application/OLED/OLED.c ****         k = ((float)(y2 - y1)) / (x2 - x1);
+ 638              		.loc 1 297 9 is_stmt 1 view .LVU138
+ 639              		.loc 1 297 14 is_stmt 0 view .LVU139
+ 640 0016 581A     		subs	r0, r3, r1
+ 641              	.LVL70:
+ 642              		.loc 1 297 14 view .LVU140
+ 643 0018 FFF7FEFF 		bl	__aeabi_i2f
+ 644              	.LVL71:
+ 645              		.loc 1 297 14 view .LVU141
+ 646 001c 0546     		mov	r5, r0
+ 647              		.loc 1 297 32 view .LVU142
+ 648 001e 381B     		subs	r0, r7, r4
+ 649 0020 FFF7FEFF 		bl	__aeabi_i2f
+ 650              	.LVL72:
+ 651 0024 0146     		mov	r1, r0
+ 652              		.loc 1 297 11 view .LVU143
+ 653 0026 2846     		mov	r0, r5
+ 654 0028 FFF7FEFF 		bl	__aeabi_fdiv
+ 655              	.LVL73:
+ 656 002c 0546     		mov	r5, r0
+ 657              	.LVL74:
+ 298:application/OLED/OLED.c ****         b = (float)y1 - k * x1;
+ 658              		.loc 1 298 9 is_stmt 1 view .LVU144
+ 659              		.loc 1 298 13 is_stmt 0 view .LVU145
+ 660 002e 3046     		mov	r0, r6
+ 661              	.LVL75:
+ 662              		.loc 1 298 13 view .LVU146
+ 663 0030 FFF7FEFF 		bl	__aeabi_ui2f
+ 664              	.LVL76:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 18
+
+
+ 665 0034 0646     		mov	r6, r0
+ 666              	.LVL77:
+ 667              		.loc 1 298 27 view .LVU147
+ 668 0036 2046     		mov	r0, r4
+ 669 0038 FFF7FEFF 		bl	__aeabi_i2f
+ 670              	.LVL78:
+ 671 003c 2946     		mov	r1, r5
+ 672 003e FFF7FEFF 		bl	__aeabi_fmul
+ 673              	.LVL79:
+ 674 0042 0146     		mov	r1, r0
+ 675              		.loc 1 298 11 view .LVU148
+ 676 0044 3046     		mov	r0, r6
+ 677 0046 FFF7FEFF 		bl	__aeabi_fsub
+ 678              	.LVL80:
+ 679 004a 0646     		mov	r6, r0
+ 680              	.LVL81:
+ 299:application/OLED/OLED.c **** 
+ 300:application/OLED/OLED.c ****         (x1 <= x2) ? (x_st = x1):(x_st = x2);
+ 681              		.loc 1 300 9 is_stmt 1 view .LVU149
+ 682              		.loc 1 300 33 is_stmt 0 view .LVU150
+ 683 004c BC42     		cmp	r4, r7
+ 684 004e 39D9     		bls	.L52
+ 685              		.loc 1 300 40 discriminator 2 view .LVU151
+ 686 0050 3C46     		mov	r4, r7
+ 687              	.LVL82:
+ 688              		.loc 1 300 40 discriminator 2 view .LVU152
+ 689 0052 37E0     		b	.L52
+ 690              	.LVL83:
+ 691              	.L57:
+ 277:application/OLED/OLED.c ****         (x1 <= x2) ? (x_ed = x2):(x_ed = x1);
+ 692              		.loc 1 277 9 is_stmt 1 view .LVU153
+ 277:application/OLED/OLED.c ****         (x1 <= x2) ? (x_ed = x2):(x_ed = x1);
+ 693              		.loc 1 277 33 is_stmt 0 view .LVU154
+ 694 0054 9042     		cmp	r0, r2
+ 695 0056 04D8     		bhi	.L54
+ 277:application/OLED/OLED.c ****         (x1 <= x2) ? (x_ed = x2):(x_ed = x1);
+ 696              		.loc 1 277 28 discriminator 1 view .LVU155
+ 697 0058 0546     		mov	r5, r0
+ 698              	.L40:
+ 699              	.LVL84:
+ 278:application/OLED/OLED.c **** 
+ 700              		.loc 1 278 9 is_stmt 1 view .LVU156
+ 278:application/OLED/OLED.c **** 
+ 701              		.loc 1 278 33 is_stmt 0 view .LVU157
+ 702 005a BC42     		cmp	r4, r7
+ 703 005c 0AD8     		bhi	.L42
+ 278:application/OLED/OLED.c **** 
+ 704              		.loc 1 278 28 discriminator 1 view .LVU158
+ 705 005e 3C46     		mov	r4, r7
+ 706              	.LVL85:
+ 280:application/OLED/OLED.c ****         {
+ 707              		.loc 1 280 9 is_stmt 1 view .LVU159
+ 280:application/OLED/OLED.c ****         {
+ 708              		.loc 1 280 9 is_stmt 0 view .LVU160
+ 709 0060 08E0     		b	.L42
+ 710              	.LVL86:
+ 711              	.L54:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 19
+
+
+ 277:application/OLED/OLED.c ****         (x1 <= x2) ? (x_ed = x2):(x_ed = x1);
+ 712              		.loc 1 277 40 discriminator 2 view .LVU161
+ 713 0062 1546     		mov	r5, r2
+ 714 0064 F9E7     		b	.L40
+ 715              	.LVL87:
+ 716              	.L43:
+ 282:application/OLED/OLED.c ****         }
+ 717              		.loc 1 282 13 is_stmt 1 view .LVU162
+ 718 0066 4246     		mov	r2, r8
+ 719 0068 71B2     		sxtb	r1, r6
+ 720 006a 68B2     		sxtb	r0, r5
+ 721 006c FFF7FEFF 		bl	OLED_draw_point
+ 722              	.LVL88:
+ 280:application/OLED/OLED.c ****         {
+ 723              		.loc 1 280 42 discriminator 3 view .LVU163
+ 724 0070 0135     		adds	r5, r5, #1
+ 725              	.LVL89:
+ 280:application/OLED/OLED.c ****         {
+ 726              		.loc 1 280 42 is_stmt 0 discriminator 3 view .LVU164
+ 727 0072 EDB2     		uxtb	r5, r5
+ 728              	.LVL90:
+ 729              	.L42:
+ 280:application/OLED/OLED.c ****         {
+ 730              		.loc 1 280 30 is_stmt 1 discriminator 1 view .LVU165
+ 731 0074 A542     		cmp	r5, r4
+ 732 0076 F6D9     		bls	.L43
+ 733 0078 26E0     		b	.L38
+ 734              	.LVL91:
+ 735              	.L58:
+ 287:application/OLED/OLED.c ****         (y1 <= y2) ? (y_ed = y2):(y_ed = y1);
+ 736              		.loc 1 287 9 view .LVU166
+ 287:application/OLED/OLED.c ****         (y1 <= y2) ? (y_ed = y2):(y_ed = y1);
+ 737              		.loc 1 287 33 is_stmt 0 view .LVU167
+ 738 007a 9942     		cmp	r1, r3
+ 739 007c 04D8     		bhi	.L55
+ 287:application/OLED/OLED.c ****         (y1 <= y2) ? (y_ed = y2):(y_ed = y1);
+ 740              		.loc 1 287 28 discriminator 1 view .LVU168
+ 741 007e 0D46     		mov	r5, r1
+ 742              	.L46:
+ 743              	.LVL92:
+ 288:application/OLED/OLED.c **** 
+ 744              		.loc 1 288 9 is_stmt 1 view .LVU169
+ 288:application/OLED/OLED.c **** 
+ 745              		.loc 1 288 33 is_stmt 0 view .LVU170
+ 746 0080 9E42     		cmp	r6, r3
+ 747 0082 0AD8     		bhi	.L48
+ 288:application/OLED/OLED.c **** 
+ 748              		.loc 1 288 28 discriminator 1 view .LVU171
+ 749 0084 1E46     		mov	r6, r3
+ 750              	.LVL93:
+ 290:application/OLED/OLED.c ****         {
+ 751              		.loc 1 290 9 is_stmt 1 view .LVU172
+ 290:application/OLED/OLED.c ****         {
+ 752              		.loc 1 290 9 is_stmt 0 view .LVU173
+ 753 0086 08E0     		b	.L48
+ 754              	.LVL94:
+ 755              	.L55:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 20
+
+
+ 287:application/OLED/OLED.c ****         (y1 <= y2) ? (y_ed = y2):(y_ed = y1);
+ 756              		.loc 1 287 40 discriminator 2 view .LVU174
+ 757 0088 1D46     		mov	r5, r3
+ 758 008a F9E7     		b	.L46
+ 759              	.LVL95:
+ 760              	.L49:
+ 292:application/OLED/OLED.c ****         }
+ 761              		.loc 1 292 13 is_stmt 1 view .LVU175
+ 762 008c 4246     		mov	r2, r8
+ 763 008e 69B2     		sxtb	r1, r5
+ 764 0090 60B2     		sxtb	r0, r4
+ 765 0092 FFF7FEFF 		bl	OLED_draw_point
+ 766              	.LVL96:
+ 290:application/OLED/OLED.c ****         {
+ 767              		.loc 1 290 42 discriminator 3 view .LVU176
+ 768 0096 0135     		adds	r5, r5, #1
+ 769              	.LVL97:
+ 290:application/OLED/OLED.c ****         {
+ 770              		.loc 1 290 42 is_stmt 0 discriminator 3 view .LVU177
+ 771 0098 EDB2     		uxtb	r5, r5
+ 772              	.LVL98:
+ 773              	.L48:
+ 290:application/OLED/OLED.c ****         {
+ 774              		.loc 1 290 30 is_stmt 1 discriminator 1 view .LVU178
+ 775 009a B542     		cmp	r5, r6
+ 776 009c F6D9     		bls	.L49
+ 777 009e 13E0     		b	.L38
+ 778              	.LVL99:
+ 779              	.L53:
+ 301:application/OLED/OLED.c ****         (x1 <= x2) ? (x_ed = x2):(x_ed = x2);
+ 302:application/OLED/OLED.c **** 
+ 303:application/OLED/OLED.c ****         for (col = x_st; col <= x_ed; col++)
+ 304:application/OLED/OLED.c ****         {
+ 305:application/OLED/OLED.c ****             OLED_draw_point(col, (uint8_t)(col * k + b), pen);
+ 780              		.loc 1 305 13 view .LVU179
+ 781              		.loc 1 305 48 is_stmt 0 view .LVU180
+ 782 00a0 2046     		mov	r0, r4
+ 783 00a2 FFF7FEFF 		bl	__aeabi_i2f
+ 784              	.LVL100:
+ 785 00a6 2946     		mov	r1, r5
+ 786 00a8 FFF7FEFF 		bl	__aeabi_fmul
+ 787              	.LVL101:
+ 788              		.loc 1 305 52 view .LVU181
+ 789 00ac 3146     		mov	r1, r6
+ 790 00ae FFF7FEFF 		bl	__aeabi_fadd
+ 791              	.LVL102:
+ 792              		.loc 1 305 34 view .LVU182
+ 793 00b2 FFF7FEFF 		bl	__aeabi_f2uiz
+ 794              	.LVL103:
+ 795              		.loc 1 305 13 view .LVU183
+ 796 00b6 4246     		mov	r2, r8
+ 797 00b8 41B2     		sxtb	r1, r0
+ 798 00ba 60B2     		sxtb	r0, r4
+ 799 00bc FFF7FEFF 		bl	OLED_draw_point
+ 800              	.LVL104:
+ 303:application/OLED/OLED.c ****         {
+ 801              		.loc 1 303 42 is_stmt 1 discriminator 3 view .LVU184
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 21
+
+
+ 802 00c0 0134     		adds	r4, r4, #1
+ 803              	.LVL105:
+ 303:application/OLED/OLED.c ****         {
+ 804              		.loc 1 303 42 is_stmt 0 discriminator 3 view .LVU185
+ 805 00c2 E4B2     		uxtb	r4, r4
+ 806              	.LVL106:
+ 807              	.L52:
+ 303:application/OLED/OLED.c ****         {
+ 808              		.loc 1 303 30 is_stmt 1 discriminator 1 view .LVU186
+ 809 00c4 BC42     		cmp	r4, r7
+ 810 00c6 EBD9     		bls	.L53
+ 811              	.LVL107:
+ 812              	.L38:
+ 306:application/OLED/OLED.c ****         }
+ 307:application/OLED/OLED.c ****     }
+ 308:application/OLED/OLED.c **** }
+ 813              		.loc 1 308 1 is_stmt 0 view .LVU187
+ 814 00c8 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 815              		.loc 1 308 1 view .LVU188
+ 816              		.cfi_endproc
+ 817              	.LFE75:
+ 819              		.section	.text.OLED_show_char,"ax",%progbits
+ 820              		.align	1
+ 821              		.global	OLED_show_char
+ 822              		.syntax unified
+ 823              		.thumb
+ 824              		.thumb_func
+ 826              	OLED_show_char:
+ 827              	.LVL108:
+ 828              	.LFB76:
+ 309:application/OLED/OLED.c **** 
+ 310:application/OLED/OLED.c **** 
+ 311:application/OLED/OLED.c **** /**
+ 312:application/OLED/OLED.c ****   * @brief          show a character
+ 313:application/OLED/OLED.c ****   * @param[in]      row: start row of character
+ 314:application/OLED/OLED.c ****   * @param[in]      col: start column of character
+ 315:application/OLED/OLED.c ****   * @param[in]      chr: the character ready to show
+ 316:application/OLED/OLED.c ****   * @retval         none
+ 317:application/OLED/OLED.c ****   */
+ 318:application/OLED/OLED.c **** /**
+ 319:application/OLED/OLED.c ****   * @brief          显示一个字符
+ 320:application/OLED/OLED.c ****   * @param[in]      row: 字符的开始行
+ 321:application/OLED/OLED.c ****   * @param[in]      col: 字符的开始列
+ 322:application/OLED/OLED.c ****   * @param[in]      chr: 字符
+ 323:application/OLED/OLED.c ****   * @retval         none
+ 324:application/OLED/OLED.c ****   */
+ 325:application/OLED/OLED.c **** void OLED_show_char(uint8_t row, uint8_t col, uint8_t chr)
+ 326:application/OLED/OLED.c **** {
+ 829              		.loc 1 326 1 is_stmt 1 view -0
+ 830              		.cfi_startproc
+ 831              		@ args = 0, pretend = 0, frame = 0
+ 832              		@ frame_needed = 0, uses_anonymous_args = 0
+ 833              		.loc 1 326 1 is_stmt 0 view .LVU190
+ 834 0000 2DE9F047 		push	{r4, r5, r6, r7, r8, r9, r10, lr}
+ 835              	.LCFI9:
+ 836              		.cfi_def_cfa_offset 32
+ 837              		.cfi_offset 4, -32
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 22
+
+
+ 838              		.cfi_offset 5, -28
+ 839              		.cfi_offset 6, -24
+ 840              		.cfi_offset 7, -20
+ 841              		.cfi_offset 8, -16
+ 842              		.cfi_offset 9, -12
+ 843              		.cfi_offset 10, -8
+ 844              		.cfi_offset 14, -4
+ 327:application/OLED/OLED.c ****     uint8_t x = col * 6;
+ 845              		.loc 1 327 5 is_stmt 1 view .LVU191
+ 846              		.loc 1 327 13 is_stmt 0 view .LVU192
+ 847 0004 01EB4101 		add	r1, r1, r1, lsl #1
+ 848              	.LVL109:
+ 849              		.loc 1 327 13 view .LVU193
+ 850 0008 4F00     		lsls	r7, r1, #1
+ 851 000a FFB2     		uxtb	r7, r7
+ 852              	.LVL110:
+ 328:application/OLED/OLED.c ****     uint8_t y = row * 12;
+ 853              		.loc 1 328 5 is_stmt 1 view .LVU194
+ 854              		.loc 1 328 13 is_stmt 0 view .LVU195
+ 855 000c 00EB4000 		add	r0, r0, r0, lsl #1
+ 856              	.LVL111:
+ 857              		.loc 1 328 13 view .LVU196
+ 858 0010 4FEA8008 		lsl	r8, r0, #2
+ 859 0014 5FFA88F8 		uxtb	r8, r8
+ 860              	.LVL112:
+ 329:application/OLED/OLED.c ****     uint8_t temp, t, t1;
+ 861              		.loc 1 329 5 is_stmt 1 view .LVU197
+ 330:application/OLED/OLED.c ****     uint8_t y0 = y;
+ 862              		.loc 1 330 5 view .LVU198
+ 331:application/OLED/OLED.c ****     chr = chr - ' ';
+ 863              		.loc 1 331 5 view .LVU199
+ 864              		.loc 1 331 9 is_stmt 0 view .LVU200
+ 865 0018 203A     		subs	r2, r2, #32
+ 866              	.LVL113:
+ 867              		.loc 1 331 9 view .LVU201
+ 868 001a 5FFA82FA 		uxtb	r10, r2
+ 869              	.LVL114:
+ 332:application/OLED/OLED.c **** 
+ 333:application/OLED/OLED.c ****     for (t = 0; t < 12; t++)
+ 870              		.loc 1 333 5 is_stmt 1 view .LVU202
+ 328:application/OLED/OLED.c ****     uint8_t temp, t, t1;
+ 871              		.loc 1 328 13 is_stmt 0 view .LVU203
+ 872 001e 4446     		mov	r4, r8
+ 873              		.loc 1 333 12 view .LVU204
+ 874 0020 4FF00009 		mov	r9, #0
+ 875              		.loc 1 333 5 view .LVU205
+ 876 0024 20E0     		b	.L60
+ 877              	.LVL115:
+ 878              	.L70:
+ 334:application/OLED/OLED.c ****     {
+ 335:application/OLED/OLED.c ****         temp = asc2_1206[chr][t];
+ 336:application/OLED/OLED.c **** 
+ 337:application/OLED/OLED.c ****         for (t1 = 0; t1 < 8; t1++)
+ 338:application/OLED/OLED.c ****         {
+ 339:application/OLED/OLED.c ****             if (temp&0x80)
+ 340:application/OLED/OLED.c ****                 OLED_draw_point(x, y, PEN_WRITE);
+ 879              		.loc 1 340 17 is_stmt 1 view .LVU206
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 23
+
+
+ 880 0026 0122     		movs	r2, #1
+ 881 0028 61B2     		sxtb	r1, r4
+ 882 002a 78B2     		sxtb	r0, r7
+ 883 002c FFF7FEFF 		bl	OLED_draw_point
+ 884              	.LVL116:
+ 885              	.L63:
+ 341:application/OLED/OLED.c ****             else
+ 342:application/OLED/OLED.c ****                 OLED_draw_point(x, y, PEN_CLEAR);
+ 343:application/OLED/OLED.c **** 
+ 344:application/OLED/OLED.c ****             temp <<= 1;
+ 886              		.loc 1 344 13 view .LVU207
+ 887              		.loc 1 344 18 is_stmt 0 view .LVU208
+ 888 0030 6D00     		lsls	r5, r5, #1
+ 889              	.LVL117:
+ 890              		.loc 1 344 18 view .LVU209
+ 891 0032 EDB2     		uxtb	r5, r5
+ 892              	.LVL118:
+ 345:application/OLED/OLED.c ****             y++;
+ 893              		.loc 1 345 13 is_stmt 1 view .LVU210
+ 894              		.loc 1 345 14 is_stmt 0 view .LVU211
+ 895 0034 0134     		adds	r4, r4, #1
+ 896              	.LVL119:
+ 897              		.loc 1 345 14 view .LVU212
+ 898 0036 E4B2     		uxtb	r4, r4
+ 899              	.LVL120:
+ 346:application/OLED/OLED.c ****             if ((y - y0) == 12)
+ 900              		.loc 1 346 13 is_stmt 1 view .LVU213
+ 901              		.loc 1 346 20 is_stmt 0 view .LVU214
+ 902 0038 A4EB0803 		sub	r3, r4, r8
+ 903              		.loc 1 346 16 view .LVU215
+ 904 003c 0C2B     		cmp	r3, #12
+ 905 003e 0CD0     		beq	.L69
+ 337:application/OLED/OLED.c ****         {
+ 906              		.loc 1 337 32 is_stmt 1 discriminator 2 view .LVU216
+ 907 0040 0136     		adds	r6, r6, #1
+ 908              	.LVL121:
+ 337:application/OLED/OLED.c ****         {
+ 909              		.loc 1 337 32 is_stmt 0 discriminator 2 view .LVU217
+ 910 0042 F6B2     		uxtb	r6, r6
+ 911              	.LVL122:
+ 912              	.L61:
+ 337:application/OLED/OLED.c ****         {
+ 913              		.loc 1 337 25 is_stmt 1 discriminator 1 view .LVU218
+ 914 0044 072E     		cmp	r6, #7
+ 915 0046 0BD8     		bhi	.L65
+ 339:application/OLED/OLED.c ****                 OLED_draw_point(x, y, PEN_WRITE);
+ 916              		.loc 1 339 13 view .LVU219
+ 339:application/OLED/OLED.c ****                 OLED_draw_point(x, y, PEN_WRITE);
+ 917              		.loc 1 339 16 is_stmt 0 view .LVU220
+ 918 0048 15F0800F 		tst	r5, #128
+ 919 004c EBD1     		bne	.L70
+ 342:application/OLED/OLED.c **** 
+ 920              		.loc 1 342 17 is_stmt 1 view .LVU221
+ 921 004e 0022     		movs	r2, #0
+ 922 0050 61B2     		sxtb	r1, r4
+ 923 0052 78B2     		sxtb	r0, r7
+ 924 0054 FFF7FEFF 		bl	OLED_draw_point
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 24
+
+
+ 925              	.LVL123:
+ 926 0058 EAE7     		b	.L63
+ 927              	.L69:
+ 347:application/OLED/OLED.c ****             {
+ 348:application/OLED/OLED.c ****                 y = y0;
+ 928              		.loc 1 348 17 view .LVU222
+ 929              	.LVL124:
+ 349:application/OLED/OLED.c ****                 x++;
+ 930              		.loc 1 349 17 view .LVU223
+ 931              		.loc 1 349 18 is_stmt 0 view .LVU224
+ 932 005a 0137     		adds	r7, r7, #1
+ 933              	.LVL125:
+ 934              		.loc 1 349 18 view .LVU225
+ 935 005c FFB2     		uxtb	r7, r7
+ 936              	.LVL126:
+ 350:application/OLED/OLED.c ****                 break;
+ 937              		.loc 1 350 17 is_stmt 1 view .LVU226
+ 348:application/OLED/OLED.c ****                 x++;
+ 938              		.loc 1 348 19 is_stmt 0 view .LVU227
+ 939 005e 4446     		mov	r4, r8
+ 940              	.LVL127:
+ 941              	.L65:
+ 333:application/OLED/OLED.c ****     {
+ 942              		.loc 1 333 26 is_stmt 1 discriminator 2 view .LVU228
+ 943 0060 09F10109 		add	r9, r9, #1
+ 944              	.LVL128:
+ 333:application/OLED/OLED.c ****     {
+ 945              		.loc 1 333 26 is_stmt 0 discriminator 2 view .LVU229
+ 946 0064 5FFA89F9 		uxtb	r9, r9
+ 947              	.LVL129:
+ 948              	.L60:
+ 333:application/OLED/OLED.c ****     {
+ 949              		.loc 1 333 19 is_stmt 1 discriminator 1 view .LVU230
+ 950 0068 B9F10B0F 		cmp	r9, #11
+ 951 006c 08D8     		bhi	.L71
+ 335:application/OLED/OLED.c **** 
+ 952              		.loc 1 335 9 view .LVU231
+ 335:application/OLED/OLED.c **** 
+ 953              		.loc 1 335 14 is_stmt 0 view .LVU232
+ 954 006e 0AEB4A02 		add	r2, r10, r10, lsl #1
+ 955 0072 044B     		ldr	r3, .L72
+ 956 0074 03EB8203 		add	r3, r3, r2, lsl #2
+ 957 0078 13F80950 		ldrb	r5, [r3, r9]	@ zero_extendqisi2
+ 958              	.LVL130:
+ 337:application/OLED/OLED.c ****         {
+ 959              		.loc 1 337 9 is_stmt 1 view .LVU233
+ 337:application/OLED/OLED.c ****         {
+ 960              		.loc 1 337 17 is_stmt 0 view .LVU234
+ 961 007c 0026     		movs	r6, #0
+ 337:application/OLED/OLED.c ****         {
+ 962              		.loc 1 337 9 view .LVU235
+ 963 007e E1E7     		b	.L61
+ 964              	.LVL131:
+ 965              	.L71:
+ 351:application/OLED/OLED.c ****             }
+ 352:application/OLED/OLED.c ****         }
+ 353:application/OLED/OLED.c ****     }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 25
+
+
+ 354:application/OLED/OLED.c **** }
+ 966              		.loc 1 354 1 view .LVU236
+ 967 0080 BDE8F087 		pop	{r4, r5, r6, r7, r8, r9, r10, pc}
+ 968              	.LVL132:
+ 969              	.L73:
+ 970              		.loc 1 354 1 view .LVU237
+ 971              		.align	2
+ 972              	.L72:
+ 973 0084 00000000 		.word	asc2_1206
+ 974              		.cfi_endproc
+ 975              	.LFE76:
+ 977              		.section	.text.OLED_show_string,"ax",%progbits
+ 978              		.align	1
+ 979              		.global	OLED_show_string
+ 980              		.syntax unified
+ 981              		.thumb
+ 982              		.thumb_func
+ 984              	OLED_show_string:
+ 985              	.LVL133:
+ 986              	.LFB77:
+ 355:application/OLED/OLED.c **** 
+ 356:application/OLED/OLED.c **** 
+ 357:application/OLED/OLED.c **** /**
+ 358:application/OLED/OLED.c ****   * @brief          show a character string
+ 359:application/OLED/OLED.c ****   * @param[in]      row: row of character string begin
+ 360:application/OLED/OLED.c ****   * @param[in]      col: column of character string begin
+ 361:application/OLED/OLED.c ****   * @param[in]      chr: the pointer to character string
+ 362:application/OLED/OLED.c ****   * @retval         none
+ 363:application/OLED/OLED.c ****   */
+ 364:application/OLED/OLED.c **** /**
+ 365:application/OLED/OLED.c ****   * @brief          显示一个字符串
+ 366:application/OLED/OLED.c ****   * @param[in]      row: 字符串的开始行
+ 367:application/OLED/OLED.c ****   * @param[in]      col: 字符串的开始列
+ 368:application/OLED/OLED.c ****   * @param[in]      chr: 字符串
+ 369:application/OLED/OLED.c ****   * @retval         none
+ 370:application/OLED/OLED.c ****   */
+ 371:application/OLED/OLED.c **** void OLED_show_string(uint8_t row, uint8_t col, uint8_t *chr)
+ 372:application/OLED/OLED.c **** {
+ 987              		.loc 1 372 1 is_stmt 1 view -0
+ 988              		.cfi_startproc
+ 989              		@ args = 0, pretend = 0, frame = 0
+ 990              		@ frame_needed = 0, uses_anonymous_args = 0
+ 991              		.loc 1 372 1 is_stmt 0 view .LVU239
+ 992 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 993              	.LCFI10:
+ 994              		.cfi_def_cfa_offset 24
+ 995              		.cfi_offset 3, -24
+ 996              		.cfi_offset 4, -20
+ 997              		.cfi_offset 5, -16
+ 998              		.cfi_offset 6, -12
+ 999              		.cfi_offset 7, -8
+ 1000              		.cfi_offset 14, -4
+ 1001 0002 0646     		mov	r6, r0
+ 1002 0004 0C46     		mov	r4, r1
+ 1003 0006 1746     		mov	r7, r2
+ 373:application/OLED/OLED.c ****     uint8_t n =0;
+ 1004              		.loc 1 373 5 is_stmt 1 view .LVU240
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 26
+
+
+ 1005              	.LVL134:
+ 374:application/OLED/OLED.c **** 
+ 375:application/OLED/OLED.c ****     while (chr[n] != '\0')
+ 1006              		.loc 1 375 5 view .LVU241
+ 373:application/OLED/OLED.c ****     uint8_t n =0;
+ 1007              		.loc 1 373 13 is_stmt 0 view .LVU242
+ 1008 0008 0025     		movs	r5, #0
+ 1009              		.loc 1 375 11 view .LVU243
+ 1010 000a 01E0     		b	.L75
+ 1011              	.LVL135:
+ 1012              	.L76:
+ 376:application/OLED/OLED.c ****     {
+ 377:application/OLED/OLED.c ****         OLED_show_char(row, col, chr[n]);
+ 378:application/OLED/OLED.c ****         col++;
+ 379:application/OLED/OLED.c **** 
+ 380:application/OLED/OLED.c ****         if (col > 20)
+ 381:application/OLED/OLED.c ****         {
+ 382:application/OLED/OLED.c ****             col = 0;
+ 383:application/OLED/OLED.c ****             row += 1;
+ 384:application/OLED/OLED.c ****         }
+ 385:application/OLED/OLED.c ****         n++;
+ 1013              		.loc 1 385 9 is_stmt 1 view .LVU244
+ 1014              		.loc 1 385 10 is_stmt 0 view .LVU245
+ 1015 000c 0135     		adds	r5, r5, #1
+ 1016              	.LVL136:
+ 1017              		.loc 1 385 10 view .LVU246
+ 1018 000e EDB2     		uxtb	r5, r5
+ 1019              	.LVL137:
+ 1020              	.L75:
+ 375:application/OLED/OLED.c ****     {
+ 1021              		.loc 1 375 19 is_stmt 1 view .LVU247
+ 375:application/OLED/OLED.c ****     {
+ 1022              		.loc 1 375 15 is_stmt 0 view .LVU248
+ 1023 0010 7A5D     		ldrb	r2, [r7, r5]	@ zero_extendqisi2
+ 375:application/OLED/OLED.c ****     {
+ 1024              		.loc 1 375 19 view .LVU249
+ 1025 0012 5AB1     		cbz	r2, .L79
+ 377:application/OLED/OLED.c ****         col++;
+ 1026              		.loc 1 377 9 is_stmt 1 view .LVU250
+ 1027 0014 2146     		mov	r1, r4
+ 1028 0016 3046     		mov	r0, r6
+ 1029 0018 FFF7FEFF 		bl	OLED_show_char
+ 1030              	.LVL138:
+ 378:application/OLED/OLED.c **** 
+ 1031              		.loc 1 378 9 view .LVU251
+ 378:application/OLED/OLED.c **** 
+ 1032              		.loc 1 378 12 is_stmt 0 view .LVU252
+ 1033 001c 0134     		adds	r4, r4, #1
+ 1034              	.LVL139:
+ 378:application/OLED/OLED.c **** 
+ 1035              		.loc 1 378 12 view .LVU253
+ 1036 001e E4B2     		uxtb	r4, r4
+ 1037              	.LVL140:
+ 380:application/OLED/OLED.c ****         {
+ 1038              		.loc 1 380 9 is_stmt 1 view .LVU254
+ 380:application/OLED/OLED.c ****         {
+ 1039              		.loc 1 380 12 is_stmt 0 view .LVU255
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 27
+
+
+ 1040 0020 142C     		cmp	r4, #20
+ 1041 0022 F3D9     		bls	.L76
+ 382:application/OLED/OLED.c ****             row += 1;
+ 1042              		.loc 1 382 13 is_stmt 1 view .LVU256
+ 1043              	.LVL141:
+ 383:application/OLED/OLED.c ****         }
+ 1044              		.loc 1 383 13 view .LVU257
+ 383:application/OLED/OLED.c ****         }
+ 1045              		.loc 1 383 17 is_stmt 0 view .LVU258
+ 1046 0024 0136     		adds	r6, r6, #1
+ 1047              	.LVL142:
+ 383:application/OLED/OLED.c ****         }
+ 1048              		.loc 1 383 17 view .LVU259
+ 1049 0026 F6B2     		uxtb	r6, r6
+ 1050              	.LVL143:
+ 382:application/OLED/OLED.c ****             row += 1;
+ 1051              		.loc 1 382 17 view .LVU260
+ 1052 0028 0024     		movs	r4, #0
+ 1053 002a EFE7     		b	.L76
+ 1054              	.LVL144:
+ 1055              	.L79:
+ 386:application/OLED/OLED.c ****     }
+ 387:application/OLED/OLED.c **** }
+ 1056              		.loc 1 387 1 view .LVU261
+ 1057 002c F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 1058              		.loc 1 387 1 view .LVU262
+ 1059              		.cfi_endproc
+ 1060              	.LFE77:
+ 1062              		.section	.text.OLED_printf,"ax",%progbits
+ 1063              		.align	1
+ 1064              		.global	OLED_printf
+ 1065              		.syntax unified
+ 1066              		.thumb
+ 1067              		.thumb_func
+ 1069              	OLED_printf:
+ 1070              	.LVL145:
+ 1071              	.LFB78:
+ 388:application/OLED/OLED.c **** 
+ 389:application/OLED/OLED.c **** 
+ 390:application/OLED/OLED.c **** /**
+ 391:application/OLED/OLED.c ****   * @brief          formatted output in oled 128*64
+ 392:application/OLED/OLED.c ****   * @param[in]      row: row of character string begin, 0 <= row <= 4;
+ 393:application/OLED/OLED.c ****   * @param[in]      col: column of character string begin, 0 <= col <= 20;
+ 394:application/OLED/OLED.c ****   * @param          *fmt: the pointer to format character string
+ 395:application/OLED/OLED.c ****   * @note           if the character length is more than one row at a time, the extra characters wi
+ 396:application/OLED/OLED.c ****   * @retval         none
+ 397:application/OLED/OLED.c ****   */
+ 398:application/OLED/OLED.c **** /**
+ 399:application/OLED/OLED.c ****   * @brief          格式输出
+ 400:application/OLED/OLED.c ****   * @param[in]      row: 开始列，0 <= row <= 4;
+ 401:application/OLED/OLED.c ****   * @param[in]      col: 开始行， 0 <= col <= 20;
+ 402:application/OLED/OLED.c ****   * @param[in]      *fmt:格式化输出字符串
+ 403:application/OLED/OLED.c ****   * @note           如果字符串长度大于一行，额外的字符会换行
+ 404:application/OLED/OLED.c ****   * @retval         none
+ 405:application/OLED/OLED.c ****   */
+ 406:application/OLED/OLED.c **** void OLED_printf(uint8_t row, uint8_t col, const char *fmt,...)
+ 407:application/OLED/OLED.c **** {
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 28
+
+
+ 1072              		.loc 1 407 1 is_stmt 1 view -0
+ 1073              		.cfi_startproc
+ 1074              		@ args = 4, pretend = 8, frame = 0
+ 1075              		@ frame_needed = 0, uses_anonymous_args = 1
+ 408:application/OLED/OLED.c ****     static uint8_t LCD_BUF[128] = {0};
+ 1076              		.loc 1 408 5 view .LVU264
+ 409:application/OLED/OLED.c ****     static va_list ap;
+ 1077              		.loc 1 409 5 view .LVU265
+ 410:application/OLED/OLED.c ****     uint8_t remain_size = 0;
+ 1078              		.loc 1 410 5 view .LVU266
+ 411:application/OLED/OLED.c **** 
+ 412:application/OLED/OLED.c ****     if ((row > 4) || (col > 20) )
+ 1079              		.loc 1 412 5 view .LVU267
+ 1080              		.loc 1 412 8 is_stmt 0 view .LVU268
+ 1081 0000 0428     		cmp	r0, #4
+ 1082 0002 1CD8     		bhi	.L83
+ 407:application/OLED/OLED.c ****     static uint8_t LCD_BUF[128] = {0};
+ 1083              		.loc 1 407 1 view .LVU269
+ 1084 0004 0CB4     		push	{r2, r3}
+ 1085              	.LCFI11:
+ 1086              		.cfi_def_cfa_offset 8
+ 1087              		.cfi_offset 2, -8
+ 1088              		.cfi_offset 3, -4
+ 1089 0006 70B5     		push	{r4, r5, r6, lr}
+ 1090              	.LCFI12:
+ 1091              		.cfi_def_cfa_offset 24
+ 1092              		.cfi_offset 4, -24
+ 1093              		.cfi_offset 5, -20
+ 1094              		.cfi_offset 6, -16
+ 1095              		.cfi_offset 14, -12
+ 1096 0008 0446     		mov	r4, r0
+ 1097 000a 0D46     		mov	r5, r1
+ 1098              		.loc 1 412 19 discriminator 1 view .LVU270
+ 1099 000c 1429     		cmp	r1, #20
+ 1100 000e 03D9     		bls	.L86
+ 1101              	.LVL146:
+ 1102              	.L80:
+ 413:application/OLED/OLED.c ****     {
+ 414:application/OLED/OLED.c ****         return;
+ 415:application/OLED/OLED.c ****     }
+ 416:application/OLED/OLED.c ****     va_start(ap, fmt);
+ 417:application/OLED/OLED.c **** 
+ 418:application/OLED/OLED.c ****     vsprintf((char *)LCD_BUF, fmt, ap);
+ 419:application/OLED/OLED.c **** 
+ 420:application/OLED/OLED.c ****     va_end(ap);
+ 421:application/OLED/OLED.c **** 
+ 422:application/OLED/OLED.c ****     remain_size = 21 - col;
+ 423:application/OLED/OLED.c **** 
+ 424:application/OLED/OLED.c ****     LCD_BUF[remain_size] = '\0';
+ 425:application/OLED/OLED.c **** 
+ 426:application/OLED/OLED.c ****     OLED_show_string(row, col, LCD_BUF);
+ 427:application/OLED/OLED.c **** }
+ 1103              		.loc 1 427 1 view .LVU271
+ 1104 0010 BDE87040 		pop	{r4, r5, r6, lr}
+ 1105              	.LCFI13:
+ 1106              		.cfi_remember_state
+ 1107              		.cfi_restore 14
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 29
+
+
+ 1108              		.cfi_restore 6
+ 1109              		.cfi_restore 5
+ 1110              		.cfi_restore 4
+ 1111              		.cfi_def_cfa_offset 8
+ 1112              	.LVL147:
+ 1113              		.loc 1 427 1 view .LVU272
+ 1114 0014 02B0     		add	sp, sp, #8
+ 1115              	.LCFI14:
+ 1116              		.cfi_restore 3
+ 1117              		.cfi_restore 2
+ 1118              		.cfi_def_cfa_offset 0
+ 1119 0016 7047     		bx	lr
+ 1120              	.LVL148:
+ 1121              	.L86:
+ 1122              	.LCFI15:
+ 1123              		.cfi_restore_state
+ 416:application/OLED/OLED.c **** 
+ 1124              		.loc 1 416 5 is_stmt 1 view .LVU273
+ 1125 0018 05AA     		add	r2, sp, #20
+ 1126 001a 094B     		ldr	r3, .L87
+ 1127 001c 1A60     		str	r2, [r3]
+ 418:application/OLED/OLED.c **** 
+ 1128              		.loc 1 418 5 view .LVU274
+ 1129 001e 094E     		ldr	r6, .L87+4
+ 1130 0020 0499     		ldr	r1, [sp, #16]
+ 1131              	.LVL149:
+ 418:application/OLED/OLED.c **** 
+ 1132              		.loc 1 418 5 is_stmt 0 view .LVU275
+ 1133 0022 3046     		mov	r0, r6
+ 1134              	.LVL150:
+ 418:application/OLED/OLED.c **** 
+ 1135              		.loc 1 418 5 view .LVU276
+ 1136 0024 FFF7FEFF 		bl	vsprintf
+ 1137              	.LVL151:
+ 420:application/OLED/OLED.c **** 
+ 1138              		.loc 1 420 5 is_stmt 1 view .LVU277
+ 422:application/OLED/OLED.c **** 
+ 1139              		.loc 1 422 5 view .LVU278
+ 422:application/OLED/OLED.c **** 
+ 1140              		.loc 1 422 17 is_stmt 0 view .LVU279
+ 1141 0028 C5F11503 		rsb	r3, r5, #21
+ 1142 002c DBB2     		uxtb	r3, r3
+ 1143              	.LVL152:
+ 424:application/OLED/OLED.c **** 
+ 1144              		.loc 1 424 5 is_stmt 1 view .LVU280
+ 424:application/OLED/OLED.c **** 
+ 1145              		.loc 1 424 26 is_stmt 0 view .LVU281
+ 1146 002e 0022     		movs	r2, #0
+ 1147 0030 F254     		strb	r2, [r6, r3]
+ 426:application/OLED/OLED.c **** }
+ 1148              		.loc 1 426 5 is_stmt 1 view .LVU282
+ 1149 0032 3246     		mov	r2, r6
+ 1150 0034 2946     		mov	r1, r5
+ 1151 0036 2046     		mov	r0, r4
+ 1152 0038 FFF7FEFF 		bl	OLED_show_string
+ 1153              	.LVL153:
+ 426:application/OLED/OLED.c **** }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 30
+
+
+ 1154              		.loc 1 426 5 is_stmt 0 view .LVU283
+ 1155 003c E8E7     		b	.L80
+ 1156              	.LVL154:
+ 1157              	.L83:
+ 1158              	.LCFI16:
+ 1159              		.cfi_def_cfa_offset 0
+ 1160              		.cfi_restore 2
+ 1161              		.cfi_restore 3
+ 1162              		.cfi_restore 4
+ 1163              		.cfi_restore 5
+ 1164              		.cfi_restore 6
+ 1165              		.cfi_restore 14
+ 426:application/OLED/OLED.c **** }
+ 1166              		.loc 1 426 5 view .LVU284
+ 1167 003e 7047     		bx	lr
+ 1168              	.L88:
+ 1169              		.align	2
+ 1170              	.L87:
+ 1171 0040 00000000 		.word	ap.1
+ 1172 0044 00000000 		.word	LCD_BUF.0
+ 1173              		.cfi_endproc
+ 1174              	.LFE78:
+ 1176              		.section	.text.OLED_refresh_gram,"ax",%progbits
+ 1177              		.align	1
+ 1178              		.global	OLED_refresh_gram
+ 1179              		.syntax unified
+ 1180              		.thumb
+ 1181              		.thumb_func
+ 1183              	OLED_refresh_gram:
+ 1184              	.LFB79:
+ 428:application/OLED/OLED.c **** 
+ 429:application/OLED/OLED.c **** /**
+ 430:application/OLED/OLED.c ****   * @brief          send the data of gram to oled sreen
+ 431:application/OLED/OLED.c ****   * @param[in]      none
+ 432:application/OLED/OLED.c ****   * @retval         none
+ 433:application/OLED/OLED.c ****   */
+ 434:application/OLED/OLED.c **** /**
+ 435:application/OLED/OLED.c ****   * @brief          发送数据到OLED的GRAM
+ 436:application/OLED/OLED.c ****   * @param[in]      none
+ 437:application/OLED/OLED.c ****   * @retval         none
+ 438:application/OLED/OLED.c ****   */
+ 439:application/OLED/OLED.c **** void OLED_refresh_gram(void)
+ 440:application/OLED/OLED.c **** {
+ 1185              		.loc 1 440 1 is_stmt 1 view -0
+ 1186              		.cfi_startproc
+ 1187              		@ args = 0, pretend = 0, frame = 0
+ 1188              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1189 0000 38B5     		push	{r3, r4, r5, lr}
+ 1190              	.LCFI17:
+ 1191              		.cfi_def_cfa_offset 16
+ 1192              		.cfi_offset 3, -16
+ 1193              		.cfi_offset 4, -12
+ 1194              		.cfi_offset 5, -8
+ 1195              		.cfi_offset 14, -4
+ 441:application/OLED/OLED.c ****     uint8_t i, n;
+ 1196              		.loc 1 441 5 view .LVU286
+ 442:application/OLED/OLED.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 31
+
+
+ 443:application/OLED/OLED.c ****     for (i = 0; i < 8; i++)
+ 1197              		.loc 1 443 5 view .LVU287
+ 1198              	.LVL155:
+ 1199              		.loc 1 443 12 is_stmt 0 view .LVU288
+ 1200 0002 0025     		movs	r5, #0
+ 1201              		.loc 1 443 5 view .LVU289
+ 1202 0004 01E0     		b	.L90
+ 1203              	.LVL156:
+ 1204              	.L96:
+ 1205              		.loc 1 443 25 is_stmt 1 discriminator 2 view .LVU290
+ 1206 0006 0135     		adds	r5, r5, #1
+ 1207              	.LVL157:
+ 1208              		.loc 1 443 25 is_stmt 0 discriminator 2 view .LVU291
+ 1209 0008 EDB2     		uxtb	r5, r5
+ 1210              	.LVL158:
+ 1211              	.L90:
+ 1212              		.loc 1 443 19 is_stmt 1 discriminator 1 view .LVU292
+ 1213 000a 072D     		cmp	r5, #7
+ 1214 000c 11D8     		bhi	.L95
+ 444:application/OLED/OLED.c ****     {
+ 445:application/OLED/OLED.c ****         OLED_set_pos(0, i);
+ 1215              		.loc 1 445 9 view .LVU293
+ 1216 000e 2946     		mov	r1, r5
+ 1217 0010 0020     		movs	r0, #0
+ 1218 0012 FFF7FEFF 		bl	OLED_set_pos
+ 1219              	.LVL159:
+ 446:application/OLED/OLED.c ****         for (n = 0; n < 128; n++)
+ 1220              		.loc 1 446 9 view .LVU294
+ 1221              		.loc 1 446 16 is_stmt 0 view .LVU295
+ 1222 0016 0024     		movs	r4, #0
+ 1223              	.LVL160:
+ 1224              	.L91:
+ 1225              		.loc 1 446 23 is_stmt 1 discriminator 1 view .LVU296
+ 1226 0018 14F0800F 		tst	r4, #128
+ 1227 001c F3D1     		bne	.L96
+ 447:application/OLED/OLED.c ****         {
+ 448:application/OLED/OLED.c ****             oled_write_byte(OLED_GRAM[n][i], OLED_DATA);
+ 1228              		.loc 1 448 13 view .LVU297
+ 1229 001e 054B     		ldr	r3, .L97
+ 1230 0020 03EBC403 		add	r3, r3, r4, lsl #3
+ 1231 0024 0121     		movs	r1, #1
+ 1232 0026 585D     		ldrb	r0, [r3, r5]	@ zero_extendqisi2
+ 1233 0028 FFF7FEFF 		bl	oled_write_byte
+ 1234              	.LVL161:
+ 446:application/OLED/OLED.c ****         for (n = 0; n < 128; n++)
+ 1235              		.loc 1 446 31 discriminator 3 view .LVU298
+ 1236 002c 0134     		adds	r4, r4, #1
+ 1237              	.LVL162:
+ 446:application/OLED/OLED.c ****         for (n = 0; n < 128; n++)
+ 1238              		.loc 1 446 31 is_stmt 0 discriminator 3 view .LVU299
+ 1239 002e E4B2     		uxtb	r4, r4
+ 1240              	.LVL163:
+ 446:application/OLED/OLED.c ****         for (n = 0; n < 128; n++)
+ 1241              		.loc 1 446 31 discriminator 3 view .LVU300
+ 1242 0030 F2E7     		b	.L91
+ 1243              	.LVL164:
+ 1244              	.L95:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 32
+
+
+ 449:application/OLED/OLED.c ****         }
+ 450:application/OLED/OLED.c ****     }
+ 451:application/OLED/OLED.c **** }
+ 1245              		.loc 1 451 1 view .LVU301
+ 1246 0032 38BD     		pop	{r3, r4, r5, pc}
+ 1247              	.LVL165:
+ 1248              	.L98:
+ 1249              		.loc 1 451 1 view .LVU302
+ 1250              		.align	2
+ 1251              	.L97:
+ 1252 0034 00000000 		.word	OLED_GRAM
+ 1253              		.cfi_endproc
+ 1254              	.LFE79:
+ 1256              		.section	.text.OLED_LOGO,"ax",%progbits
+ 1257              		.align	1
+ 1258              		.global	OLED_LOGO
+ 1259              		.syntax unified
+ 1260              		.thumb
+ 1261              		.thumb_func
+ 1263              	OLED_LOGO:
+ 1264              	.LFB80:
+ 452:application/OLED/OLED.c **** 
+ 453:application/OLED/OLED.c **** 
+ 454:application/OLED/OLED.c **** 
+ 455:application/OLED/OLED.c **** /**
+ 456:application/OLED/OLED.c ****   * @brief          show the logo of RoboMaster
+ 457:application/OLED/OLED.c ****   * @param[in]      none
+ 458:application/OLED/OLED.c ****   * @retval         none
+ 459:application/OLED/OLED.c ****   */
+ 460:application/OLED/OLED.c **** /**
+ 461:application/OLED/OLED.c ****   * @brief          显示RM的LOGO
+ 462:application/OLED/OLED.c ****   * @param[in]      none
+ 463:application/OLED/OLED.c ****   * @retval         none
+ 464:application/OLED/OLED.c ****   */
+ 465:application/OLED/OLED.c **** void OLED_LOGO(void)
+ 466:application/OLED/OLED.c **** {
+ 1265              		.loc 1 466 1 is_stmt 1 view -0
+ 1266              		.cfi_startproc
+ 1267              		@ args = 0, pretend = 0, frame = 0
+ 1268              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1269 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 1270              	.LCFI18:
+ 1271              		.cfi_def_cfa_offset 24
+ 1272              		.cfi_offset 4, -24
+ 1273              		.cfi_offset 5, -20
+ 1274              		.cfi_offset 6, -16
+ 1275              		.cfi_offset 7, -12
+ 1276              		.cfi_offset 8, -8
+ 1277              		.cfi_offset 14, -4
+ 467:application/OLED/OLED.c ****     uint8_t temp_char = 0;
+ 1278              		.loc 1 467 5 view .LVU304
+ 1279              	.LVL166:
+ 468:application/OLED/OLED.c ****     uint8_t x = 0, y = 0;
+ 1280              		.loc 1 468 5 view .LVU305
+ 469:application/OLED/OLED.c ****     uint8_t i = 0;
+ 1281              		.loc 1 469 5 view .LVU306
+ 470:application/OLED/OLED.c ****     OLED_operate_gram(PEN_CLEAR);
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 33
+
+
+ 1282              		.loc 1 470 5 view .LVU307
+ 1283 0004 0020     		movs	r0, #0
+ 1284 0006 FFF7FEFF 		bl	OLED_operate_gram
+ 1285              	.LVL167:
+ 471:application/OLED/OLED.c **** 
+ 472:application/OLED/OLED.c **** 
+ 473:application/OLED/OLED.c ****     for(; y < 64; y += 8)
+ 1286              		.loc 1 473 5 view .LVU308
+ 468:application/OLED/OLED.c ****     uint8_t i = 0;
+ 1287              		.loc 1 468 20 is_stmt 0 view .LVU309
+ 1288 000a 0027     		movs	r7, #0
+ 1289              		.loc 1 473 5 view .LVU310
+ 1290 000c 26E0     		b	.L100
+ 1291              	.LVL168:
+ 1292              	.L110:
+ 474:application/OLED/OLED.c ****     {
+ 475:application/OLED/OLED.c ****         for(x = 0; x < 128; x++)
+ 476:application/OLED/OLED.c ****         {
+ 477:application/OLED/OLED.c ****             temp_char = LOGO_BMP[x][y/8];
+ 478:application/OLED/OLED.c ****             for(i = 0; i < 8; i++)
+ 479:application/OLED/OLED.c ****             {
+ 480:application/OLED/OLED.c ****                 if(temp_char & 0x80)
+ 481:application/OLED/OLED.c ****                 {
+ 482:application/OLED/OLED.c ****                     OLED_draw_point(x, y + i,PEN_WRITE);
+ 1293              		.loc 1 482 21 is_stmt 1 view .LVU311
+ 1294              		.loc 1 482 42 is_stmt 0 view .LVU312
+ 1295 000e 3919     		adds	r1, r7, r4
+ 1296              		.loc 1 482 21 view .LVU313
+ 1297 0010 0122     		movs	r2, #1
+ 1298 0012 49B2     		sxtb	r1, r1
+ 1299 0014 3046     		mov	r0, r6
+ 1300 0016 FFF7FEFF 		bl	OLED_draw_point
+ 1301              	.LVL169:
+ 1302              	.L103:
+ 483:application/OLED/OLED.c ****                 }
+ 484:application/OLED/OLED.c ****                 else
+ 485:application/OLED/OLED.c ****                 {
+ 486:application/OLED/OLED.c ****                     OLED_draw_point(x,y + i,PEN_CLEAR);
+ 487:application/OLED/OLED.c ****                 }
+ 488:application/OLED/OLED.c ****                 temp_char <<= 1;
+ 1303              		.loc 1 488 17 is_stmt 1 view .LVU314
+ 1304              		.loc 1 488 27 is_stmt 0 view .LVU315
+ 1305 001a 6D00     		lsls	r5, r5, #1
+ 1306              	.LVL170:
+ 1307              		.loc 1 488 27 view .LVU316
+ 1308 001c EDB2     		uxtb	r5, r5
+ 1309              	.LVL171:
+ 478:application/OLED/OLED.c ****             {
+ 1310              		.loc 1 478 32 is_stmt 1 discriminator 2 view .LVU317
+ 1311 001e 0134     		adds	r4, r4, #1
+ 1312              	.LVL172:
+ 478:application/OLED/OLED.c ****             {
+ 1313              		.loc 1 478 32 is_stmt 0 discriminator 2 view .LVU318
+ 1314 0020 E4B2     		uxtb	r4, r4
+ 1315              	.LVL173:
+ 1316              	.L101:
+ 478:application/OLED/OLED.c ****             {
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 34
+
+
+ 1317              		.loc 1 478 26 is_stmt 1 discriminator 1 view .LVU319
+ 1318 0022 072C     		cmp	r4, #7
+ 1319 0024 09D8     		bhi	.L109
+ 480:application/OLED/OLED.c ****                 {
+ 1320              		.loc 1 480 17 view .LVU320
+ 480:application/OLED/OLED.c ****                 {
+ 1321              		.loc 1 480 19 is_stmt 0 view .LVU321
+ 1322 0026 15F0800F 		tst	r5, #128
+ 1323 002a F0D1     		bne	.L110
+ 486:application/OLED/OLED.c ****                 }
+ 1324              		.loc 1 486 21 is_stmt 1 view .LVU322
+ 486:application/OLED/OLED.c ****                 }
+ 1325              		.loc 1 486 41 is_stmt 0 view .LVU323
+ 1326 002c 3919     		adds	r1, r7, r4
+ 486:application/OLED/OLED.c ****                 }
+ 1327              		.loc 1 486 21 view .LVU324
+ 1328 002e 0022     		movs	r2, #0
+ 1329 0030 49B2     		sxtb	r1, r1
+ 1330 0032 3046     		mov	r0, r6
+ 1331 0034 FFF7FEFF 		bl	OLED_draw_point
+ 1332              	.LVL174:
+ 1333 0038 EFE7     		b	.L103
+ 1334              	.L109:
+ 475:application/OLED/OLED.c ****         {
+ 1335              		.loc 1 475 30 is_stmt 1 discriminator 2 view .LVU325
+ 1336 003a 08F10108 		add	r8, r8, #1
+ 1337              	.LVL175:
+ 475:application/OLED/OLED.c ****         {
+ 1338              		.loc 1 475 30 is_stmt 0 discriminator 2 view .LVU326
+ 1339 003e 5FFA88F8 		uxtb	r8, r8
+ 1340              	.LVL176:
+ 1341              	.L106:
+ 475:application/OLED/OLED.c ****         {
+ 1342              		.loc 1 475 22 is_stmt 1 discriminator 1 view .LVU327
+ 1343 0042 4FFA88F6 		sxtb	r6, r8
+ 1344 0046 002E     		cmp	r6, #0
+ 1345 0048 06DB     		blt	.L111
+ 477:application/OLED/OLED.c ****             for(i = 0; i < 8; i++)
+ 1346              		.loc 1 477 13 view .LVU328
+ 477:application/OLED/OLED.c ****             for(i = 0; i < 8; i++)
+ 1347              		.loc 1 477 38 is_stmt 0 view .LVU329
+ 1348 004a FB08     		lsrs	r3, r7, #3
+ 477:application/OLED/OLED.c ****             for(i = 0; i < 8; i++)
+ 1349              		.loc 1 477 23 view .LVU330
+ 1350 004c 084A     		ldr	r2, .L113
+ 1351 004e 02EBC802 		add	r2, r2, r8, lsl #3
+ 1352 0052 D55C     		ldrb	r5, [r2, r3]	@ zero_extendqisi2
+ 1353              	.LVL177:
+ 478:application/OLED/OLED.c ****             {
+ 1354              		.loc 1 478 13 is_stmt 1 view .LVU331
+ 478:application/OLED/OLED.c ****             {
+ 1355              		.loc 1 478 19 is_stmt 0 view .LVU332
+ 1356 0054 0024     		movs	r4, #0
+ 478:application/OLED/OLED.c ****             {
+ 1357              		.loc 1 478 13 view .LVU333
+ 1358 0056 E4E7     		b	.L101
+ 1359              	.LVL178:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 35
+
+
+ 1360              	.L111:
+ 473:application/OLED/OLED.c ****     {
+ 1361              		.loc 1 473 21 is_stmt 1 view .LVU334
+ 1362 0058 0837     		adds	r7, r7, #8
+ 1363              	.LVL179:
+ 473:application/OLED/OLED.c ****     {
+ 1364              		.loc 1 473 21 is_stmt 0 view .LVU335
+ 1365 005a FFB2     		uxtb	r7, r7
+ 1366              	.LVL180:
+ 1367              	.L100:
+ 473:application/OLED/OLED.c ****     {
+ 1368              		.loc 1 473 13 is_stmt 1 discriminator 1 view .LVU336
+ 1369 005c 3F2F     		cmp	r7, #63
+ 1370 005e 02D8     		bhi	.L112
+ 475:application/OLED/OLED.c ****         {
+ 1371              		.loc 1 475 15 is_stmt 0 view .LVU337
+ 1372 0060 4FF00008 		mov	r8, #0
+ 1373 0064 EDE7     		b	.L106
+ 1374              	.L112:
+ 489:application/OLED/OLED.c ****             }
+ 490:application/OLED/OLED.c ****         }
+ 491:application/OLED/OLED.c ****     }
+ 492:application/OLED/OLED.c ****     OLED_refresh_gram();
+ 1375              		.loc 1 492 5 is_stmt 1 view .LVU338
+ 1376 0066 FFF7FEFF 		bl	OLED_refresh_gram
+ 1377              	.LVL181:
+ 493:application/OLED/OLED.c **** }
+ 1378              		.loc 1 493 1 is_stmt 0 view .LVU339
+ 1379 006a BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 1380              	.LVL182:
+ 1381              	.L114:
+ 1382              		.loc 1 493 1 view .LVU340
+ 1383 006e 00BF     		.align	2
+ 1384              	.L113:
+ 1385 0070 00000000 		.word	LOGO_BMP
+ 1386              		.cfi_endproc
+ 1387              	.LFE80:
+ 1389              		.section	.bss.LCD_BUF.0,"aw",%nobits
+ 1390              		.align	2
+ 1393              	LCD_BUF.0:
+ 1394 0000 00000000 		.space	128
+ 1394      00000000 
+ 1394      00000000 
+ 1394      00000000 
+ 1394      00000000 
+ 1395              		.section	.bss.ap.1,"aw",%nobits
+ 1396              		.align	2
+ 1399              	ap.1:
+ 1400 0000 00000000 		.space	4
+ 1401              		.section	.bss.cmd_data.2,"aw",%nobits
+ 1402              		.align	2
+ 1405              	cmd_data.2:
+ 1406 0000 0000     		.space	2
+ 1407              		.section	.bss.OLED_GRAM,"aw",%nobits
+ 1408              		.align	2
+ 1411              	OLED_GRAM:
+ 1412 0000 00000000 		.space	1024
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 36
+
+
+ 1412      00000000 
+ 1412      00000000 
+ 1412      00000000 
+ 1412      00000000 
+ 1413              		.global	LOGO_BMP
+ 1414              		.section	.rodata.LOGO_BMP,"a"
+ 1415              		.align	2
+ 1418              	LOGO_BMP:
+ 1419 0000 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1419      00000000 
+ 1420 0008 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1420      00000000 
+ 1421 0010 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1421      00000000 
+ 1422 0018 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1422      00000000 
+ 1423 0020 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1423      00000000 
+ 1424 0028 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1424      00000000 
+ 1425 0030 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1425      00000000 
+ 1426 0038 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1426      00000000 
+ 1427 0040 00000000 		.ascii	"\000\000\000\000\000\000\000\006"
+ 1427      00000006 
+ 1428 0048 00000000 		.ascii	"\000\000\000\000\000\000\000\036"
+ 1428      0000001E 
+ 1429 0050 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1429      000000DE 
+ 1430 0058 00000000 		.ascii	"\000\000\000\000\000\000\000\330"
+ 1430      000000D8 
+ 1431 0060 00000000 		.ascii	"\000\000\000\000\000\000\000\330"
+ 1431      000000D8 
+ 1432 0068 00000000 		.ascii	"\000\000\000\000\000\000\000\330"
+ 1432      000000D8 
+ 1433 0070 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1433      000000DE 
+ 1434 0078 00000000 		.ascii	"\000\000\000\000\000\000\000\376"
+ 1434      000000FE 
+ 1435 0080 00000000 		.ascii	"\000\000\000\000\000\000\000\366"
+ 1435      000000F6 
+ 1436 0088 00000000 		.ascii	"\000\000\000\000\000\000\000r"
+ 1436      00000072 
+ 1437 0090 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1437      00000000 
+ 1438 0098 00000000 		.ascii	"\000\000\000\000\000\000\000|"
+ 1438      0000007C 
+ 1439 00a0 00000000 		.ascii	"\000\000\000\000\000\000\000\376"
+ 1439      000000FE 
+ 1440 00a8 00000000 		.ascii	"\000\000\000\000\000\000\000\306"
+ 1440      000000C6 
+ 1441 00b0 00000000 		.ascii	"\000\000\000\000\000\000\000\306"
+ 1441      000000C6 
+ 1442 00b8 00000000 		.ascii	"\000\000\000\000\000\000\000\306"
+ 1442      000000C6 
+ 1443 00c0 00000000 		.ascii	"\000\000\000\000\000\000\000\376"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 37
+
+
+ 1443      000000FE 
+ 1444 00c8 00000000 		.ascii	"\000\000\000\000\000\000\000|"
+ 1444      0000007C 
+ 1445 00d0 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1445      00000000 
+ 1446 00d8 00000000 		.ascii	"\000\000\000\000\000\000\000\036"
+ 1446      0000001E 
+ 1447 00e0 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1447      000000DE 
+ 1448 00e8 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1448      000000D6 
+ 1449 00f0 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1449      000000D6 
+ 1450 00f8 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1450      000000D6 
+ 1451 0100 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1451      000000D6 
+ 1452 0108 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1452      000000DE 
+ 1453 0110 40000000 		.ascii	"@\000\000\000\000\000\000\376"
+ 1453      000000FE 
+ 1454 0118 60000000 		.ascii	"`\000\000\000\000\020\000l"
+ 1454      0010006C 
+ 1455 0120 70000000 		.ascii	"p\000\000\000\0000\000\000"
+ 1455      00300000 
+ 1456 0128 78000000 		.ascii	"x\000\000\000\000\360\000|"
+ 1456      00F0007C 
+ 1457 0130 7C000000 		.ascii	"|\000\000\000\007\360\000\376"
+ 1457      07F000FE 
+ 1458 0138 7E000000 		.ascii	"~\000\000\000?\360\000\306"
+ 1458      3FF000C6 
+ 1459 0140 7F000001 		.ascii	"\177\000\000\001\377\360\000\306"
+ 1459      FFF000C6 
+ 1460 0148 7F80000F 		.ascii	"\177\200\000\017\377\360\000\306"
+ 1460      FFF000C6 
+ 1461 0150 7FC0007F 		.ascii	"\177\300\000\177\377\360\000\376"
+ 1461      FFF000FE 
+ 1462 0158 7FE003FF 		.ascii	"\177\340\003\377\377\360\000|"
+ 1462      FFF0007C 
+ 1463 0160 7FF03FFF 		.ascii	"\177\360?\377\377\360\000\002"
+ 1463      FFF00002 
+ 1464 0168 7FF83FFF 		.ascii	"\177\370?\377\377\360\000\006"
+ 1464      FFF00006 
+ 1465 0170 7FFC3FFF 		.ascii	"\177\374?\377\377\360\000\036"
+ 1465      FFF0001E 
+ 1466 0178 7FFE3FFF 		.ascii	"\177\376?\377\377\360\000\274"
+ 1466      FFF000BC 
+ 1467 0180 7FFF3FFF 		.ascii	"\177\377?\377\377\360\000\340"
+ 1467      FFF000E0 
+ 1468 0188 7FFFBFFF 		.ascii	"\177\377\277\377\377\200\000\370"
+ 1468      FF8000F8 
+ 1469 0190 7FFFFFFF 		.ascii	"\177\377\377\377\374\000\000>"
+ 1469      FC00003E 
+ 1470 0198 7FFFFFFF 		.ascii	"\177\377\377\377\340\000\000\016"
+ 1470      E000000E 
+ 1471 01a0 7FFFFFFF 		.ascii	"\177\377\377\377\000\000\000\270"
+ 1471      000000B8 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 38
+
+
+ 1472 01a8 7FFFFFF8 		.ascii	"\177\377\377\370\000\000\000\340"
+ 1472      000000E0 
+ 1473 01b0 7FFFFFF0 		.ascii	"\177\377\377\360\000\000\000\376"
+ 1473      000000FE 
+ 1474 01b8 7FFFFFF0 		.ascii	"\177\377\377\360\000\000\000\036"
+ 1474      0000001E 
+ 1475 01c0 7FFFFFF0 		.ascii	"\177\377\377\360\000\000\000\002"
+ 1475      00000002 
+ 1476 01c8 7FFFFFF0 		.ascii	"\177\377\377\360\000\000\000\000"
+ 1476      00000000 
+ 1477 01d0 7FEFFFF0 		.ascii	"\177\357\377\360\002\000\000\006"
+ 1477      02000006 
+ 1478 01d8 7FE7FFF0 		.ascii	"\177\347\377\360\002\000\000\016"
+ 1478      0200000E 
+ 1479 01e0 7FE3FFF0 		.ascii	"\177\343\377\360\002\000\000\034"
+ 1479      0200001C 
+ 1480 01e8 7FE1FFF8 		.ascii	"\177\341\377\370\003\000\000\272"
+ 1480      030000BA 
+ 1481 01f0 7FE0FFFC 		.ascii	"\177\340\377\374\003\000\000\366"
+ 1481      030000F6 
+ 1482 01f8 7FE07FFE 		.ascii	"\177\340\177\376\003\200\000\346"
+ 1482      038000E6 
+ 1483 0200 7FE03FFF 		.ascii	"\177\340?\377\003\200\000\366"
+ 1483      038000F6 
+ 1484 0208 7FE03FFF 		.ascii	"\177\340?\377\203\300\000>"
+ 1484      83C0003E 
+ 1485 0210 7FE03FFF 		.ascii	"\177\340?\377\303\300\000\016"
+ 1485      C3C0000E 
+ 1486 0218 7FE03FFF 		.ascii	"\177\340?\377\343\340\000\002"
+ 1486      E3E00002 
+ 1487 0220 7FE03FFF 		.ascii	"\177\340?\377\363\340\000\000"
+ 1487      F3E00000 
+ 1488 0228 7FE03FFF 		.ascii	"\177\340?\377\373\360\000\002"
+ 1488      FBF00002 
+ 1489 0230 7FE03FFF 		.ascii	"\177\340?\377\377\360\000f"
+ 1489      FFF00066 
+ 1490 0238 7FE03FFF 		.ascii	"\177\340?\377\377\370\000\366"
+ 1490      FFF800F6 
+ 1491 0240 7FE03FFF 		.ascii	"\177\340?\377\377\370\000\326"
+ 1491      FFF800D6 
+ 1492 0248 7FE03FFF 		.ascii	"\177\340?\377\377\374\000\326"
+ 1492      FFFC00D6 
+ 1493 0250 7FF07FFF 		.ascii	"\177\360\177\377\377\374\000\326"
+ 1493      FFFC00D6 
+ 1494 0258 7FF8FFF7 		.ascii	"\177\370\377\367\377\376\000\326"
+ 1494      FFFE00D6 
+ 1495 0260 7FFFFFF3 		.ascii	"\177\377\377\363\377\376\000\336"
+ 1495      FFFE00DE 
+ 1496 0268 3FFFFFE1 		.ascii	"?\377\377\341\377\377\000\214"
+ 1496      FFFF008C 
+ 1497 0270 3FFFFFE0 		.ascii	"?\377\377\340\377\317\000@"
+ 1497      FFCF0040 
+ 1498 0278 1FFFFFC0 		.ascii	"\037\377\377\300\177\307\200\300"
+ 1498      7FC780C0 
+ 1499 0280 1FFFFFC0 		.ascii	"\037\377\377\300?\303\200\300"
+ 1499      3FC380C0 
+ 1500 0288 0FFFFF80 		.ascii	"\017\377\377\200\037\301\300\376"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 39
+
+
+ 1500      1FC1C0FE 
+ 1501 0290 07FFFF00 		.ascii	"\007\377\377\000\017\300\300\376"
+ 1501      0FC0C0FE 
+ 1502 0298 03FFFE00 		.ascii	"\003\377\376\000\007\300`\300"
+ 1502      07C060C0 
+ 1503 02a0 01FFFC00 		.ascii	"\001\377\374\000\003\300 \300"
+ 1503      03C020C0 
+ 1504 02a8 007FF000 		.ascii	"\000\177\360\000\001\300\000\206"
+ 1504      01C00086 
+ 1505 02b0 000F8000 		.ascii	"\000\017\200\000\000\300\000\026"
+ 1505      00C00016 
+ 1506 02b8 00000000 		.ascii	"\000\000\000\000\000@\000\326"
+ 1506      004000D6 
+ 1507 02c0 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1507      000000D6 
+ 1508 02c8 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1508      000000D6 
+ 1509 02d0 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1509      000000D6 
+ 1510 02d8 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1510      000000D6 
+ 1511 02e0 00000000 		.ascii	"\000\000\000\000\000\000\000\320"
+ 1511      000000D0 
+ 1512 02e8 00000000 		.ascii	"\000\000\000\000\000\000\000\300"
+ 1512      000000C0 
+ 1513 02f0 00000000 		.ascii	"\000\000\000\000\000\000\000\006"
+ 1513      00000006 
+ 1514 02f8 00000000 		.ascii	"\000\000\000\000\000\000\000\036"
+ 1514      0000001E 
+ 1515 0300 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1515      000000DE 
+ 1516 0308 00000000 		.ascii	"\000\000\000\000\000\000\000\330"
+ 1516      000000D8 
+ 1517 0310 00000000 		.ascii	"\000\000\000\000\000\000\000\330"
+ 1517      000000D8 
+ 1518 0318 00000000 		.ascii	"\000\000\000\000\000\000\000\330"
+ 1518      000000D8 
+ 1519 0320 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1519      000000DE 
+ 1520 0328 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1520      000000DE 
+ 1521 0330 00000000 		.ascii	"\000\000\000\000\000\000\000\366"
+ 1521      000000F6 
+ 1522 0338 00000000 		.ascii	"\000\000\000\000\000\000\000r"
+ 1522      00000072 
+ 1523 0340 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1523      00000000 
+ 1524 0348 00000000 		.ascii	"\000\000\000\000\000\000\000b"
+ 1524      00000062 
+ 1525 0350 00000000 		.ascii	"\000\000\000\000\000\000\000\366"
+ 1525      000000F6 
+ 1526 0358 00000000 		.ascii	"\000\000\000\000\000\000\000\366"
+ 1526      000000F6 
+ 1527 0360 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1527      000000D6 
+ 1528 0368 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1528      000000D6 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 40
+
+
+ 1529 0370 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1529      000000D6 
+ 1530 0378 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1530      000000DE 
+ 1531 0380 00000000 		.ascii	"\000\000\000\000\000\000\000\214"
+ 1531      0000008C 
+ 1532 0388 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1532      00000000 
+ 1533 0390 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1533      00000000 
+ 1534 0398 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1534      00000000 
+ 1535 03a0 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1535      00000000 
+ 1536 03a8 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1536      00000000 
+ 1537 03b0 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1537      00000000 
+ 1538 03b8 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1538      00000000 
+ 1539 03c0 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1539      00000000 
+ 1540 03c8 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1540      00000000 
+ 1541 03d0 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1541      00000000 
+ 1542 03d8 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1542      00000000 
+ 1543 03e0 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1543      00000000 
+ 1544 03e8 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1544      00000000 
+ 1545 03f0 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1545      00000000 
+ 1546 03f8 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1546      00000000 
+ 1547              		.global	asc2_1206
+ 1548              		.section	.rodata.asc2_1206,"a"
+ 1549              		.align	2
+ 1552              	asc2_1206:
+ 1553 0000 00000000 		.ascii	"\000\000\000\000\000\000\000\000\000\000\000\000"
+ 1553      00000000 
+ 1553      00000000 
+ 1554 000c 00000000 		.ascii	"\000\000\000\000?@\000\000\000\000\000\000"
+ 1554      3F400000 
+ 1554      00000000 
+ 1555 0018 00003000 		.ascii	"\000\0000\000@\0000\000@\000\000\000"
+ 1555      40003000 
+ 1555      40000000 
+ 1556 0024 09000BC0 		.ascii	"\011\000\013\300=\000\013\300=\000\011\000"
+ 1556      3D000BC0 
+ 1556      3D000900 
+ 1557 0030 18C02440 		.ascii	"\030\300$@\177\340\"@1\200\000\000"
+ 1557      7FE02240 
+ 1557      31800000 
+ 1558 003c 180024C0 		.ascii	"\030\000$\300\033\000\015\2002@\001\200"
+ 1558      1B000D80 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 41
+
+
+ 1558      32400180 
+ 1559 0048 03801C40 		.ascii	"\003\200\034@'@\034\200\007@\000@"
+ 1559      27401C80 
+ 1559      07400040 
+ 1560 0054 10006000 		.ascii	"\020\000`\000\000\000\000\000\000\000\000\000"
+ 1560      00000000 
+ 1560      00000000 
+ 1561 0060 00000000 		.ascii	"\000\000\000\000\000\000\037\200 @@ "
+ 1561      00001F80 
+ 1561      20404020 
+ 1562 006c 00004020 		.ascii	"\000\000@  @\037\200\000\000\000\000"
+ 1562      20401F80 
+ 1562      00000000 
+ 1563 0078 09000600 		.ascii	"\011\000\006\000\037\200\006\000\011\000\000\000"
+ 1563      1F800600 
+ 1563      09000000 
+ 1564 0084 04000400 		.ascii	"\004\000\004\000?\200\004\000\004\000\000\000"
+ 1564      3F800400 
+ 1564      04000000 
+ 1565 0090 00100060 		.ascii	"\000\020\000`\000\000\000\000\000\000\000\000"
+ 1565      00000000 
+ 1565      00000000 
+ 1566 009c 04000400 		.ascii	"\004\000\004\000\004\000\004\000\004\000\000\000"
+ 1566      04000400 
+ 1566      04000000 
+ 1567 00a8 00000040 		.ascii	"\000\000\000@\000\000\000\000\000\000\000\000"
+ 1567      00000000 
+ 1567      00000000 
+ 1568 00b4 002001C0 		.ascii	"\000 \001\300\006\0008\000@\000\000\000"
+ 1568      06003800 
+ 1568      40000000 
+ 1569 00c0 1F802040 		.ascii	"\037\200 @ @ @\037\200\000\000"
+ 1569      20402040 
+ 1569      1F800000 
+ 1570 00cc 00001040 		.ascii	"\000\000\020@?\300\000@\000\000\000\000"
+ 1570      3FC00040 
+ 1570      00000000 
+ 1571 00d8 18C02140 		.ascii	"\030\300!@\"@$@\030@\000\000"
+ 1571      22402440 
+ 1571      18400000 
+ 1572 00e4 10802040 		.ascii	"\020\200 @$@$@\033\200\000\000"
+ 1572      24402440 
+ 1572      1B800000 
+ 1573 00f0 02000D00 		.ascii	"\002\000\015\000\021\000?\300\001@\000\000"
+ 1573      11003FC0 
+ 1573      01400000 
+ 1574 00fc 3C802440 		.ascii	"<\200$@$@$@#\200\000\000"
+ 1574      24402440 
+ 1574      23800000 
+ 1575 0108 1F802440 		.ascii	"\037\200$@$@4@\003\200\000\000"
+ 1575      24403440 
+ 1575      03800000 
+ 1576 0114 30002000 		.ascii	"0\000 \000'\3008\000 \000\000\000"
+ 1576      27C03800 
+ 1576      20000000 
+ 1577 0120 1B802440 		.ascii	"\033\200$@$@$@\033\200\000\000"
+ 1577      24402440 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 42
+
+
+ 1577      1B800000 
+ 1578 012c 1C0022C0 		.ascii	"\034\000\"\300\"@\"@\037\200\000\000"
+ 1578      22402240 
+ 1578      1F800000 
+ 1579 0138 00000000 		.ascii	"\000\000\000\000\010@\000\000\000\000\000\000"
+ 1579      08400000 
+ 1579      00000000 
+ 1580 0144 00000000 		.ascii	"\000\000\000\000\004`\000\000\000\000\000\000"
+ 1580      04600000 
+ 1580      00000000 
+ 1581 0150 00000400 		.ascii	"\000\000\004\000\012\000\021\000 \200@@"
+ 1581      0A001100 
+ 1581      20804040 
+ 1582 015c 09000900 		.ascii	"\011\000\011\000\011\000\011\000\011\000\000\000"
+ 1582      09000900 
+ 1582      09000000 
+ 1583 0168 00004040 		.ascii	"\000\000@@ \200\021\000\012\000\004\000"
+ 1583      20801100 
+ 1583      0A000400 
+ 1584 0174 18002000 		.ascii	"\030\000 \000#@$\000\030\000\000\000"
+ 1584      23402400 
+ 1584      18000000 
+ 1585 0180 1F802040 		.ascii	"\037\200 @'@)@\037@\000\000"
+ 1585      27402940 
+ 1585      1F400000 
+ 1586 018c 004007C0 		.ascii	"\000@\007\3009\000\017\000\001\300\000@"
+ 1586      39000F00 
+ 1586      01C00040 
+ 1587 0198 20403FC0 		.ascii	" @?\300$@$@\033\200\000\000"
+ 1587      24402440 
+ 1587      1B800000 
+ 1588 01a4 1F802040 		.ascii	"\037\200 @ @ @0\200\000\000"
+ 1588      20402040 
+ 1588      30800000 
+ 1589 01b0 20403FC0 		.ascii	" @?\300 @ @\037\200\000\000"
+ 1589      20402040 
+ 1589      1F800000 
+ 1590 01bc 20403FC0 		.ascii	" @?\300$@.@0\300\000\000"
+ 1590      24402E40 
+ 1590      30C00000 
+ 1591 01c8 20403FC0 		.ascii	" @?\300$@.\0000\000\000\000"
+ 1591      24402E00 
+ 1591      30000000 
+ 1592 01d4 0F001080 		.ascii	"\017\000\020\200 @\"@3\200\002\000"
+ 1592      20402240 
+ 1592      33800200 
+ 1593 01e0 20403FC0 		.ascii	" @?\300\004\000\004\000?\300 @"
+ 1593      04000400 
+ 1593      3FC02040 
+ 1594 01ec 20402040 		.ascii	" @ @?\300 @ @\000\000"
+ 1594      3FC02040 
+ 1594      20400000 
+ 1595 01f8 00602020 		.ascii	"\000`    ?\300 \000 \000"
+ 1595      20203FC0 
+ 1595      20002000 
+ 1596 0204 20403FC0 		.ascii	" @?\300$@\013\0000\300 @"
+ 1596      24400B00 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 43
+
+
+ 1596      30C02040 
+ 1597 0210 20403FC0 		.ascii	" @?\300 @\000@\000@\000\300"
+ 1597      20400040 
+ 1597      004000C0 
+ 1598 021c 3FC03C00 		.ascii	"?\300<\000\003\300<\000?\300\000\000"
+ 1598      03C03C00 
+ 1598      3FC00000 
+ 1599 0228 20403FC0 		.ascii	" @?\300\014@#\000?\300 \000"
+ 1599      0C402300 
+ 1599      3FC02000 
+ 1600 0234 1F802040 		.ascii	"\037\200 @ @ @\037\200\000\000"
+ 1600      20402040 
+ 1600      1F800000 
+ 1601 0240 20403FC0 		.ascii	" @?\300$@$\000\030\000\000\000"
+ 1601      24402400 
+ 1601      18000000 
+ 1602 024c 1F802140 		.ascii	"\037\200!@!@ \340\037\240\000\000"
+ 1602      214020E0 
+ 1602      1FA00000 
+ 1603 0258 20403FC0 		.ascii	" @?\300$@&\000\031\300\000@"
+ 1603      24402600 
+ 1603      19C00040 
+ 1604 0264 18C02440 		.ascii	"\030\300$@$@\"@1\200\000\000"
+ 1604      24402240 
+ 1604      31800000 
+ 1605 0270 30002040 		.ascii	"0\000 @?\300 @0\000\000\000"
+ 1605      3FC02040 
+ 1605      30000000 
+ 1606 027c 20003F80 		.ascii	" \000?\200\000@\000@?\200 \000"
+ 1606      00400040 
+ 1606      3F802000 
+ 1607 0288 20003E00 		.ascii	" \000>\000\001\300\007\0008\000 \000"
+ 1607      01C00700 
+ 1607      38002000 
+ 1608 0294 380007C0 		.ascii	"8\000\007\300<\000\007\3008\000\000\000"
+ 1608      3C0007C0 
+ 1608      38000000 
+ 1609 02a0 204039C0 		.ascii	" @9\300\006\0009\300 @\000\000"
+ 1609      060039C0 
+ 1609      20400000 
+ 1610 02ac 20003840 		.ascii	" \0008@\007\3008@ \000\000\000"
+ 1610      07C03840 
+ 1610      20000000 
+ 1611 02b8 304021C0 		.ascii	"0@!\300&@8@ \300\000\000"
+ 1611      26403840 
+ 1611      20C00000 
+ 1612 02c4 00000000 		.ascii	"\000\000\000\000\177\340@ @ \000\000"
+ 1612      7FE04020 
+ 1612      40200000 
+ 1613 02d0 00007000 		.ascii	"\000\000p\000\014\000\003\200\000@\000\000"
+ 1613      0C000380 
+ 1613      00400000 
+ 1614 02dc 00004020 		.ascii	"\000\000@ @ \177\340\000\000\000\000"
+ 1614      40207FE0 
+ 1614      00000000 
+ 1615 02e8 00002000 		.ascii	"\000\000 \000@\000 \000\000\000\000\000"
+ 1615      40002000 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 44
+
+
+ 1615      00000000 
+ 1616 02f4 00100010 		.ascii	"\000\020\000\020\000\020\000\020\000\020\000\020"
+ 1616      00100010 
+ 1616      00100010 
+ 1617 0300 00000000 		.ascii	"\000\000\000\000@\000\000\000\000\000\000\000"
+ 1617      40000000 
+ 1617      00000000 
+ 1618 030c 00000280 		.ascii	"\000\000\002\200\005@\005@\003\300\000@"
+ 1618      05400540 
+ 1618      03C00040 
+ 1619 0318 20003FC0 		.ascii	" \000?\300\004@\004@\003\200\000\000"
+ 1619      04400440 
+ 1619      03800000 
+ 1620 0324 00000380 		.ascii	"\000\000\003\200\004@\004@\006@\000\000"
+ 1620      04400440 
+ 1620      06400000 
+ 1621 0330 00000380 		.ascii	"\000\000\003\200\004@$@?\300\000@"
+ 1621      04402440 
+ 1621      3FC00040 
+ 1622 033c 00000380 		.ascii	"\000\000\003\200\005@\005@\003@\000\000"
+ 1622      05400540 
+ 1622      03400000 
+ 1623 0348 00000440 		.ascii	"\000\000\004@\037\300$@$@ \000"
+ 1623      1FC02440 
+ 1623      24402000 
+ 1624 0354 000002E0 		.ascii	"\000\000\002\340\005P\005P\006P\004 "
+ 1624      05500550 
+ 1624      06500420 
+ 1625 0360 20403FC0 		.ascii	" @?\300\004@\004\000\003\300\000@"
+ 1625      04400400 
+ 1625      03C00040 
+ 1626 036c 00000440 		.ascii	"\000\000\004@'\300\000@\000\000\000\000"
+ 1626      27C00040 
+ 1626      00000000 
+ 1627 0378 00100010 		.ascii	"\000\020\000\020\004\020'\340\000\000\000\000"
+ 1627      041027E0 
+ 1627      00000000 
+ 1628 0384 20403FC0 		.ascii	" @?\300\001@\007\000\004\300\004@"
+ 1628      01400700 
+ 1628      04C00440 
+ 1629 0390 20402040 		.ascii	" @ @?\300\000@\000@\000\000"
+ 1629      3FC00040 
+ 1629      00400000 
+ 1630 039c 07C00400 		.ascii	"\007\300\004\000\007\300\004\000\003\300\000\000"
+ 1630      07C00400 
+ 1630      03C00000 
+ 1631 03a8 044007C0 		.ascii	"\004@\007\300\004@\004\000\003\300\000@"
+ 1631      04400400 
+ 1631      03C00040 
+ 1632 03b4 00000380 		.ascii	"\000\000\003\200\004@\004@\003\200\000\000"
+ 1632      04400440 
+ 1632      03800000 
+ 1633 03c0 041007F0 		.ascii	"\004\020\007\360\004P\004@\003\200\000\000"
+ 1633      04500440 
+ 1633      03800000 
+ 1634 03cc 00000380 		.ascii	"\000\000\003\200\004@\004P\007\360\000\020"
+ 1634      04400450 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 45
+
+
+ 1634      07F00010 
+ 1635 03d8 044007C0 		.ascii	"\004@\007\300\002@\004\000\004\000\000\000"
+ 1635      02400400 
+ 1635      04000000 
+ 1636 03e4 00000640 		.ascii	"\000\000\006@\005@\005@\004\300\000\000"
+ 1636      05400540 
+ 1636      04C00000 
+ 1637 03f0 00000400 		.ascii	"\000\000\004\000\037\200\004@\000@\000\000"
+ 1637      1F800440 
+ 1637      00400000 
+ 1638 03fc 04000780 		.ascii	"\004\000\007\200\000@\004@\007\300\000@"
+ 1638      00400440 
+ 1638      07C00040 
+ 1639 0408 04000700 		.ascii	"\004\000\007\000\004\300\001\200\006\000\004\000"
+ 1639      04C00180 
+ 1639      06000400 
+ 1640 0414 060001C0 		.ascii	"\006\000\001\300\007\000\001\300\006\000\000\000"
+ 1640      070001C0 
+ 1640      06000000 
+ 1641 0420 044006C0 		.ascii	"\004@\006\300\001\000\006\300\004@\000\000"
+ 1641      010006C0 
+ 1641      04400000 
+ 1642 042c 04100710 		.ascii	"\004\020\007\020\004\340\001\200\006\000\004\000"
+ 1642      04E00180 
+ 1642      06000400 
+ 1643 0438 00000440 		.ascii	"\000\000\004@\005\300\006@\004@\000\000"
+ 1643      05C00640 
+ 1643      04400000 
+ 1644 0444 00000000 		.ascii	"\000\000\000\000\004\000{\340@ \000\000"
+ 1644      04007BE0 
+ 1644      40200000 
+ 1645 0450 00000000 		.ascii	"\000\000\000\000\000\000\377\360\000\000\000\000"
+ 1645      0000FFF0 
+ 1645      00000000 
+ 1646 045c 00004020 		.ascii	"\000\000@ {\340\004\000\000\000\000\000"
+ 1646      7BE00400 
+ 1646      00000000 
+ 1647 0468 40008000 		.ascii	"@\000\200\000@\000 \000 \000@\000"
+ 1647      40002000 
+ 1647      20004000 
+ 1648              		.text
+ 1649              	.Letext0:
+ 1650              		.file 2 "D:/tool/HJPZ/14.3 rel1/arm-none-eabi/include/machine/_default_types.h"
+ 1651              		.file 3 "D:/tool/HJPZ/14.3 rel1/arm-none-eabi/include/sys/_stdint.h"
+ 1652              		.file 4 "application/OLED/OLED.h"
+ 1653              		.file 5 "application/OLED/oledfont.h"
+ 1654              		.file 6 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h"
+ 1655              		.file 7 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_def.h"
+ 1656              		.file 8 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma.h"
+ 1657              		.file 9 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_i2c.h"
+ 1658              		.file 10 "D:/tool/HJPZ/14.3 rel1/lib/gcc/arm-none-eabi/14.3.1/include/stdarg.h"
+ 1659              		.file 11 "D:/tool/HJPZ/14.3 rel1/arm-none-eabi/include/stdio.h"
+ 1660              		.file 12 "<built-in>"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 46
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 OLED.c
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:19     .text.oled_write_byte:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:25     .text.oled_write_byte:00000000 oled_write_byte
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:88     .text.oled_write_byte:0000002c $d
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1405   .bss.cmd_data.2:00000000 cmd_data.2
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:94     .text.OLED_Init:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:100    .text.OLED_Init:00000000 OLED_Init
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:257    .text.OLED_display_on:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:263    .text.OLED_display_on:00000000 OLED_display_on
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:295    .text.OLED_display_off:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:301    .text.OLED_display_off:00000000 OLED_display_off
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:333    .text.OLED_operate_gram:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:339    .text.OLED_operate_gram:00000000 OLED_operate_gram
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:421    .text.OLED_operate_gram:00000058 $d
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1411   .bss.OLED_GRAM:00000000 OLED_GRAM
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:426    .text.OLED_set_pos:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:432    .text.OLED_set_pos:00000000 OLED_set_pos
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:478    .text.OLED_draw_point:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:484    .text.OLED_draw_point:00000000 OLED_draw_point
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:594    .text.OLED_draw_point:0000007c $d
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:599    .text.OLED_draw_line:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:605    .text.OLED_draw_line:00000000 OLED_draw_line
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:820    .text.OLED_show_char:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:826    .text.OLED_show_char:00000000 OLED_show_char
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:973    .text.OLED_show_char:00000084 $d
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1552   .rodata.asc2_1206:00000000 asc2_1206
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:978    .text.OLED_show_string:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:984    .text.OLED_show_string:00000000 OLED_show_string
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1063   .text.OLED_printf:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1069   .text.OLED_printf:00000000 OLED_printf
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1171   .text.OLED_printf:00000040 $d
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1399   .bss.ap.1:00000000 ap.1
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1393   .bss.LCD_BUF.0:00000000 LCD_BUF.0
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1177   .text.OLED_refresh_gram:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1183   .text.OLED_refresh_gram:00000000 OLED_refresh_gram
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1252   .text.OLED_refresh_gram:00000034 $d
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1257   .text.OLED_LOGO:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1263   .text.OLED_LOGO:00000000 OLED_LOGO
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1385   .text.OLED_LOGO:00000070 $d
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1418   .rodata.LOGO_BMP:00000000 LOGO_BMP
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1390   .bss.LCD_BUF.0:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1396   .bss.ap.1:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1402   .bss.cmd_data.2:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1408   .bss.OLED_GRAM:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1415   .rodata.LOGO_BMP:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cckLokN3.s:1549   .rodata.asc2_1206:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_I2C_Master_Transmit
+hi2c1
+__aeabi_i2f
+__aeabi_fdiv
+__aeabi_ui2f
+__aeabi_fmul
+__aeabi_fsub
+__aeabi_fadd
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckLokN3.s 			page 47
+
+
+__aeabi_f2uiz
+vsprintf

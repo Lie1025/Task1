@@ -1,0 +1,282 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"output.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "application/Src/output.c"
+  18              		.section	.text.duty_to_ccr,"ax",%progbits
+  19              		.align	1
+  20              		.syntax unified
+  21              		.thumb
+  22              		.thumb_func
+  24              	duty_to_ccr:
+  25              	.LVL0:
+  26              	.LFB65:
+   1:application/Src/output.c **** #include "output.h"
+   2:application/Src/output.c **** #include "app_config.h"
+   3:application/Src/output.c **** 
+   4:application/Src/output.c **** extern TIM_HandleTypeDef htim2;
+   5:application/Src/output.c **** extern TIM_HandleTypeDef htim3;
+   6:application/Src/output.c **** 
+   7:application/Src/output.c **** static uint32_t duty_to_ccr(uint8_t duty)
+   8:application/Src/output.c **** {
+  27              		.loc 1 8 1 view -0
+  28              		.cfi_startproc
+  29              		@ args = 0, pretend = 0, frame = 0
+  30              		@ frame_needed = 0, uses_anonymous_args = 0
+  31              		@ link register save eliminated.
+   9:application/Src/output.c **** #if LED_ACTIVE_LOW
+  10:application/Src/output.c ****     duty = (uint8_t)(255u - duty);   /* 低电平点亮：占空比取反 */
+  11:application/Src/output.c **** #endif
+  12:application/Src/output.c ****     return ((uint32_t)duty * PWM_MAX) / 255u;
+  32              		.loc 1 12 5 view .LVU1
+  33              		.loc 1 12 28 is_stmt 0 view .LVU2
+  34 0000 4FF47A73 		mov	r3, #1000
+  35 0004 03FB00F0 		mul	r0, r3, r0
+  36              	.LVL1:
+  37              		.loc 1 12 39 view .LVU3
+  38 0008 024B     		ldr	r3, .L2
+  39 000a A3FB0030 		umull	r3, r0, r3, r0
+  13:application/Src/output.c **** }
+  40              		.loc 1 13 1 view .LVU4
+  41 000e C009     		lsrs	r0, r0, #7
+  42 0010 7047     		bx	lr
+  43              	.L3:
+  44 0012 00BF     		.align	2
+  45              	.L2:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s 			page 2
+
+
+  46 0014 81808080 		.word	-2139062143
+  47              		.cfi_endproc
+  48              	.LFE65:
+  50              		.section	.text.output_init,"ax",%progbits
+  51              		.align	1
+  52              		.global	output_init
+  53              		.syntax unified
+  54              		.thumb
+  55              		.thumb_func
+  57              	output_init:
+  58              	.LFB66:
+  14:application/Src/output.c **** 
+  15:application/Src/output.c **** void output_init(void)
+  16:application/Src/output.c **** {
+  59              		.loc 1 16 1 is_stmt 1 view -0
+  60              		.cfi_startproc
+  61              		@ args = 0, pretend = 0, frame = 0
+  62              		@ frame_needed = 0, uses_anonymous_args = 0
+  63 0000 10B5     		push	{r4, lr}
+  64              	.LCFI0:
+  65              		.cfi_def_cfa_offset 8
+  66              		.cfi_offset 4, -8
+  67              		.cfi_offset 14, -4
+  17:application/Src/output.c ****     HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
+  68              		.loc 1 17 5 view .LVU6
+  69 0002 074C     		ldr	r4, .L6
+  70 0004 0021     		movs	r1, #0
+  71 0006 2046     		mov	r0, r4
+  72 0008 FFF7FEFF 		bl	HAL_TIM_PWM_Start
+  73              	.LVL2:
+  18:application/Src/output.c ****     HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2);
+  74              		.loc 1 18 5 view .LVU7
+  75 000c 0421     		movs	r1, #4
+  76 000e 2046     		mov	r0, r4
+  77 0010 FFF7FEFF 		bl	HAL_TIM_PWM_Start
+  78              	.LVL3:
+  19:application/Src/output.c ****     HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
+  79              		.loc 1 19 5 view .LVU8
+  80 0014 0021     		movs	r1, #0
+  81 0016 0348     		ldr	r0, .L6+4
+  82 0018 FFF7FEFF 		bl	HAL_TIM_PWM_Start
+  83              	.LVL4:
+  20:application/Src/output.c **** }
+  84              		.loc 1 20 1 is_stmt 0 view .LVU9
+  85 001c 10BD     		pop	{r4, pc}
+  86              	.L7:
+  87 001e 00BF     		.align	2
+  88              	.L6:
+  89 0020 00000000 		.word	htim2
+  90 0024 00000000 		.word	htim3
+  91              		.cfi_endproc
+  92              	.LFE66:
+  94              		.section	.text.output_servo,"ax",%progbits
+  95              		.align	1
+  96              		.global	output_servo
+  97              		.syntax unified
+  98              		.thumb
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s 			page 3
+
+
+  99              		.thumb_func
+ 101              	output_servo:
+ 102              	.LVL5:
+ 103              	.LFB67:
+  21:application/Src/output.c **** 
+  22:application/Src/output.c **** void output_servo(uint8_t angle)
+  23:application/Src/output.c **** {
+ 104              		.loc 1 23 1 is_stmt 1 view -0
+ 105              		.cfi_startproc
+ 106              		@ args = 0, pretend = 0, frame = 0
+ 107              		@ frame_needed = 0, uses_anonymous_args = 0
+ 108              		@ link register save eliminated.
+  24:application/Src/output.c ****     uint32_t us;
+ 109              		.loc 1 24 5 view .LVU11
+  25:application/Src/output.c **** 
+  26:application/Src/output.c ****     if (angle > 180u) angle = 180u;
+ 110              		.loc 1 26 5 view .LVU12
+ 111              		.loc 1 26 8 is_stmt 0 view .LVU13
+ 112 0000 B428     		cmp	r0, #180
+ 113 0002 00D9     		bls	.L9
+ 114              		.loc 1 26 29 discriminator 1 view .LVU14
+ 115 0004 B420     		movs	r0, #180
+ 116              	.LVL6:
+ 117              	.L9:
+  27:application/Src/output.c ****     us = SERVO_MIN_US +
+ 118              		.loc 1 27 5 is_stmt 1 view .LVU15
+  28:application/Src/output.c ****          ((uint32_t)(SERVO_MAX_US - SERVO_MIN_US) * angle) / 180u;
+ 119              		.loc 1 28 51 is_stmt 0 view .LVU16
+ 120 0006 4FF4FA63 		mov	r3, #2000
+ 121 000a 00FB03F3 		mul	r3, r0, r3
+ 122              		.loc 1 28 60 view .LVU17
+ 123 000e 9B08     		lsrs	r3, r3, #2
+ 124 0010 044A     		ldr	r2, .L11
+ 125 0012 A2FB0323 		umull	r2, r3, r2, r3
+ 126 0016 9B08     		lsrs	r3, r3, #2
+  27:application/Src/output.c ****     us = SERVO_MIN_US +
+ 127              		.loc 1 27 8 view .LVU18
+ 128 0018 03F5FA73 		add	r3, r3, #500
+ 129              	.LVL7:
+  29:application/Src/output.c **** 
+  30:application/Src/output.c ****     __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, us);
+ 130              		.loc 1 30 5 is_stmt 1 view .LVU19
+ 131 001c 024A     		ldr	r2, .L11+4
+ 132 001e 1268     		ldr	r2, [r2]
+ 133 0020 5363     		str	r3, [r2, #52]
+  31:application/Src/output.c **** }
+ 134              		.loc 1 31 1 is_stmt 0 view .LVU20
+ 135 0022 7047     		bx	lr
+ 136              	.L12:
+ 137              		.align	2
+ 138              	.L11:
+ 139 0024 176CC116 		.word	381774871
+ 140 0028 00000000 		.word	htim3
+ 141              		.cfi_endproc
+ 142              	.LFE67:
+ 144              		.section	.text.output_apply,"ax",%progbits
+ 145              		.align	1
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s 			page 4
+
+
+ 146              		.global	output_apply
+ 147              		.syntax unified
+ 148              		.thumb
+ 149              		.thumb_func
+ 151              	output_apply:
+ 152              	.LVL8:
+ 153              	.LFB68:
+  32:application/Src/output.c **** 
+  33:application/Src/output.c **** void output_apply(const uint8_t duty[4], uint8_t servo_angle)
+  34:application/Src/output.c **** {
+ 154              		.loc 1 34 1 is_stmt 1 view -0
+ 155              		.cfi_startproc
+ 156              		@ args = 0, pretend = 0, frame = 0
+ 157              		@ frame_needed = 0, uses_anonymous_args = 0
+ 158              		.loc 1 34 1 is_stmt 0 view .LVU22
+ 159 0000 70B5     		push	{r4, r5, r6, lr}
+ 160              	.LCFI1:
+ 161              		.cfi_def_cfa_offset 16
+ 162              		.cfi_offset 4, -16
+ 163              		.cfi_offset 5, -12
+ 164              		.cfi_offset 6, -8
+ 165              		.cfi_offset 14, -4
+ 166 0002 0446     		mov	r4, r0
+ 167 0004 0D46     		mov	r5, r1
+  35:application/Src/output.c **** #if (BOARD_ROLE == 0)
+  36:application/Src/output.c ****     /* A 板：D1/D2 */
+  37:application/Src/output.c ****     __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, duty_to_ccr(duty[0]));
+ 168              		.loc 1 37 5 is_stmt 1 view .LVU23
+ 169 0006 074B     		ldr	r3, .L15
+ 170 0008 1E68     		ldr	r6, [r3]
+ 171 000a 0078     		ldrb	r0, [r0]	@ zero_extendqisi2
+ 172              	.LVL9:
+ 173              		.loc 1 37 5 is_stmt 0 view .LVU24
+ 174 000c FFF7FEFF 		bl	duty_to_ccr
+ 175              	.LVL10:
+ 176              		.loc 1 37 5 discriminator 1 view .LVU25
+ 177 0010 7063     		str	r0, [r6, #52]
+  38:application/Src/output.c ****     __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, duty_to_ccr(duty[1]));
+ 178              		.loc 1 38 5 is_stmt 1 view .LVU26
+ 179 0012 6078     		ldrb	r0, [r4, #1]	@ zero_extendqisi2
+ 180 0014 FFF7FEFF 		bl	duty_to_ccr
+ 181              	.LVL11:
+ 182              		.loc 1 38 5 is_stmt 0 discriminator 1 view .LVU27
+ 183 0018 B063     		str	r0, [r6, #56]
+  39:application/Src/output.c **** #else
+  40:application/Src/output.c ****     /* B 板：D3/D4 */
+  41:application/Src/output.c ****     __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, duty_to_ccr(duty[2]));
+  42:application/Src/output.c ****     __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, duty_to_ccr(duty[3]));
+  43:application/Src/output.c **** #endif
+  44:application/Src/output.c **** 
+  45:application/Src/output.c ****     output_servo(servo_angle);
+ 184              		.loc 1 45 5 is_stmt 1 view .LVU28
+ 185 001a 2846     		mov	r0, r5
+ 186 001c FFF7FEFF 		bl	output_servo
+ 187              	.LVL12:
+  46:application/Src/output.c **** }...
+ 188              		.loc 1 46 1 is_stmt 0 view .LVU29
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s 			page 5
+
+
+ 189 0020 70BD     		pop	{r4, r5, r6, pc}
+ 190              	.LVL13:
+ 191              	.L16:
+ 192              		.loc 1 46 1 view .LVU30
+ 193 0022 00BF     		.align	2
+ 194              	.L15:
+ 195 0024 00000000 		.word	htim2
+ 196              		.cfi_endproc
+ 197              	.LFE68:
+ 199              		.text
+ 200              	.Letext0:
+ 201              		.file 2 "D:/tool/HJPZ/14.3 rel1/arm-none-eabi/include/machine/_default_types.h"
+ 202              		.file 3 "D:/tool/HJPZ/14.3 rel1/arm-none-eabi/include/sys/_stdint.h"
+ 203              		.file 4 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h"
+ 204              		.file 5 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_def.h"
+ 205              		.file 6 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma.h"
+ 206              		.file 7 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s 			page 6
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 output.c
+C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s:19     .text.duty_to_ccr:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s:24     .text.duty_to_ccr:00000000 duty_to_ccr
+C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s:46     .text.duty_to_ccr:00000014 $d
+C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s:51     .text.output_init:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s:57     .text.output_init:00000000 output_init
+C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s:89     .text.output_init:00000020 $d
+C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s:95     .text.output_servo:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s:101    .text.output_servo:00000000 output_servo
+C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s:139    .text.output_servo:00000024 $d
+C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s:145    .text.output_apply:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s:151    .text.output_apply:00000000 output_apply
+C:\Users\HP\AppData\Local\Temp\ccwh4sd1.s:195    .text.output_apply:00000024 $d
+
+UNDEFINED SYMBOLS
+HAL_TIM_PWM_Start
+htim2
+htim3

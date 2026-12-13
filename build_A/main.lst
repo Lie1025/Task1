@@ -1,0 +1,931 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"main.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "Core/Src/main.c"
+  18              		.section	.text.Error_Handler,"ax",%progbits
+  19              		.align	1
+  20              		.global	Error_Handler
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	Error_Handler:
+  26              	.LFB67:
+   1:Core/Src/main.c **** /* USER CODE BEGIN Header */
+   2:Core/Src/main.c **** /**
+   3:Core/Src/main.c ****   ******************************************************************************
+   4:Core/Src/main.c ****   * @file           : main.c
+   5:Core/Src/main.c ****   * @brief          : Main program body
+   6:Core/Src/main.c ****   ******************************************************************************
+   7:Core/Src/main.c ****   * @attention
+   8:Core/Src/main.c ****   *
+   9:Core/Src/main.c ****   * Copyright (c) 2026 STMicroelectronics.
+  10:Core/Src/main.c ****   * All rights reserved.
+  11:Core/Src/main.c ****   *
+  12:Core/Src/main.c ****   * This software is licensed under terms that can be found in the LICENSE file
+  13:Core/Src/main.c ****   * in the root directory of this software component.
+  14:Core/Src/main.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+  15:Core/Src/main.c ****   *
+  16:Core/Src/main.c ****   ******************************************************************************
+  17:Core/Src/main.c ****   */
+  18:Core/Src/main.c **** /* USER CODE END Header */
+  19:Core/Src/main.c **** /* Includes ------------------------------------------------------------------*/
+  20:Core/Src/main.c **** #include "main.h"
+  21:Core/Src/main.c **** #include "adc.h"
+  22:Core/Src/main.c **** #include "i2c.h"
+  23:Core/Src/main.c **** #include "tim.h"
+  24:Core/Src/main.c **** #include "usart.h"
+  25:Core/Src/main.c **** #include "gpio.h"
+  26:Core/Src/main.c **** 
+  27:Core/Src/main.c **** /* Private includes ----------------------------------------------------------*/
+  28:Core/Src/main.c **** /* USER CODE BEGIN Includes */
+  29:Core/Src/main.c **** #include "app_config.h"
+  30:Core/Src/main.c **** #include "app.h"
+  31:Core/Src/main.c **** #include "link.h"
+  32:Core/Src/main.c **** #include "OLED.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 2
+
+
+  33:Core/Src/main.c **** /* USER CODE END Includes */
+  34:Core/Src/main.c **** 
+  35:Core/Src/main.c **** /* Private typedef -----------------------------------------------------------*/
+  36:Core/Src/main.c **** /* USER CODE BEGIN PTD */
+  37:Core/Src/main.c **** 
+  38:Core/Src/main.c **** /* USER CODE END PTD */
+  39:Core/Src/main.c **** 
+  40:Core/Src/main.c **** /* Private define ------------------------------------------------------------*/
+  41:Core/Src/main.c **** /* USER CODE BEGIN PD */
+  42:Core/Src/main.c **** 
+  43:Core/Src/main.c **** /* USER CODE END PD */
+  44:Core/Src/main.c **** 
+  45:Core/Src/main.c **** /* Private macro -------------------------------------------------------------*/
+  46:Core/Src/main.c **** /* USER CODE BEGIN PM */
+  47:Core/Src/main.c **** 
+  48:Core/Src/main.c **** /* USER CODE END PM */
+  49:Core/Src/main.c **** 
+  50:Core/Src/main.c **** /* Private variables ---------------------------------------------------------*/
+  51:Core/Src/main.c **** 
+  52:Core/Src/main.c **** /* USER CODE BEGIN PV */
+  53:Core/Src/main.c **** 
+  54:Core/Src/main.c **** /* USER CODE END PV */
+  55:Core/Src/main.c **** 
+  56:Core/Src/main.c **** /* Private function prototypes -----------------------------------------------*/
+  57:Core/Src/main.c **** void SystemClock_Config(void);
+  58:Core/Src/main.c **** /* USER CODE BEGIN PFP */
+  59:Core/Src/main.c **** 
+  60:Core/Src/main.c **** /* USER CODE END PFP */
+  61:Core/Src/main.c **** 
+  62:Core/Src/main.c **** /* Private user code ---------------------------------------------------------*/
+  63:Core/Src/main.c **** /* USER CODE BEGIN 0 */
+  64:Core/Src/main.c **** 
+  65:Core/Src/main.c **** /* USER CODE END 0 */
+  66:Core/Src/main.c **** 
+  67:Core/Src/main.c **** /**
+  68:Core/Src/main.c ****   * @brief  The application entry point.
+  69:Core/Src/main.c ****   * @retval int
+  70:Core/Src/main.c ****   */
+  71:Core/Src/main.c **** int main(void)
+  72:Core/Src/main.c **** {
+  73:Core/Src/main.c **** 
+  74:Core/Src/main.c ****   /* USER CODE BEGIN 1 */
+  75:Core/Src/main.c **** 
+  76:Core/Src/main.c ****   /* USER CODE END 1 */
+  77:Core/Src/main.c **** 
+  78:Core/Src/main.c ****   /* MCU Configuration--------------------------------------------------------*/
+  79:Core/Src/main.c **** 
+  80:Core/Src/main.c ****   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+  81:Core/Src/main.c ****   HAL_Init();
+  82:Core/Src/main.c **** 
+  83:Core/Src/main.c ****   /* USER CODE BEGIN Init */
+  84:Core/Src/main.c **** 
+  85:Core/Src/main.c ****   /* USER CODE END Init */
+  86:Core/Src/main.c **** 
+  87:Core/Src/main.c ****   /* Configure the system clock */
+  88:Core/Src/main.c ****   SystemClock_Config();
+  89:Core/Src/main.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 3
+
+
+  90:Core/Src/main.c ****   /* USER CODE BEGIN SysInit */
+  91:Core/Src/main.c **** 
+  92:Core/Src/main.c ****   /* USER CODE END SysInit */
+  93:Core/Src/main.c **** 
+  94:Core/Src/main.c ****   /* Initialize all configured peripherals */
+  95:Core/Src/main.c ****   MX_GPIO_Init();
+  96:Core/Src/main.c ****   MX_ADC1_Init();
+  97:Core/Src/main.c ****   MX_TIM2_Init();
+  98:Core/Src/main.c ****   MX_TIM3_Init();
+  99:Core/Src/main.c ****   MX_USART1_UART_Init();
+ 100:Core/Src/main.c ****   MX_I2C1_Init();
+ 101:Core/Src/main.c ****   /* USER CODE BEGIN 2 */
+ 102:Core/Src/main.c ****   uint32_t last_tick;
+ 103:Core/Src/main.c ****   uint32_t next_link;
+ 104:Core/Src/main.c ****   uint32_t next_disp;
+ 105:Core/Src/main.c **** 
+ 106:Core/Src/main.c ****   HAL_ADCEx_Calibration_Start(&hadc1);
+ 107:Core/Src/main.c **** 
+ 108:Core/Src/main.c ****   OLED_Init();
+ 109:Core/Src/main.c ****   OLED_operate_gram(PEN_CLEAR);
+ 110:Core/Src/main.c ****   OLED_refresh_gram();
+ 111:Core/Src/main.c **** 
+ 112:Core/Src/main.c ****   app_init();
+ 113:Core/Src/main.c ****   link_init();
+ 114:Core/Src/main.c **** 
+ 115:Core/Src/main.c ****   last_tick = HAL_GetTick();
+ 116:Core/Src/main.c ****   next_link = last_tick;
+ 117:Core/Src/main.c ****   next_disp = last_tick;
+ 118:Core/Src/main.c **** 
+ 119:Core/Src/main.c ****   HAL_NVIC_SetPriority(USART1_IRQn, 1, 0);
+ 120:Core/Src/main.c ****   HAL_NVIC_EnableIRQ(USART1_IRQn);
+ 121:Core/Src/main.c ****   /* USER CODE END 2 */
+ 122:Core/Src/main.c **** 
+ 123:Core/Src/main.c ****   /* Infinite loop */
+ 124:Core/Src/main.c ****   /* USER CODE BEGIN WHILE */
+ 125:Core/Src/main.c ****   while (1)
+ 126:Core/Src/main.c ****   {
+ 127:Core/Src/main.c ****     /* USER CODE END WHILE */
+ 128:Core/Src/main.c **** 
+ 129:Core/Src/main.c ****     /* USER CODE BEGIN 3 */
+ 130:Core/Src/main.c ****     uint32_t now = HAL_GetTick();
+ 131:Core/Src/main.c ****     uint32_t dt = (uint32_t)(now - last_tick);
+ 132:Core/Src/main.c **** 
+ 133:Core/Src/main.c ****     if (dt >= 10u)
+ 134:Core/Src/main.c ****     {
+ 135:Core/Src/main.c ****       last_tick = now;
+ 136:Core/Src/main.c ****       if (dt > 100u) dt = 100u;
+ 137:Core/Src/main.c ****       app_tick((uint16_t)dt);
+ 138:Core/Src/main.c ****     }
+ 139:Core/Src/main.c **** 
+ 140:Core/Src/main.c ****     if ((uint32_t)(now - next_link) >= 50u)
+ 141:Core/Src/main.c ****     {
+ 142:Core/Src/main.c ****       next_link = now;
+ 143:Core/Src/main.c ****       link_tick();
+ 144:Core/Src/main.c ****     }
+ 145:Core/Src/main.c **** 
+ 146:Core/Src/main.c ****     if ((uint32_t)(now - next_disp) >= 100u)
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 4
+
+
+ 147:Core/Src/main.c ****     {
+ 148:Core/Src/main.c ****       next_disp = now;
+ 149:Core/Src/main.c ****       app_display();
+ 150:Core/Src/main.c ****     }
+ 151:Core/Src/main.c ****   }
+ 152:Core/Src/main.c ****   /* USER CODE END 3 */
+ 153:Core/Src/main.c **** }
+ 154:Core/Src/main.c **** 
+ 155:Core/Src/main.c **** /**
+ 156:Core/Src/main.c ****   * @brief System Clock Configuration
+ 157:Core/Src/main.c ****   * @retval None
+ 158:Core/Src/main.c ****   */
+ 159:Core/Src/main.c **** void SystemClock_Config(void)
+ 160:Core/Src/main.c **** {
+ 161:Core/Src/main.c ****   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+ 162:Core/Src/main.c ****   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+ 163:Core/Src/main.c ****   RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
+ 164:Core/Src/main.c **** 
+ 165:Core/Src/main.c ****   /** Initializes the RCC Oscillators according to the specified parameters
+ 166:Core/Src/main.c ****   * in the RCC_OscInitTypeDef structure.
+ 167:Core/Src/main.c ****   */
+ 168:Core/Src/main.c ****   RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
+ 169:Core/Src/main.c ****   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+ 170:Core/Src/main.c ****   RCC_OscInitStruct.HSEPredivValue = RCC_HSE_PREDIV_DIV1;
+ 171:Core/Src/main.c ****   RCC_OscInitStruct.HSIState = RCC_HSI_ON;
+ 172:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+ 173:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+ 174:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLMUL = RCC_PLL_MUL9;
+ 175:Core/Src/main.c ****   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+ 176:Core/Src/main.c ****   {
+ 177:Core/Src/main.c ****     Error_Handler();
+ 178:Core/Src/main.c ****   }
+ 179:Core/Src/main.c **** 
+ 180:Core/Src/main.c ****   /** Initializes the CPU, AHB and APB buses clocks
+ 181:Core/Src/main.c ****   */
+ 182:Core/Src/main.c ****   RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
+ 183:Core/Src/main.c ****                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
+ 184:Core/Src/main.c ****   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+ 185:Core/Src/main.c ****   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+ 186:Core/Src/main.c ****   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV2;
+ 187:Core/Src/main.c ****   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+ 188:Core/Src/main.c **** 
+ 189:Core/Src/main.c ****   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK)
+ 190:Core/Src/main.c ****   {
+ 191:Core/Src/main.c ****     Error_Handler();
+ 192:Core/Src/main.c ****   }
+ 193:Core/Src/main.c ****   PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_ADC;
+ 194:Core/Src/main.c ****   PeriphClkInit.AdcClockSelection = RCC_ADCPCLK2_DIV6;
+ 195:Core/Src/main.c ****   if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+ 196:Core/Src/main.c ****   {
+ 197:Core/Src/main.c ****     Error_Handler();
+ 198:Core/Src/main.c ****   }
+ 199:Core/Src/main.c **** }
+ 200:Core/Src/main.c **** 
+ 201:Core/Src/main.c **** /* USER CODE BEGIN 4 */
+ 202:Core/Src/main.c **** 
+ 203:Core/Src/main.c **** /* USER CODE END 4 */
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 5
+
+
+ 204:Core/Src/main.c **** 
+ 205:Core/Src/main.c **** /**
+ 206:Core/Src/main.c ****   * @brief  This function is executed in case of error occurrence.
+ 207:Core/Src/main.c ****   * @retval None
+ 208:Core/Src/main.c ****   */
+ 209:Core/Src/main.c **** void Error_Handler(void)
+ 210:Core/Src/main.c **** {
+  27              		.loc 1 210 1 view -0
+  28              		.cfi_startproc
+  29              		@ Volatile: function does not return.
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		@ link register save eliminated.
+ 211:Core/Src/main.c ****   /* USER CODE BEGIN Error_Handler_Debug */
+ 212:Core/Src/main.c ****   /* User can add his own implementation to report the HAL error return state */
+ 213:Core/Src/main.c ****   __disable_irq();
+  33              		.loc 1 213 3 view .LVU1
+  34              	.LBB4:
+  35              	.LBI4:
+  36              		.file 2 "Drivers/CMSIS/Include/cmsis_gcc.h"
+   1:Drivers/CMSIS/Include/cmsis_gcc.h **** /**************************************************************************//**
+   2:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @file     cmsis_gcc.h
+   3:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @brief    CMSIS compiler GCC header file
+   4:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @version  V5.0.4
+   5:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @date     09. April 2018
+   6:Drivers/CMSIS/Include/cmsis_gcc.h ****  ******************************************************************************/
+   7:Drivers/CMSIS/Include/cmsis_gcc.h **** /*
+   8:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Copyright (c) 2009-2018 Arm Limited. All rights reserved.
+   9:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  10:Drivers/CMSIS/Include/cmsis_gcc.h ****  * SPDX-License-Identifier: Apache-2.0
+  11:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  12:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Licensed under the Apache License, Version 2.0 (the License); you may
+  13:Drivers/CMSIS/Include/cmsis_gcc.h ****  * not use this file except in compliance with the License.
+  14:Drivers/CMSIS/Include/cmsis_gcc.h ****  * You may obtain a copy of the License at
+  15:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  16:Drivers/CMSIS/Include/cmsis_gcc.h ****  * www.apache.org/licenses/LICENSE-2.0
+  17:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  18:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Unless required by applicable law or agreed to in writing, software
+  19:Drivers/CMSIS/Include/cmsis_gcc.h ****  * distributed under the License is distributed on an AS IS BASIS, WITHOUT
+  20:Drivers/CMSIS/Include/cmsis_gcc.h ****  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  21:Drivers/CMSIS/Include/cmsis_gcc.h ****  * See the License for the specific language governing permissions and
+  22:Drivers/CMSIS/Include/cmsis_gcc.h ****  * limitations under the License.
+  23:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+  24:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  25:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __CMSIS_GCC_H
+  26:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __CMSIS_GCC_H
+  27:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  28:Drivers/CMSIS/Include/cmsis_gcc.h **** /* ignore some GCC warnings */
+  29:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic push
+  30:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wsign-conversion"
+  31:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wconversion"
+  32:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wunused-parameter"
+  33:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  34:Drivers/CMSIS/Include/cmsis_gcc.h **** /* Fallback for __has_builtin */
+  35:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __has_builtin
+  36:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __has_builtin(x) (0)
+  37:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 6
+
+
+  38:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  39:Drivers/CMSIS/Include/cmsis_gcc.h **** /* CMSIS compiler specific defines */
+  40:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __ASM
+  41:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __ASM                                  __asm
+  42:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  43:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __INLINE
+  44:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __INLINE                               inline
+  45:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  46:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __STATIC_INLINE
+  47:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __STATIC_INLINE                        static inline
+  48:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  49:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __STATIC_FORCEINLINE                 
+  50:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __STATIC_FORCEINLINE                   __attribute__((always_inline)) static inline
+  51:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif                                           
+  52:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __NO_RETURN
+  53:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __NO_RETURN                            __attribute__((__noreturn__))
+  54:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  55:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __USED
+  56:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __USED                                 __attribute__((used))
+  57:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  58:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __WEAK
+  59:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __WEAK                                 __attribute__((weak))
+  60:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  61:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED
+  62:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED                               __attribute__((packed, aligned(1)))
+  63:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  64:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED_STRUCT
+  65:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED_STRUCT                        struct __attribute__((packed, aligned(1)))
+  66:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  67:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED_UNION
+  68:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED_UNION                         union __attribute__((packed, aligned(1)))
+  69:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  70:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32        /* deprecated */
+  71:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  72:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  73:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  74:Drivers/CMSIS/Include/cmsis_gcc.h ****   struct __attribute__((packed)) T_UINT32 { uint32_t v; };
+  75:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  76:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32(x)                  (((struct T_UINT32 *)(x))->v)
+  77:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  78:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT16_WRITE
+  79:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  80:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  81:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  82:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT16_WRITE { uint16_t v; };
+  83:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  84:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT16_WRITE(addr, val)    (void)((((struct T_UINT16_WRITE *)(void *)(addr))-
+  85:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  86:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT16_READ
+  87:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  88:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  89:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  90:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT16_READ { uint16_t v; };
+  91:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  92:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT16_READ(addr)          (((const struct T_UINT16_READ *)(const void *)(add
+  93:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  94:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32_WRITE
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 7
+
+
+  95:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  96:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  97:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  98:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT32_WRITE { uint32_t v; };
+  99:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+ 100:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32_WRITE(addr, val)    (void)((((struct T_UINT32_WRITE *)(void *)(addr))-
+ 101:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 102:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32_READ
+ 103:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+ 104:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+ 105:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+ 106:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT32_READ { uint32_t v; };
+ 107:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+ 108:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32_READ(addr)          (((const struct T_UINT32_READ *)(const void *)(add
+ 109:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 110:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __ALIGNED
+ 111:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __ALIGNED(x)                           __attribute__((aligned(x)))
+ 112:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 113:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __RESTRICT
+ 114:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __RESTRICT                             __restrict
+ 115:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 116:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 117:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 118:Drivers/CMSIS/Include/cmsis_gcc.h **** /* ###########################  Core Function Access  ########################### */
+ 119:Drivers/CMSIS/Include/cmsis_gcc.h **** /** \ingroup  CMSIS_Core_FunctionInterface
+ 120:Drivers/CMSIS/Include/cmsis_gcc.h ****     \defgroup CMSIS_Core_RegAccFunctions CMSIS Core Register Access Functions
+ 121:Drivers/CMSIS/Include/cmsis_gcc.h ****   @{
+ 122:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 123:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 124:Drivers/CMSIS/Include/cmsis_gcc.h **** /**
+ 125:Drivers/CMSIS/Include/cmsis_gcc.h ****   \brief   Enable IRQ Interrupts
+ 126:Drivers/CMSIS/Include/cmsis_gcc.h ****   \details Enables IRQ interrupts by clearing the I-bit in the CPSR.
+ 127:Drivers/CMSIS/Include/cmsis_gcc.h ****            Can only be executed in Privileged modes.
+ 128:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 129:Drivers/CMSIS/Include/cmsis_gcc.h **** __STATIC_FORCEINLINE void __enable_irq(void)
+ 130:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 131:Drivers/CMSIS/Include/cmsis_gcc.h ****   __ASM volatile ("cpsie i" : : : "memory");
+ 132:Drivers/CMSIS/Include/cmsis_gcc.h **** }
+ 133:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 134:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 135:Drivers/CMSIS/Include/cmsis_gcc.h **** /**
+ 136:Drivers/CMSIS/Include/cmsis_gcc.h ****   \brief   Disable IRQ Interrupts
+ 137:Drivers/CMSIS/Include/cmsis_gcc.h ****   \details Disables IRQ interrupts by setting the I-bit in the CPSR.
+ 138:Drivers/CMSIS/Include/cmsis_gcc.h ****            Can only be executed in Privileged modes.
+ 139:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 140:Drivers/CMSIS/Include/cmsis_gcc.h **** __STATIC_FORCEINLINE void __disable_irq(void)
+  37              		.loc 2 140 27 view .LVU2
+  38              	.LBB5:
+ 141:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 142:Drivers/CMSIS/Include/cmsis_gcc.h ****   __ASM volatile ("cpsid i" : : : "memory");
+  39              		.loc 2 142 3 view .LVU3
+  40              		.syntax unified
+  41              	@ 142 "Drivers/CMSIS/Include/cmsis_gcc.h" 1
+  42 0000 72B6     		cpsid i
+  43              	@ 0 "" 2
+  44              		.thumb
+  45              		.syntax unified
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 8
+
+
+  46              	.L2:
+  47              	.LBE5:
+  48              	.LBE4:
+ 214:Core/Src/main.c ****   while (1)
+  49              		.loc 1 214 3 view .LVU4
+ 215:Core/Src/main.c ****   {
+ 216:Core/Src/main.c ****   }
+  50              		.loc 1 216 3 view .LVU5
+ 214:Core/Src/main.c ****   while (1)
+  51              		.loc 1 214 9 view .LVU6
+  52 0002 FEE7     		b	.L2
+  53              		.cfi_endproc
+  54              	.LFE67:
+  56              		.section	.text.SystemClock_Config,"ax",%progbits
+  57              		.align	1
+  58              		.global	SystemClock_Config
+  59              		.syntax unified
+  60              		.thumb
+  61              		.thumb_func
+  63              	SystemClock_Config:
+  64              	.LFB66:
+ 160:Core/Src/main.c ****   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+  65              		.loc 1 160 1 view -0
+  66              		.cfi_startproc
+  67              		@ args = 0, pretend = 0, frame = 80
+  68              		@ frame_needed = 0, uses_anonymous_args = 0
+  69 0000 10B5     		push	{r4, lr}
+  70              	.LCFI0:
+  71              		.cfi_def_cfa_offset 8
+  72              		.cfi_offset 4, -8
+  73              		.cfi_offset 14, -4
+  74 0002 94B0     		sub	sp, sp, #80
+  75              	.LCFI1:
+  76              		.cfi_def_cfa_offset 88
+ 161:Core/Src/main.c ****   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+  77              		.loc 1 161 3 view .LVU8
+ 161:Core/Src/main.c ****   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+  78              		.loc 1 161 22 is_stmt 0 view .LVU9
+  79 0004 0AAC     		add	r4, sp, #40
+  80 0006 2822     		movs	r2, #40
+  81 0008 0021     		movs	r1, #0
+  82 000a 2046     		mov	r0, r4
+  83 000c FFF7FEFF 		bl	memset
+  84              	.LVL0:
+ 162:Core/Src/main.c ****   RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
+  85              		.loc 1 162 3 is_stmt 1 view .LVU10
+ 162:Core/Src/main.c ****   RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
+  86              		.loc 1 162 22 is_stmt 0 view .LVU11
+  87 0010 0023     		movs	r3, #0
+  88 0012 0593     		str	r3, [sp, #20]
+  89 0014 0693     		str	r3, [sp, #24]
+  90 0016 0793     		str	r3, [sp, #28]
+  91 0018 0893     		str	r3, [sp, #32]
+  92 001a 0993     		str	r3, [sp, #36]
+ 163:Core/Src/main.c **** 
+  93              		.loc 1 163 3 is_stmt 1 view .LVU12
+ 163:Core/Src/main.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 9
+
+
+  94              		.loc 1 163 28 is_stmt 0 view .LVU13
+  95 001c 0193     		str	r3, [sp, #4]
+  96 001e 0293     		str	r3, [sp, #8]
+  97 0020 0393     		str	r3, [sp, #12]
+  98 0022 0493     		str	r3, [sp, #16]
+ 168:Core/Src/main.c ****   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+  99              		.loc 1 168 3 is_stmt 1 view .LVU14
+ 168:Core/Src/main.c ****   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+ 100              		.loc 1 168 36 is_stmt 0 view .LVU15
+ 101 0024 0122     		movs	r2, #1
+ 102 0026 0A92     		str	r2, [sp, #40]
+ 169:Core/Src/main.c ****   RCC_OscInitStruct.HSEPredivValue = RCC_HSE_PREDIV_DIV1;
+ 103              		.loc 1 169 3 is_stmt 1 view .LVU16
+ 169:Core/Src/main.c ****   RCC_OscInitStruct.HSEPredivValue = RCC_HSE_PREDIV_DIV1;
+ 104              		.loc 1 169 30 is_stmt 0 view .LVU17
+ 105 0028 4FF48033 		mov	r3, #65536
+ 106 002c 0B93     		str	r3, [sp, #44]
+ 170:Core/Src/main.c ****   RCC_OscInitStruct.HSIState = RCC_HSI_ON;
+ 107              		.loc 1 170 3 is_stmt 1 view .LVU18
+ 171:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+ 108              		.loc 1 171 3 view .LVU19
+ 171:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+ 109              		.loc 1 171 30 is_stmt 0 view .LVU20
+ 110 002e 0E92     		str	r2, [sp, #56]
+ 172:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+ 111              		.loc 1 172 3 is_stmt 1 view .LVU21
+ 172:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+ 112              		.loc 1 172 34 is_stmt 0 view .LVU22
+ 113 0030 0222     		movs	r2, #2
+ 114 0032 1192     		str	r2, [sp, #68]
+ 173:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLMUL = RCC_PLL_MUL9;
+ 115              		.loc 1 173 3 is_stmt 1 view .LVU23
+ 173:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLMUL = RCC_PLL_MUL9;
+ 116              		.loc 1 173 35 is_stmt 0 view .LVU24
+ 117 0034 1293     		str	r3, [sp, #72]
+ 174:Core/Src/main.c ****   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+ 118              		.loc 1 174 3 is_stmt 1 view .LVU25
+ 174:Core/Src/main.c ****   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+ 119              		.loc 1 174 32 is_stmt 0 view .LVU26
+ 120 0036 4FF4E013 		mov	r3, #1835008
+ 121 003a 1393     		str	r3, [sp, #76]
+ 175:Core/Src/main.c ****   {
+ 122              		.loc 1 175 3 is_stmt 1 view .LVU27
+ 175:Core/Src/main.c ****   {
+ 123              		.loc 1 175 7 is_stmt 0 view .LVU28
+ 124 003c 2046     		mov	r0, r4
+ 125 003e FFF7FEFF 		bl	HAL_RCC_OscConfig
+ 126              	.LVL1:
+ 175:Core/Src/main.c ****   {
+ 127              		.loc 1 175 6 discriminator 1 view .LVU29
+ 128 0042 C0B9     		cbnz	r0, .L8
+ 182:Core/Src/main.c ****                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
+ 129              		.loc 1 182 3 is_stmt 1 view .LVU30
+ 182:Core/Src/main.c ****                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
+ 130              		.loc 1 182 31 is_stmt 0 view .LVU31
+ 131 0044 0F23     		movs	r3, #15
+ 132 0046 0593     		str	r3, [sp, #20]
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 10
+
+
+ 184:Core/Src/main.c ****   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+ 133              		.loc 1 184 3 is_stmt 1 view .LVU32
+ 184:Core/Src/main.c ****   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+ 134              		.loc 1 184 34 is_stmt 0 view .LVU33
+ 135 0048 0221     		movs	r1, #2
+ 136 004a 0691     		str	r1, [sp, #24]
+ 185:Core/Src/main.c ****   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV2;
+ 137              		.loc 1 185 3 is_stmt 1 view .LVU34
+ 185:Core/Src/main.c ****   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV2;
+ 138              		.loc 1 185 35 is_stmt 0 view .LVU35
+ 139 004c 0023     		movs	r3, #0
+ 140 004e 0793     		str	r3, [sp, #28]
+ 186:Core/Src/main.c ****   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+ 141              		.loc 1 186 3 is_stmt 1 view .LVU36
+ 186:Core/Src/main.c ****   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+ 142              		.loc 1 186 36 is_stmt 0 view .LVU37
+ 143 0050 4FF48062 		mov	r2, #1024
+ 144 0054 0892     		str	r2, [sp, #32]
+ 187:Core/Src/main.c **** 
+ 145              		.loc 1 187 3 is_stmt 1 view .LVU38
+ 187:Core/Src/main.c **** 
+ 146              		.loc 1 187 36 is_stmt 0 view .LVU39
+ 147 0056 0993     		str	r3, [sp, #36]
+ 189:Core/Src/main.c ****   {
+ 148              		.loc 1 189 3 is_stmt 1 view .LVU40
+ 189:Core/Src/main.c ****   {
+ 149              		.loc 1 189 7 is_stmt 0 view .LVU41
+ 150 0058 05A8     		add	r0, sp, #20
+ 151 005a FFF7FEFF 		bl	HAL_RCC_ClockConfig
+ 152              	.LVL2:
+ 189:Core/Src/main.c ****   {
+ 153              		.loc 1 189 6 discriminator 1 view .LVU42
+ 154 005e 60B9     		cbnz	r0, .L9
+ 193:Core/Src/main.c ****   PeriphClkInit.AdcClockSelection = RCC_ADCPCLK2_DIV6;
+ 155              		.loc 1 193 3 is_stmt 1 view .LVU43
+ 193:Core/Src/main.c ****   PeriphClkInit.AdcClockSelection = RCC_ADCPCLK2_DIV6;
+ 156              		.loc 1 193 38 is_stmt 0 view .LVU44
+ 157 0060 0223     		movs	r3, #2
+ 158 0062 0193     		str	r3, [sp, #4]
+ 194:Core/Src/main.c ****   if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+ 159              		.loc 1 194 3 is_stmt 1 view .LVU45
+ 194:Core/Src/main.c ****   if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+ 160              		.loc 1 194 35 is_stmt 0 view .LVU46
+ 161 0064 4FF40043 		mov	r3, #32768
+ 162 0068 0393     		str	r3, [sp, #12]
+ 195:Core/Src/main.c ****   {
+ 163              		.loc 1 195 3 is_stmt 1 view .LVU47
+ 195:Core/Src/main.c ****   {
+ 164              		.loc 1 195 7 is_stmt 0 view .LVU48
+ 165 006a 01A8     		add	r0, sp, #4
+ 166 006c FFF7FEFF 		bl	HAL_RCCEx_PeriphCLKConfig
+ 167              	.LVL3:
+ 195:Core/Src/main.c ****   {
+ 168              		.loc 1 195 6 discriminator 1 view .LVU49
+ 169 0070 28B9     		cbnz	r0, .L10
+ 199:Core/Src/main.c **** 
+ 170              		.loc 1 199 1 view .LVU50
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 11
+
+
+ 171 0072 14B0     		add	sp, sp, #80
+ 172              	.LCFI2:
+ 173              		.cfi_remember_state
+ 174              		.cfi_def_cfa_offset 8
+ 175              		@ sp needed
+ 176 0074 10BD     		pop	{r4, pc}
+ 177              	.L8:
+ 178              	.LCFI3:
+ 179              		.cfi_restore_state
+ 177:Core/Src/main.c ****   }
+ 180              		.loc 1 177 5 is_stmt 1 view .LVU51
+ 181 0076 FFF7FEFF 		bl	Error_Handler
+ 182              	.LVL4:
+ 183              	.L9:
+ 191:Core/Src/main.c ****   }
+ 184              		.loc 1 191 5 view .LVU52
+ 185 007a FFF7FEFF 		bl	Error_Handler
+ 186              	.LVL5:
+ 187              	.L10:
+ 197:Core/Src/main.c ****   }
+ 188              		.loc 1 197 5 view .LVU53
+ 189 007e FFF7FEFF 		bl	Error_Handler
+ 190              	.LVL6:
+ 191              		.cfi_endproc
+ 192              	.LFE66:
+ 194              		.section	.text.main,"ax",%progbits
+ 195              		.align	1
+ 196              		.global	main
+ 197              		.syntax unified
+ 198              		.thumb
+ 199              		.thumb_func
+ 201              	main:
+ 202              	.LFB65:
+  72:Core/Src/main.c **** 
+ 203              		.loc 1 72 1 view -0
+ 204              		.cfi_startproc
+ 205              		@ args = 0, pretend = 0, frame = 0
+ 206              		@ frame_needed = 0, uses_anonymous_args = 0
+ 207 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 208              	.LCFI4:
+ 209              		.cfi_def_cfa_offset 24
+ 210              		.cfi_offset 3, -24
+ 211              		.cfi_offset 4, -20
+ 212              		.cfi_offset 5, -16
+ 213              		.cfi_offset 6, -12
+ 214              		.cfi_offset 7, -8
+ 215              		.cfi_offset 14, -4
+  81:Core/Src/main.c **** 
+ 216              		.loc 1 81 3 view .LVU55
+ 217 0002 FFF7FEFF 		bl	HAL_Init
+ 218              	.LVL7:
+  88:Core/Src/main.c **** 
+ 219              		.loc 1 88 3 view .LVU56
+ 220 0006 FFF7FEFF 		bl	SystemClock_Config
+ 221              	.LVL8:
+  95:Core/Src/main.c ****   MX_ADC1_Init();
+ 222              		.loc 1 95 3 view .LVU57
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 12
+
+
+ 223 000a FFF7FEFF 		bl	MX_GPIO_Init
+ 224              	.LVL9:
+  96:Core/Src/main.c ****   MX_TIM2_Init();
+ 225              		.loc 1 96 3 view .LVU58
+ 226 000e FFF7FEFF 		bl	MX_ADC1_Init
+ 227              	.LVL10:
+  97:Core/Src/main.c ****   MX_TIM3_Init();
+ 228              		.loc 1 97 3 view .LVU59
+ 229 0012 FFF7FEFF 		bl	MX_TIM2_Init
+ 230              	.LVL11:
+  98:Core/Src/main.c ****   MX_USART1_UART_Init();
+ 231              		.loc 1 98 3 view .LVU60
+ 232 0016 FFF7FEFF 		bl	MX_TIM3_Init
+ 233              	.LVL12:
+  99:Core/Src/main.c ****   MX_I2C1_Init();
+ 234              		.loc 1 99 3 view .LVU61
+ 235 001a FFF7FEFF 		bl	MX_USART1_UART_Init
+ 236              	.LVL13:
+ 100:Core/Src/main.c ****   /* USER CODE BEGIN 2 */
+ 237              		.loc 1 100 3 view .LVU62
+ 238 001e FFF7FEFF 		bl	MX_I2C1_Init
+ 239              	.LVL14:
+ 102:Core/Src/main.c ****   uint32_t next_link;
+ 240              		.loc 1 102 3 view .LVU63
+ 103:Core/Src/main.c ****   uint32_t next_disp;
+ 241              		.loc 1 103 3 view .LVU64
+ 104:Core/Src/main.c **** 
+ 242              		.loc 1 104 3 view .LVU65
+ 106:Core/Src/main.c **** 
+ 243              		.loc 1 106 3 view .LVU66
+ 244 0022 1C48     		ldr	r0, .L21
+ 245 0024 FFF7FEFF 		bl	HAL_ADCEx_Calibration_Start
+ 246              	.LVL15:
+ 108:Core/Src/main.c ****   OLED_operate_gram(PEN_CLEAR);
+ 247              		.loc 1 108 3 view .LVU67
+ 248 0028 FFF7FEFF 		bl	OLED_Init
+ 249              	.LVL16:
+ 109:Core/Src/main.c ****   OLED_refresh_gram();
+ 250              		.loc 1 109 3 view .LVU68
+ 251 002c 0020     		movs	r0, #0
+ 252 002e FFF7FEFF 		bl	OLED_operate_gram
+ 253              	.LVL17:
+ 110:Core/Src/main.c **** 
+ 254              		.loc 1 110 3 view .LVU69
+ 255 0032 FFF7FEFF 		bl	OLED_refresh_gram
+ 256              	.LVL18:
+ 112:Core/Src/main.c ****   link_init();
+ 257              		.loc 1 112 3 view .LVU70
+ 258 0036 FFF7FEFF 		bl	app_init
+ 259              	.LVL19:
+ 113:Core/Src/main.c **** 
+ 260              		.loc 1 113 3 view .LVU71
+ 261 003a FFF7FEFF 		bl	link_init
+ 262              	.LVL20:
+ 115:Core/Src/main.c ****   next_link = last_tick;
+ 263              		.loc 1 115 3 view .LVU72
+ 115:Core/Src/main.c ****   next_link = last_tick;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 13
+
+
+ 264              		.loc 1 115 15 is_stmt 0 view .LVU73
+ 265 003e FFF7FEFF 		bl	HAL_GetTick
+ 266              	.LVL21:
+ 267 0042 0546     		mov	r5, r0
+ 268              	.LVL22:
+ 116:Core/Src/main.c ****   next_disp = last_tick;
+ 269              		.loc 1 116 3 is_stmt 1 view .LVU74
+ 117:Core/Src/main.c **** 
+ 270              		.loc 1 117 3 view .LVU75
+ 119:Core/Src/main.c ****   HAL_NVIC_EnableIRQ(USART1_IRQn);
+ 271              		.loc 1 119 3 view .LVU76
+ 272 0044 0022     		movs	r2, #0
+ 273 0046 0121     		movs	r1, #1
+ 274 0048 2520     		movs	r0, #37
+ 275              	.LVL23:
+ 119:Core/Src/main.c ****   HAL_NVIC_EnableIRQ(USART1_IRQn);
+ 276              		.loc 1 119 3 is_stmt 0 view .LVU77
+ 277 004a FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 278              	.LVL24:
+ 120:Core/Src/main.c ****   /* USER CODE END 2 */
+ 279              		.loc 1 120 3 is_stmt 1 view .LVU78
+ 280 004e 2520     		movs	r0, #37
+ 281 0050 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 282              	.LVL25:
+ 117:Core/Src/main.c **** 
+ 283              		.loc 1 117 13 is_stmt 0 view .LVU79
+ 284 0054 2F46     		mov	r7, r5
+ 116:Core/Src/main.c ****   next_disp = last_tick;
+ 285              		.loc 1 116 13 view .LVU80
+ 286 0056 2E46     		mov	r6, r5
+ 287 0058 09E0     		b	.L12
+ 288              	.LVL26:
+ 289              	.L14:
+ 290              	.LBB6:
+ 137:Core/Src/main.c ****     }
+ 291              		.loc 1 137 7 is_stmt 1 view .LVU81
+ 292 005a 80B2     		uxth	r0, r0
+ 293              	.LVL27:
+ 137:Core/Src/main.c ****     }
+ 294              		.loc 1 137 7 is_stmt 0 view .LVU82
+ 295 005c FFF7FEFF 		bl	app_tick
+ 296              	.LVL28:
+ 135:Core/Src/main.c ****       if (dt > 100u) dt = 100u;
+ 297              		.loc 1 135 17 view .LVU83
+ 298 0060 2546     		mov	r5, r4
+ 299              	.LVL29:
+ 300              	.L13:
+ 140:Core/Src/main.c ****     {
+ 301              		.loc 1 140 5 is_stmt 1 view .LVU84
+ 140:Core/Src/main.c ****     {
+ 302              		.loc 1 140 24 is_stmt 0 view .LVU85
+ 303 0062 A31B     		subs	r3, r4, r6
+ 140:Core/Src/main.c ****     {
+ 304              		.loc 1 140 8 view .LVU86
+ 305 0064 312B     		cmp	r3, #49
+ 306 0066 0CD8     		bhi	.L19
+ 307              	.L15:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 14
+
+
+ 146:Core/Src/main.c ****     {
+ 308              		.loc 1 146 5 is_stmt 1 view .LVU87
+ 146:Core/Src/main.c ****     {
+ 309              		.loc 1 146 24 is_stmt 0 view .LVU88
+ 310 0068 E31B     		subs	r3, r4, r7
+ 146:Core/Src/main.c ****     {
+ 311              		.loc 1 146 8 view .LVU89
+ 312 006a 632B     		cmp	r3, #99
+ 313 006c 0DD8     		bhi	.L20
+ 314              	.LVL30:
+ 315              	.L12:
+ 146:Core/Src/main.c ****     {
+ 316              		.loc 1 146 8 view .LVU90
+ 317              	.LBE6:
+ 125:Core/Src/main.c ****   {
+ 318              		.loc 1 125 3 is_stmt 1 view .LVU91
+ 319              	.LBB7:
+ 130:Core/Src/main.c ****     uint32_t dt = (uint32_t)(now - last_tick);
+ 320              		.loc 1 130 5 view .LVU92
+ 130:Core/Src/main.c ****     uint32_t dt = (uint32_t)(now - last_tick);
+ 321              		.loc 1 130 20 is_stmt 0 view .LVU93
+ 322 006e FFF7FEFF 		bl	HAL_GetTick
+ 323              	.LVL31:
+ 324 0072 0446     		mov	r4, r0
+ 325              	.LVL32:
+ 131:Core/Src/main.c **** 
+ 326              		.loc 1 131 5 is_stmt 1 view .LVU94
+ 131:Core/Src/main.c **** 
+ 327              		.loc 1 131 14 is_stmt 0 view .LVU95
+ 328 0074 401B     		subs	r0, r0, r5
+ 329              	.LVL33:
+ 133:Core/Src/main.c ****     {
+ 330              		.loc 1 133 5 is_stmt 1 view .LVU96
+ 133:Core/Src/main.c ****     {
+ 331              		.loc 1 133 8 is_stmt 0 view .LVU97
+ 332 0076 0928     		cmp	r0, #9
+ 333 0078 F3D9     		bls	.L13
+ 135:Core/Src/main.c ****       if (dt > 100u) dt = 100u;
+ 334              		.loc 1 135 7 is_stmt 1 view .LVU98
+ 335              	.LVL34:
+ 136:Core/Src/main.c ****       app_tick((uint16_t)dt);
+ 336              		.loc 1 136 7 view .LVU99
+ 136:Core/Src/main.c ****       app_tick((uint16_t)dt);
+ 337              		.loc 1 136 10 is_stmt 0 view .LVU100
+ 338 007a 6428     		cmp	r0, #100
+ 339 007c EDD9     		bls	.L14
+ 136:Core/Src/main.c ****       app_tick((uint16_t)dt);
+ 340              		.loc 1 136 25 discriminator 1 view .LVU101
+ 341 007e 6420     		movs	r0, #100
+ 342              	.LVL35:
+ 136:Core/Src/main.c ****       app_tick((uint16_t)dt);
+ 343              		.loc 1 136 25 discriminator 1 view .LVU102
+ 344 0080 EBE7     		b	.L14
+ 345              	.LVL36:
+ 346              	.L19:
+ 142:Core/Src/main.c ****       link_tick();
+ 347              		.loc 1 142 7 is_stmt 1 view .LVU103
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 15
+
+
+ 143:Core/Src/main.c ****     }
+ 348              		.loc 1 143 7 view .LVU104
+ 349 0082 FFF7FEFF 		bl	link_tick
+ 350              	.LVL37:
+ 142:Core/Src/main.c ****       link_tick();
+ 351              		.loc 1 142 17 is_stmt 0 view .LVU105
+ 352 0086 2646     		mov	r6, r4
+ 353 0088 EEE7     		b	.L15
+ 354              	.LVL38:
+ 355              	.L20:
+ 148:Core/Src/main.c ****       app_display();
+ 356              		.loc 1 148 7 is_stmt 1 view .LVU106
+ 149:Core/Src/main.c ****     }
+ 357              		.loc 1 149 7 view .LVU107
+ 358 008a FFF7FEFF 		bl	app_display
+ 359              	.LVL39:
+ 148:Core/Src/main.c ****       app_display();
+ 360              		.loc 1 148 17 is_stmt 0 view .LVU108
+ 361 008e 2746     		mov	r7, r4
+ 362 0090 EDE7     		b	.L12
+ 363              	.L22:
+ 364 0092 00BF     		.align	2
+ 365              	.L21:
+ 366 0094 00000000 		.word	hadc1
+ 367              	.LBE7:
+ 368              		.cfi_endproc
+ 369              	.LFE65:
+ 371              		.text
+ 372              	.Letext0:
+ 373              		.file 3 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h"
+ 374              		.file 4 "D:/tool/HJPZ/14.3 rel1/arm-none-eabi/include/machine/_default_types.h"
+ 375              		.file 5 "D:/tool/HJPZ/14.3 rel1/arm-none-eabi/include/sys/_stdint.h"
+ 376              		.file 6 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f1xx.h"
+ 377              		.file 7 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_def.h"
+ 378              		.file 8 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h"
+ 379              		.file 9 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc_ex.h"
+ 380              		.file 10 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma.h"
+ 381              		.file 11 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_adc.h"
+ 382              		.file 12 "application/OLED/OLED.h"
+ 383              		.file 13 "application/Inc/app.h"
+ 384              		.file 14 "application/Inc/link.h"
+ 385              		.file 15 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_cortex.h"
+ 386              		.file 16 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_adc_ex.h"
+ 387              		.file 17 "Core/Inc/i2c.h"
+ 388              		.file 18 "Core/Inc/usart.h"
+ 389              		.file 19 "Core/Inc/tim.h"
+ 390              		.file 20 "Core/Inc/adc.h"
+ 391              		.file 21 "Core/Inc/gpio.h"
+ 392              		.file 22 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h"
+ 393              		.file 23 "<built-in>"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s 			page 16
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 main.c
+C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s:19     .text.Error_Handler:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s:25     .text.Error_Handler:00000000 Error_Handler
+C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s:57     .text.SystemClock_Config:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s:63     .text.SystemClock_Config:00000000 SystemClock_Config
+C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s:195    .text.main:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s:201    .text.main:00000000 main
+C:\Users\HP\AppData\Local\Temp\ccHzQpxd.s:366    .text.main:00000094 $d
+
+UNDEFINED SYMBOLS
+memset
+HAL_RCC_OscConfig
+HAL_RCC_ClockConfig
+HAL_RCCEx_PeriphCLKConfig
+HAL_Init
+MX_GPIO_Init
+MX_ADC1_Init
+MX_TIM2_Init
+MX_TIM3_Init
+MX_USART1_UART_Init
+MX_I2C1_Init
+HAL_ADCEx_Calibration_Start
+OLED_Init
+OLED_operate_gram
+OLED_refresh_gram
+app_init
+link_init
+HAL_GetTick
+HAL_NVIC_SetPriority
+HAL_NVIC_EnableIRQ
+app_tick
+link_tick
+app_display
+hadc1
